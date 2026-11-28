@@ -28,7 +28,6 @@ set(CORE_SOURCES
     lua/ffi/manifest.cc
 
     lua/proxy/proxy.cc
-    lua/proxy/dispatcher.cc
     lua/proxy/state.cc
 
     lua/state/state.cc
@@ -49,9 +48,6 @@ set(CORE_SOURCES
 
     geometry/geometry.cc
     geometry/landscape.cc
-
-    ck_dispatcher/ck_dispatcher.cc
-
 
     ck_assets/ck_asset_registry.cc
 
