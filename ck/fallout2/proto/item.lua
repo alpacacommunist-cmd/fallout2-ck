@@ -9,7 +9,7 @@ local ItemProto = setmetatable({}, { __index = ProtoClass })
 ItemProto.__index = ItemProto
 
 function ItemProto:new(source_pid, lua_tag, mod_id, config)
-  local object_type = proto.types.item
+  local object_type = ck.common.object_types.item
   local instance = ProtoClass.new(self, source_pid, lua_tag, mod_id, object_type, config)
 
   instance.price = config.price or -1

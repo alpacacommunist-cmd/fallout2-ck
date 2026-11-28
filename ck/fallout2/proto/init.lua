@@ -8,12 +8,6 @@ local log = ck.log.new('proto.lua')
 
 local proto = {}
 
--- TODO: use ck.common.object_types
-proto.types = {
-  item = 0,
-  critter = 1,
-}
-
 -- { [mod_id] = { items = { [pid] = proto_instance }, critters = { [pid] = proto_instance } }
 proto.registry = ck.registries.prototypes
 -- { [mod_id] = { ["previous_tag"] = "new_tag" } }

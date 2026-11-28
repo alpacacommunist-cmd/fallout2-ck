@@ -13,7 +13,7 @@ local CritterProto = setmetatable({}, { __index = ProtoClass })
 CritterProto.__index = CritterProto
 
 function CritterProto:new(source_pid, lua_tag, mod_id, config)
-  local object_type = proto.types.critter
+  local object_type = ck.common.object_types.critter
   local instance = ProtoClass.new(self, source_pid, lua_tag, mod_id, object_type, config)
 
   instance.ai_packet = (not utils.is_blank(config.ai_packet)) and config.ai_packet or nil
