@@ -1,7 +1,6 @@
 #include "ck_dispatcher.h"
 #include "lua/proxy/proxy.h"
 #include "lua/proxy/dispatcher.h"
-#include "object/ck_object.h"
 #include "runtime/mods.h"
 
 #include "log.h"
@@ -53,8 +52,6 @@ namespace ck::dispatcher {
     }
 
     void on_map_enter() {
-        logger.debug("ck_dispatcher_on_map_enter");
-
         emit("map_enter", ck::common::current_map_id());
     }
 }

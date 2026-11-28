@@ -31,6 +31,7 @@ namespace ck::rendering {
 namespace ck::common {
     bool game_is_loading();
     bool in_combat();
+    int current_map_id();
 }
 
 namespace ck::critter {

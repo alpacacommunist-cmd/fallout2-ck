@@ -75,6 +75,15 @@ namespace ck::proxy {
 	bool lua_proto_proc(int proc_id, int param, fallout::Object* object);
     bool lua_critter_killed(fallout::Object* victim, fallout::Object* killer);
     void lua_map_update(int ticks);
+
+    using ProxyArg = std::variant<int, unsigned int, double, const char*, std::string, bool, fallout::Object*>;
+    void emit_global(const char* event_name, std::initializer_list<ProxyArg> args);
+
+	template<typename... Args>
+    void emit(const char* event_name, Args... args) {
+		LuaStackGuard stack_guard;
+		emit_global(event_name, { ProxyArg(args)... });
+    }
 }
 
 #endif

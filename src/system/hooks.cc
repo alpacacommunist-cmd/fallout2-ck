@@ -6,7 +6,6 @@
 #include "utils/fallout/types/object.h"
 
 #include "lua/proto_cache/cache.h"
-#include "ck_dispatcher/ck_dispatcher.h"
 
 #include "runtime/objects_registry/registry.h"
 #include "runtime/proto_registry/registry.h"
@@ -53,7 +52,7 @@ namespace detail {
 
         // Dispatch event
         // some events like map_enter have additional logic defined in events.lua
-        ck::dispatcher::on_map_enter();
+        ck::proxy::emit("map_enter", ck::common::current_map_id());
 
         ck::rendering::refresh();
         if (ck::common::in_combat()) fallout::_combat_reload_map();
@@ -112,14 +111,14 @@ namespace ck::hooks::gameplay {
 	void time_advance(int hours, int minutes) {
         logger.debug("time_advance");
 
-        ck::dispatcher::on_time_advance(hours, minutes);
+        ck::proxy::emit("time_advance", hours, minutes);
 	}
     void after_rest(int hours, int minutes) { time_advance(hours, minutes); }
 
 	void day_passed() {
         logger.debug("day_passed");
 
-        ck::dispatcher::on_day_passed();
+        ck::proxy::emit("onDayPassed");
 	}
 
     // alternative map updater
@@ -207,7 +206,7 @@ namespace ck::hooks::gameplay {
 
 namespace ck::hooks::system {
     void game_start() {
-        ck::dispatcher::on_game_start();
+        ck::proxy::emit("onGameStart");
     }
 
     void engine_ready() {
@@ -224,7 +223,7 @@ namespace ck::hooks::system {
         }
 
         ck::config::apply_worldmap_patches();
-        ck::dispatcher::on_engine_ready();
+        ck::proxy::emit("onEngineReady");
     }
 
     // Scripts reset, e.g exit to splash screen
@@ -264,7 +263,7 @@ namespace ck::hooks::system {
     void game_loaded() {
         logger.debug("game_loaded");
 
-        ck::dispatcher::on_game_loaded();
+        ck::proxy::emit("onGameLoaded");
         ck::hooks::gameplay::map_enter();
     }
 

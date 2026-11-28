@@ -23,12 +23,6 @@ namespace ck::proxy {
 		LuaStackGuard stack_guard;
 		emit_event(mod_id, event_name, { ProxyArg(args)... });
 	}
-
-	template<typename... Args>
-    void emit(const char* event_name, Args... args) {
-		LuaStackGuard stack_guard;
-		emit_global(event_name, { ProxyArg(args)... });
-    }
 }
 
 #endif

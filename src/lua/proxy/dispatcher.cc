@@ -22,20 +22,6 @@ namespace ck::proxy {
         lua_pushlightuserdata(gLuaState, value);
     }
 
-    void emit_global(const char* event_name, std::initializer_list<ProxyArg> args) {
-		if (!internal_call_start(detail::emit)) return;
-
-        push_arg(event_name);
-		for (const auto& arg : args) std::visit([](const auto& val) { push_arg(val); }, arg);
-		int total_args = 1 + args.size();
-
-		if (!internal_call_execute(total_args, 0)) {
-			std::string error_msg = lua_isstring(gLuaState, -1) ? lua_tostring(gLuaState, -1) : "Unknown error";
-			logger.error("Error routing event '{}': {}", event_name, error_msg);
-			lua_pop(gLuaState, 1);
-		}
-    }
-
 	void emit_event(const char* mod_id, const char* event_name, std::initializer_list<ProxyArg> args) {
 		if (!internal_call_start(detail::emit_for_mod)) return;
 
