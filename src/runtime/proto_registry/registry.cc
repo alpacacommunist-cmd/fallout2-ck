@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <memory>
-#include <unordered_map>
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_proto_registry.cc"};
@@ -14,10 +13,6 @@ namespace ck::proto::registry {
 
     namespace {
         std::vector<std::unique_ptr<Proto>> protos; // fallout proto ptr + meta
-        std::unordered_map<int, int> g_proto_sid_to_pid; // sid -> pid for ck_script
-
-        void link_sid_to_pid(int sid, int pid) { g_proto_sid_to_pid[sid] = pid; }
-        void unlink_sid(int sid) { g_proto_sid_to_pid.erase(sid); }
     }
 
     Proto* get(int pid) {
@@ -51,13 +46,11 @@ namespace ck::proto::registry {
             logger.error("Couldn't bind, pid not found: {}", proto->pid);
         }
 
-        for (const auto& [sid, registered_pid] : g_proto_sid_to_pid) {
-            if (registered_pid == proto->pid) return sid;
-        }
+        int existing_sid = proto->get_sid();
+        if (existing_sid != -1) return existing_sid;
 
         int assigned_sid = ck::ids::next_script_index(ck::mods::current_mod_id(), proto->object_type);
 
-        g_proto_sid_to_pid[assigned_sid] = proto->pid;
         proto->set_sid(assigned_sid);
 
         logger.debug("Bound custom prototype PID {} to script_index {}", proto->pid, assigned_sid);
@@ -94,12 +87,6 @@ namespace ck::proto::registry {
         const char* type_name = ck::ids::object_type_to_string(object_type);
         logger.info("Clearing prototypes for object_type: {}", type_name);
 
-        for (auto &proto : protos) {
-            if (proto && proto->object_type == object_type) {
-                unlink_sid(proto->get_sid());
-            }
-        }
-
         ck::ids::clear_for_object_type(object_type);
 
         size_t count = std::erase_if(protos, [object_type](const auto &proto) { return proto->object_type == object_type; });
@@ -108,12 +95,6 @@ namespace ck::proto::registry {
 
     void clear_for_mod(const char *mod_id) {
         logger.info("Clearing prototypes for mod: {}", mod_id);
-
-        for (auto &proto : protos) {
-            if (proto && proto->mod_id == mod_id) {
-                unlink_sid(proto->get_sid());
-            }
-        }
 
         ck::ids::clear_for_mod(mod_id);
 
@@ -145,10 +126,8 @@ namespace ck::proto::registry {
     }
 
     int get_pid_by_sid(int sid) {
-        int clean_sid = ck::ids::clean_sid(sid);
-
-        auto it = g_proto_sid_to_pid.find(clean_sid);
-        if (it != g_proto_sid_to_pid.end()) return it->second;
+        auto it = std::ranges::find_if(protos, [&sid](const auto &proto) { return proto->get_sid() == sid; });
+        if (it != protos.end()) return (*it)->pid;
 
         return -1;
     }
