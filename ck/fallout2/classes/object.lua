@@ -54,18 +54,18 @@ function Object:has_lua_script_index()
   return ffi.C.ck_ids_is_ck_script_index(self.raw.scriptIndex)
 end
 
-function Object:bind()
+function Object:use_lua_script()
   if self.modified then
-    log.error("Can't bind to modified object")
+    log.error("Can't use 'use_lua_script' on modified object")
     return false
   end
 
   if self:has_lua_script_index() then
-    log.error("bind: already bound to lua script index")
+    log.error("use_lua_script: already bound to lua script index")
     return false
   end
 
-  ffi.C.ck_registry_bind_to_object(self.raw)
+  ffi.C.ck_registry_use_lua_script(self.raw)
 end
 
 function Object:on(event_name, callback)

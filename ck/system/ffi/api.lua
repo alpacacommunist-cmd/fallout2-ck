@@ -93,7 +93,7 @@ ffi.cdef[[
   bool ck_registry_restore_modified_object(fallout_Object* object);
 
   // created
-  bool ck_registry_bind_to_object(fallout_Object* object);
+  bool ck_registry_use_lua_script(fallout_Object* object);
   bool ck_registry_object_is_created(fallout_Object* object);
 
   int ck_object_find_at_tile(int tile, fallout_Object** buffer, int max_count);

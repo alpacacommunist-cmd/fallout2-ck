@@ -72,7 +72,7 @@ CK_API bool ck_registry_object_is_modified(fallout::Object* object);
 CK_API bool ck_registry_object_is_created(fallout::Object* object);
 CK_API bool ck_registry_restore_modified_object(fallout::Object* object);
 
-CK_API bool ck_registry_bind_to_object(fallout::Object* object);
+CK_API bool ck_registry_use_lua_script(fallout::Object* object);
 
 CK_API const char* ck_registry_object_get_mod_id(fallout::Object* object);
 CK_API const char* ck_registry_object_get_lua_tag(fallout::Object* object);

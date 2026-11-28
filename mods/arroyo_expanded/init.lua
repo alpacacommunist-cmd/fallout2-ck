@@ -183,7 +183,7 @@ events.on('map_enter', function(map_id)
   -- 16777351, 16777391, 16777349, 16777347, 16777345, 16777343, 16777341
   local alice = critters.register("alice_arroyo", { pid = alice_prototype.pid, tile = 19908, script_index = 8, team = 0 })
   alice:set_stats({ strength = 28, endurance = 18, agility = 8, perception = 7, luck = 25, hp = 375, max_hp = 390 })
-  alice:bind() -- removes script_index, assigns lua SID
+  alice:use_lua_script() -- removes script_index, assigns lua SID
 
   -- alice:enable_proc('push')
   -- alice:enable_proc('talk')

@@ -63,7 +63,7 @@ const char* ck_registry_object_get_lua_tag(fallout::Object* object) {
 }
 
 // Bind lua script to [CREATED] object
-bool ck_registry_bind_to_object(fallout::Object* object) {
+bool ck_registry_use_lua_script(fallout::Object* object) {
     const auto* existing_entry = ck::registry::get(object);
     if (existing_entry == nullptr || !existing_entry->is_created()) return false;
 
