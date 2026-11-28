@@ -4,6 +4,7 @@ local ck  = require('ck')
 
 local utils = require('ck.system.utils')
 local sandbox = require('ck.system.loader.sandbox')
+local events = require('ck.system.events')
 
 local log = ck.log.new('loader/init.lua')
 
@@ -146,8 +147,8 @@ function loader.reload_mods()
       if mod_type == 'gameplay' then
         table.insert(ck.active_mods_list, mod_id)
 
-        ffi.C.ck_system_emit_for_mod(mod_id, "map_enter")
-        ffi.C.ck_system_emit_for_mod(mod_id, "onModReload")
+        events.emit_for_mod(mod_id, "map_enter", ck.map_id)
+        events.emit_for_mod(mod_id, "onModReload")
       end
     end
   end

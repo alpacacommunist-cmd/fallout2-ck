@@ -1,5 +1,5 @@
 #include "object/critter/ck_skills.h"
-#include "ck_dispatcher/ck_dispatcher.h"
+#include "lua/proxy/proxy.h"
 
 #include "fallout2-ce/skill_defs.h"
 #include "fallout2-ce/random.h"
@@ -106,7 +106,7 @@ namespace ck::skills {
 	void on_use_complete(fallout::Object* obj, int skill, fallout::Object* target, int success_count, int bonus) {
 		if (obj != fallout::gDude) return;
 
-        ck::dispatcher::on_skill_used(skill, success_count, bonus);
+        ck::proxy::emit("skill_used", skill, success_count, bonus);
 	}
 
 	void on_attack_complete(fallout::Object* attacker, int skill, fallout::Object* target, int roll_result, int accuracy) {
