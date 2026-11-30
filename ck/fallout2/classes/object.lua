@@ -16,6 +16,7 @@ function Object.wrap(fallout_Object)
   local self = setmetatable({}, Object)
 
   self.raw = ffi.cast("struct fallout_Object*", fallout_Object)
+
   self.id = self.raw.id
   self.sid = self.raw.sid
   self.pid = self.raw.pid

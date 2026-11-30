@@ -28,6 +28,23 @@ Critter.__index = Critter
 
 setmetatable(Critter, { __index = Object })
 
+function Critter.wrap(fallout_Object)
+  local self = Object.wrap(fallout_Object)
+  setmetatable(self, Critter)
+
+  self.stats = stats.create_proxy(function(stat_id)
+    local base  = ffi.C.ck_critter_get_base_stat(self.raw, stat_id)
+    local bonus = ffi.C.ck_critter_get_bonus_stat(self.raw, stat_id)
+    return base + bonus
+  end)
+
+  self.skills = skills.create_proxy(function(skill_id)
+    return ffi.C.ck_critter_get_skill(self.raw, skill_id)
+  end)
+
+  return self
+end
+
 function Critter.new(fallout_Object, config)
   local self = Object.new(fallout_Object)
   setmetatable(self, Critter)

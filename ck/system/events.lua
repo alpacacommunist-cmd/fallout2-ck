@@ -101,10 +101,15 @@ function events.critter_killed(victim, killer)
 end
 
 function events.on_proc(object_id, proc_id, param, mod_id)
+  -- checks mod-created objects
   local object = ck.registries.objects[mod_id][object_id]
-  if not object then return false end
+  if object then return object:_handle_proc(proc_id, param) end
 
-  return object:_handle_proc(proc_id, param)
+  -- checks existing game objects
+  local object = ck.registries.bound_objects[mod_id][object_id]
+  if object then return object:_handle_proc(proc_id, param) end
+
+  return false
 end
 
 function events.on_proto_proc(proc_id, param, cdata_object)
@@ -172,6 +177,8 @@ end
 -- Runs before mod's map_enter callback
 function events.before_map_enter(mod_id, map_id)
   state.ensure_mod_map_namespace(mod_id)
+
+  ck.registries.bound_objects_by_id = {}
 end
 
 function events.after_map_enter(mod_id, map_id)

@@ -2,21 +2,15 @@ local ffi      = require('ffi')
 local ck       = require('ck')
 local encoding = require('ck.fallout2.encoding')
 
-local objects  = require('ck.fallout2.objects')
-local items    = require('ck.fallout2.objects.items')
-
 local log      = ck.log.new('system/ffi/meta/object.lua')
 
-local ObjectClass, CritterClass
+local ObjectClass  = require('ck.fallout2.classes.object')
+local CritterClass = require('ck.fallout2.classes.critter')
+
 local FalloutObjectMethods = {}
 
 function FalloutObjectMethods:is_critter()
   return bit.rshift(self.pid, 24) == 1
-end
-
-function FalloutObjectMethods:give_item(item_pid, count)
-  count = count or 1
-  items.add(self, item_pid, count) 
 end
 
 function FalloutObjectMethods:get_name()
@@ -29,28 +23,37 @@ function FalloutObjectMethods:restore()
 end
 
 function FalloutObjectMethods:bind()
-  local current_mod_id = ck.common.current_mod_id()
+  local mod_id = ck.common.current_mod_id()
+  local mod_registry = ck.registries.bound_objects[mod_id]
 
-  if objects.registry[current_mod_id] and objects.registry[current_mod_id][self.id] then
-    -- current mod owns registry entry
-    return objects.registry[current_mod_id][self.id]
+  -- current mod owns registry entry
+  if mod_registry[self.id] then
+    return mod_registry[self.id]
+  end
+
+  -- other mod owns registry entry
+  if ck.registries.bound_objects_by_id[self.id] then
+    log.error("object %d: already bound by other mod", self.id)
+    return nil
   end
 
   if not ffi.C.ck_registry_modify_object(self) then
-    return nil 
-  end
-
-  if not ObjectClass then
-    ObjectClass  = require('ck.fallout2.classes.object')
-    CritterClass = require('ck.fallout2.classes.critter')
+    log.error("Couldn't bind to object id %d", self.id)
+    return nil
   end
 
   local bound_instance
   if self:is_critter() then
-    bound_instance = CritterClass.new(self)
+    bound_instance = CritterClass.wrap(self)
   else
-    bound_instance = ObjectClass.new(self)
+    bound_instance = ObjectClass.wrap(self)
   end
+
+  bound_instance.mod_id = mod_id
+  bound_instance.handlers = {}
+
+  mod_registry[self.id] = bound_instance
+  ck.registries.bound_objects_by_id[self.id] = bound_instance
 
   return bound_instance
 end

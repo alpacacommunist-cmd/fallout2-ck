@@ -240,6 +240,12 @@ ck.registries = {
   mod_types = { "gameplay", "library" },
   mod_load_sequence_by_type = { "library", "gameplay" },
 
+  -- global tables (no mod namespace)
+  -- flat list { pid -> proto } (all mods)
+  prototypes_by_pid = {},
+  -- flat list { id -> object } (all mods)
+  bound_objects_by_id = {},
+
   -- state.lua
   -- state.db.maps[map_id][mod_id] structure (keys flat list)
   state_mod_namespace_keys = { "objects", "timers" },
@@ -255,6 +261,8 @@ ck.registries = {
   -- ck/fallout2/objects/init.lua
   objects = {},
 
+  bound_objects = {},
+
   -- ck/fallout2/dialogs.lua 💬
   dialogs = {},
 
@@ -262,9 +270,6 @@ ck.registries = {
   prototypes = {},
   prototype_tags = {},
   prototype_migrations = {},
-
-  -- global table (no mod namespace)
-  prototypes_by_pid = {},
 
   -- ck/fallout2/timers.lua ⏱️
   timers = {},
@@ -287,6 +292,7 @@ function ck.registries.init_mod(mod_id)
   -- 🌲
   ck.registries.assets[mod_id] = {}
   ck.registries.objects[mod_id] = {}
+  ck.registries.bound_objects[mod_id] = {}
   -- ck/fallout2/dialogs.lua 💬
   ck.registries.dialogs[mod_id] = {}
   -- ck/fallout2/proto/init.lua 🧬
@@ -309,6 +315,7 @@ function ck.registries.clear_mod(mod_id)
   -- 🌲
   ck.registries.assets[mod_id] = nil
   ck.registries.objects[mod_id] = nil
+  ck.registries.bound_objects[mod_id] = nil
   -- 💬
   ck.registries.dialogs[mod_id] = nil
   -- 🧬
@@ -328,6 +335,7 @@ end
 function ck.registries.reset_map_context()
   for _, mod_id in ipairs(ck.active_mods_list) do
     ck.registries.objects[mod_id] = {}
+    ck.registries.bound_objects[mod_id] = {}
     -- 💬
     ck.registries.dialogs[mod_id] = {}
     -- ⏱️
