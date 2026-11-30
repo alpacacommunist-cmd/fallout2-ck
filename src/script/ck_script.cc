@@ -75,6 +75,13 @@ namespace ck::script {
         if (script) enable_proc(script, proc);
     }
 
+    void disable_proc_for_object(fallout::Object* object, int proc) {
+        fallout::Script* script;
+        fallout::scriptGetScript(object->sid, &script);
+
+        if (script) disable_proc(script, proc);
+    }
+
     void enable_proc_for_script_index(int script_index, int proc) {
     }
 
@@ -198,6 +205,11 @@ void ck_dialog_close_ui() { ck::script::dialog_close_ui(); }
 void ck_script_enable_proc_for_object(fallout::Object* object, int proc) {
     CK_ENSURE_VALID_OBJECT(object);
     ck::script::enable_proc_for_object(object, proc);
+}
+
+void ck_script_disable_proc_for_object(fallout::Object* object, int proc) {
+    CK_ENSURE_VALID_OBJECT(object);
+    ck::script::disable_proc_for_object(object, proc);
 }
 
 void ck_script_enable_proc_for_script_index(int script_index, int proc) {

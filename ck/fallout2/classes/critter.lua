@@ -252,6 +252,21 @@ function Critter:enable_proc(proc_id)
   return self
 end
 
+function Critter:disable_proc(proc_id)
+  -- resolve proc
+  local proc = ck.common.script_proc_id_normalized(proc_id)
+
+  if (not proc) then
+    log.warning("unknown proc_id: %s", tostring(proc_id))
+    return false
+  end
+
+  log.info("disabling proc: " .. tostring(proc_id) .. " for critter: " .. self.id)
+  ffi.C.ck_script_disable_proc_for_object(self.raw, proc)
+
+  return self
+end
+
 function Critter:_handle_map_update(current_ticks)
   if ffi.C.ck_in_combat() then return end
 
