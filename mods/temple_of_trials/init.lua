@@ -97,8 +97,10 @@ events.on('map_enter', function(map_id)
   log.warning(klint_obj:is_critter())
 
   local klint = klint_obj:bind()
-  log.info("modified: %s", klint.modified)
   log.info("name: %s", klint:get_name())
+  log.info("strength: %d", klint.stats.strength)
+
+  klint:enable_proc('push')
 
   klint:on('talk', function(self)
     self:float_message(string.format('Lua intercepted my script, Chosen One. My ID is: %d', self.id), 1)
@@ -112,6 +114,7 @@ events.on('map_enter', function(map_id)
     return true
   end)
 
+  -- klint:disable_proc('push')
   -- klint:restore()
 
   local asset = assets.resolve('scenery/tree10')

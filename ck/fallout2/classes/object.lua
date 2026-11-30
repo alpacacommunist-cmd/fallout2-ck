@@ -33,16 +33,12 @@ function Object.new(fallout_Object)
 
   local tag = ffi.C.ck_registry_object_get_lua_tag(self.raw)
   self.tag = tag ~= nil and ffi.string(tag) or nil
-
-  self.modified = ffi.C.ck_registry_object_is_modified(self.raw)
-  self.created  = ffi.C.ck_registry_object_is_created(self.raw)
-
   self.handlers = {}
 
   local object_state = self:state()
   if object_state and object_state.inventory then
     for pid, qty in pairs(object_state.inventory) do
-      self.raw:give_item(pid, qty)
+      self:give_item(pid, qty)
     end
   end
 
@@ -185,7 +181,8 @@ function Object:type()
 end
 
 function Object:give_item(item_pid, count)
-  return self.raw:give_item(item_pid, count)
+  count = count or 1
+  items.add(self.raw, item_pid, count)
 end
 
 function Object:item_count(item_pid)

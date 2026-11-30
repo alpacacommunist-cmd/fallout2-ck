@@ -106,7 +106,7 @@ function events.on_proc(object_id, proc_id, param, mod_id)
   if object then return object:_handle_proc(proc_id, param) end
 
   -- checks existing game objects
-  local object = ck.registries.bound_objects[mod_id][object_id]
+  object = ck.registries.bound_objects[mod_id][object_id]
   if object then return object:_handle_proc(proc_id, param) end
 
   return false

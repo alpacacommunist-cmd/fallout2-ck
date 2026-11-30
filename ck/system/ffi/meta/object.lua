@@ -50,6 +50,7 @@ function FalloutObjectMethods:bind()
   end
 
   bound_instance.mod_id = mod_id
+  bound_instance.modified = true
   bound_instance.handlers = {}
 
   mod_registry[self.id] = bound_instance

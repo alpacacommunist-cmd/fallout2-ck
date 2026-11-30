@@ -246,29 +246,11 @@ function Critter:enable_proc(proc_id)
     return false
   end
 
-  log.info("enabling proc: " .. tostring(proc_id) .. " for critter: " .. self.tag)
+  log.info("enabling proc: " .. tostring(proc_id) .. " for critter: " .. self.id)
   ffi.C.ck_script_enable_proc_for_object(self.raw, proc)
 
   return self
 end
-
--- function Critter:_handle_proc(proc_id, fixed_param)
---   local event_name = ck.common.script_proc_names[proc_id]
---   if not event_name then return false end
---
---   -- check if proc is handled in Object
---   local result = Object._handle_proc(self, proc_id, fixed_param)
---   if result ~= nil then return result end
---
---   -- defaults
---   local default_handler = proc_handlers[event_name]
---   if default_handler then
---     local result = default_handler(self, fixed_param)
---     if result ~= nil then return result end
---   end
---
---   return nil
--- end
 
 function Critter:_handle_map_update(current_ticks)
   if ffi.C.ck_in_combat() then return end
