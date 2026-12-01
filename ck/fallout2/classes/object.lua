@@ -177,7 +177,7 @@ function Object:get_description()
 end
 
 function Object:type()
-  return ck.common.object_types[ffi.C.ck_object_get_type(self.raw)]
+  return ck.common.object_type_names[ffi.C.ck_object_get_type(self.raw)]
 end
 
 function Object:give_item(item_pid, count)

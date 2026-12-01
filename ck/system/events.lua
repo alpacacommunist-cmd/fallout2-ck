@@ -76,12 +76,9 @@ end
 
 -- global game events
 -- e.g critter_killed, object_destroyed, skill_used etc
-function events.critter_killed(victim, killer)
-  victim = ffi.cast("struct fallout_Object*", victim)
-  killer = ffi.cast("struct fallout_Object*", killer)
-
-  victim_object = victim and ffi.cast("struct fallout_Object*", victim) or ck.common.null_object()
-  victim_object = victim and ffi.cast("struct fallout_Object*", victim) or ck.common.null_object()
+function events.critter_killed(victim_cdata, killer_cdata)
+  local victim_object = victim_cdata and Object.wrap(victim_cdata)
+  local killer_object = killer_cdata and Object.wrap(killer_cdata)
 
   for mod_name, mod_events in pairs(events.registry) do
     local callbacks = mod_events.critter_killed
@@ -91,9 +88,7 @@ function events.critter_killed(victim, killer)
       log.debug("global event 'critter_killed' for mod: %s", mod_name)
 
       local callback = callbacks[index]
-      local success, result = xpcall(callback, function(err)
-        return debug.traceback(string.format("[%s] Runtime Error: %s", mod_name, tostring(err)), 2)
-      end, victim, killer)
+      callback(victim_object, killer_object)
     end
 
     ::continue::

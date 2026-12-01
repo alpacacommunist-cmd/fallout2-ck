@@ -73,6 +73,7 @@ namespace detail {
             }
 
             if (registry_entry) {
+                logger.error("EXEC PROC: {}", proc);
                 return ck::proxy::lua_proc(ck::script::owner_id(script), proc, ck::script::param(script), registry_entry->mod_id);
             }
 
