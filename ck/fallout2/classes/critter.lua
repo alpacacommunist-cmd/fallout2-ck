@@ -1,25 +1,14 @@
 local ffi   = require('ffi')
 local ck    = require('ck')
 local utils = require('ck.system.utils')
--- TODO: move to animations.lua
-local bit = require('bit')
-
-local ANIMATION_REQUEST = {
-  NONE          = 0x00,
-  UNRESERVED    = 0x01,
-  RESERVED      = 0x02,
-  NO_STAND      = 0x04,
-  PING          = 0x100,
-  INSIGNIFICANT = 0x200,
-}
 
 local log   = ck.log.new('classes/critter.lua')
 
 local dialogs   = require('ck.fallout2.dialogs')
-local monitor   = require('ck.fallout2.monitor')
 local behaviors = require('ck.fallout2.objects.critters.behaviors')
 local stats     = require('ck.fallout2.objects.critters.stats')
 local skills    = require('ck.fallout2.objects.critters.skills')
+local animations = require('ck.fallout2.animations')
 
 local Object = require("ck.fallout2.classes.object")
 
@@ -110,101 +99,21 @@ function Critter:set_behavior(behavior_fn, ...)
 end
 
 function Critter:is_busy()
-  return ffi.C.ck_critter_is_busy(self.raw)
+  return animations.is_busy(self.raw)
 end
 
 function Critter:clear_animations()
-  ffi.C.ck_critter_anim_clear(self.raw)
+  animations.clear(self.raw)
   return self
 end
 
 function Critter:take_out_weapon()
-  ffi.C.ck_anim_begin(self.raw, 0)
   ffi.C.ck_take_out_weapon(self.raw)
-  ffi.C.ck_anim_end()
+  return self
 end
 
--- TODO: move to animations.lua
 function Critter:animate(request_options)
-  local steps = {}
-  local critter = self
-  local default_opts = self.active_behavior and ANIMATION_REQUEST.INSIGNIFICANT or ANIMATION_REQUEST.NONE
-  local opts = request_options or 0
-
-  local builder = {}
-
-  function builder:insignificant()
-    opts = bit.bor(opts, ANIMATION_REQUEST.INSIGNIFICANT)
-    return self
-  end
-
-  function builder:no_stand()
-    opts = bit.bor(opts, ANIMATION_REQUEST.NO_STAND)
-    return self
-  end
-
-  function builder:reserved()
-    opts = bit.bor(opts, ANIMATION_REQUEST.RESERVED)
-    return self
-  end
-
-  -- delay: nil / -1 = wait prev step, 0 = parallel, >0 = delay (ticks)
-  function builder:walk_to(target_tile, elevation, delay)
-    table.insert(steps, {
-      type = "walk",
-      tile = target_tile,
-      elev = elevation or critter.elevation or 0,
-      delay = delay or -1
-    })
-    return self
-  end
-
-  function builder:run_to(target_tile, elevation, delay)
-    table.insert(steps, {
-      type = "run",
-      tile = target_tile,
-      elev = elevation or critter.elevation or 0,
-      delay = delay or -1
-    })
-    return self
-  end
-
-  function builder:face_to(target_tile)
-    table.insert(steps, {
-      type = "face",
-      tile = target_tile
-    })
-    return self
-  end
-
-  function builder:play(anim_id, delay)
-    table.insert(steps, { type = "anim", id = anim_id, delay = delay or -1 })
-    return self
-  end
-
-  function builder:submit()
-    if #steps == 0 then return true end
-    if ffi.C.ck_anim_begin(critter.raw, opts) ~= 0 then return false end
-
-    for _, step in ipairs(steps) do
-      local rc = -1
-      if step.type == "walk" then
-        rc = ffi.C.ck_critter_anim_move_to(critter.raw, step.tile, step.elev, step.delay)
-      elseif step.type == "run" then
-        rc = ffi.C.ck_critter_anim_run_to(critter.raw, step.tile, step.elev, step.delay)
-      elseif step.type == "face" then
-        rc = ffi.C.ck_critter_anim_face_to(critter.raw, step.tile)
-      elseif step.type == "anim" then
-        rc = ffi.C.ck_critter_anim_play(critter.raw, step.id, step.delay)
-      end
-
-      if rc ~= 0 then return false end
-    end
-
-    return ffi.C.ck_anim_end() == 0
-  end
-
-  return builder
+  return animations.animate(request_options, self)
 end
 
 Critter.class_default_handlers = {
