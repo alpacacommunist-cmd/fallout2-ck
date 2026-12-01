@@ -164,10 +164,6 @@ events.on('map_enter', function(map_id)
 
   knowledge.grant(KN_SCORPION_HARVEST)
 
-  -- api remark
-  -- local alice_prototype = critters.define(16777255, {
-  -- })
-
   -- Alice --
   local alice_prototype = critters.register_prototype(16777255, "alice", {
     name = "Alice", description = "Geek-looking stranger", ai_packet = 'Merc Captain',
@@ -185,8 +181,8 @@ events.on('map_enter', function(map_id)
   alice:set_stats({ strength = 28, endurance = 18, agility = 8, perception = 7, luck = 25, hp = 375, max_hp = 390 })
   alice:use_lua_script() -- removes script_index, assigns lua SID
 
-  -- alice:enable_proc('push')
-  -- alice:enable_proc('talk')
+  alice:enable_proc('push')
+  alice:enable_proc('talk')
 
   local alice_dialog = require('.dialogs').alice_nodes
   dialogs.register(alice.id, alice_dialog)
@@ -207,11 +203,7 @@ events.on('map_enter', function(map_id)
 
   alice:on('map_update', function(self) self:float_message('Здарова', 2) end)
   alice:set_behavior(behaviors.patrol, { 16912, 17724, 18706, 20924, 21516 }, 5)
-
-  -- alice:on('push', function(self)
-  --   self:float_message('denied', 1)
-  --   return true
-  -- end)
+  --
 
   alice:animate()
     :walk_to(20913)
@@ -258,7 +250,8 @@ events.on('map_enter', function(map_id)
 
   local trapper1 = critters.create("ftrapper1", { pid = female_trapper_prototype.pid, tile = 20909, script_index = 8, team = 0 })
   trapper1:animate():run_to(23914):submit()
-  -- log.info("trapper1 unarmed: %d", trapper1.skills.unarmed)
+  log.info("trapper1 unarmed: %d", trapper1.skills.unarmed)
+  log.info("trapper1 pid: %d", trapper1.pid)
 
   alice:on('dialog_finished', function(self)
     log.debug("Dialogue finished with NPC ID: %d", self.id)

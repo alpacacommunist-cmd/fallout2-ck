@@ -32,7 +32,7 @@ CK_API int ck_critter_anim_play(fallout::Object* critter, int anim_id, int delay
 CK_API int ck_critter_anim_clear(fallout::Object* critter);
 CK_API int ck_anim_end();
 CK_API bool ck_critter_is_busy(fallout::Object* critter);
-CK_API bool ck_critter_process_turn(fallout::Object* critter, int lua_id);
+CK_API bool ck_critter_process_turn(fallout::Object* critter);
 
 CK_API bool ck_critter_bind(fallout::Object* object);
 CK_API bool ck_critter_kill(fallout::Object* object);

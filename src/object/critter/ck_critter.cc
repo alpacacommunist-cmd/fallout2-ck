@@ -210,7 +210,7 @@ bool ck_critter_is_busy(fallout::Object* critter) {
 	return fallout::animationIsBusy(critter) == -1;
 }
 
-bool ck_critter_process_turn(fallout::Object* critter, int lua_id) {
+bool ck_critter_process_turn(fallout::Object* critter) {
     CK_ENSURE_VALID_OBJECT(critter);
 
 	if (critter->data.critter.combat.ap <= 0) {

@@ -99,11 +99,11 @@ function Critter:set_behavior(behavior_fn, ...)
 end
 
 function Critter:is_busy()
-  return animations.is_busy(self.raw)
+  return animations.is_busy(self)
 end
 
 function Critter:clear_animations()
-  animations.clear(self.raw)
+  animations.clear(self)
   return self
 end
 
@@ -119,6 +119,7 @@ end
 Critter.class_default_handlers = {
   combat = function(self, fixed_param)
     log.info(string.format("combat npc: %d, fixed_param: %d", self.id, fixed_param))
+    ffi.C.ck_critter_process_turn(self.raw)
 
     return false
   end,

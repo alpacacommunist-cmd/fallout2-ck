@@ -142,7 +142,7 @@ ffi.cdef[[
 
   // --- Critter Events
   bool ck_critter_kill(fallout_Object* critter);
-  bool ck_critter_process_turn(fallout_Object* critter, int lua_id);
+  bool ck_critter_process_turn(fallout_Object* critter);
   void ck_critter_handle_dead_critter_spawn(int id, int pid, int tile);
 
   // --- Critter HP ---

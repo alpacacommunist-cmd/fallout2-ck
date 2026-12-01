@@ -179,6 +179,10 @@ function common.current_mod_id()
   return common._current_mod_context
 end
 
+function common.in_combat()
+  return ffi.C.ck_in_combat()
+end
+
 function common.set_mod_context(mod_id)
   common._previous_mod_context = common._current_mod_context
   common._current_mod_context = mod_id

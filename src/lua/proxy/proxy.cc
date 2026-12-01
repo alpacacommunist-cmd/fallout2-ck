@@ -220,6 +220,11 @@ namespace ck::proxy {
     }
 
     bool lua_proto_proc(int proc_id, int param, fallout::Object* object) {
+        if (object == nullptr) {
+            logger.warning("object is nullptr (proc_id: {}, param: {})", proc_id, param);
+            return false;
+        }
+
         return execute_proxy_call<bool>(detail::on_proto_proc, proc_id, param, object);
     }
 
