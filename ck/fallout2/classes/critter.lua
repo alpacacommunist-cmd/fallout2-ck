@@ -80,6 +80,15 @@ function Critter:hp()     return ffi.C.ck_critter_get_hp(self.raw) end
 function Critter:max_hp() return ffi.C.ck_critter_get_max_hp(self.raw) end
 function Critter:set_hp(hp) return ffi.C.ck_critter_set_current_hp(self.raw, hp) end
 
+function Critter:get_team()
+  return self.raw.data.critter.combat.team
+end
+
+function Critter:set_team(team_id)
+  self.raw.data.critter.combat.team = team_id
+  return self
+end
+
 function Critter:set_behavior(behavior_fn, ...)
   if type(behavior_fn) ~= "function" then
     log.error("is not a function: " .. tostring(behavior_fn))
