@@ -56,6 +56,40 @@ function common.rotation_is_valid(rotation)
   return type(rotation) == "number" and rotation >= common.rotation_names.first and rotation < common.rotation_names.count
 end
 
+-- damage flags
+common.dam = {
+  none            = 0x00,
+  knocked_out     = 0x01,
+  knocked_down    = 0x02,
+  crip_leg_left   = 0x04,
+  crip_leg_right  = 0x08,
+  crip_arm_left   = 0x10,
+  crip_arm_right  = 0x20,
+  blind           = 0x40,
+  dead            = 0x80,
+  hit             = 0x100,
+  critical        = 0x200,
+  on_fire         = 0x400,
+  bypass          = 0x800,
+  explode         = 0x1000,
+  destroy         = 0x2000,
+  drop            = 0x4000,
+  lose_turn       = 0x8000,
+  hit_self        = 0x10000,
+  lose_ammo       = 0x20000,
+  dud             = 0x40000,
+  hurt_self       = 0x80000,
+  random_hit      = 0x100000,
+  crip_random     = 0x200000,
+  backwash        = 0x400000,
+  perform_reverse = 0x800000,
+  knockout_woken  = 0x40000000,
+
+  crip_leg_any    = 0x0C, -- crip_leg_left | crip_leg_right
+  crip_arm_any    = 0x30, -- crip_arm_left | crip_arm_right
+  crip            = 0x7C, -- crip_leg_any | crip_arm_any | blind
+}
+
 -- object_type id -> name table
 common.object_type_names = {
   [0] = 'item',
