@@ -17,10 +17,42 @@ typedef enum {
     ROTATION_LAST = ROTATION_NW,
 } Rotation;
 
+typedef enum {
+    DAM_NONE = 0x00,
+    DAM_KNOCKED_OUT = 0x01,
+    DAM_KNOCKED_DOWN = 0x02,
+    DAM_CRIP_LEG_LEFT = 0x04,
+    DAM_CRIP_LEG_RIGHT = 0x08,
+    DAM_CRIP_ARM_LEFT = 0x10,
+    DAM_CRIP_ARM_RIGHT = 0x20,
+    DAM_BLIND = 0x40,
+    DAM_DEAD = 0x80,
+    DAM_HIT = 0x100,
+    DAM_CRITICAL = 0x200,
+    DAM_ON_FIRE = 0x400,
+    DAM_BYPASS = 0x800,
+    DAM_EXPLODE = 0x1000,
+    DAM_DESTROY = 0x2000,
+    DAM_DROP = 0x4000,
+    DAM_LOSE_TURN = 0x8000,
+    DAM_HIT_SELF = 0x10000,
+    DAM_LOSE_AMMO = 0x20000,
+    DAM_DUD = 0x40000,
+    DAM_HURT_SELF = 0x80000,
+    DAM_RANDOM_HIT = 0x100000,
+    DAM_CRIP_RANDOM = 0x200000,
+    DAM_BACKWASH = 0x400000,
+    DAM_PERFORM_REVERSE = 0x800000,
+    DAM_KNOCKOUT_WOKEN = 0x40000000,
+
+    DAM_CRIP_LEG_ANY = DAM_CRIP_LEG_LEFT | DAM_CRIP_LEG_RIGHT,
+    DAM_CRIP_ARM_ANY = DAM_CRIP_ARM_LEFT | DAM_CRIP_ARM_RIGHT,
+    DAM_CRIP = DAM_CRIP_LEG_ANY | DAM_CRIP_ARM_ANY | DAM_BLIND,
+} Dam;
+
 typedef int ObjectFlags;
 typedef int OutlineType;
 typedef int CritterManeuver;
-typedef int Dam;
 typedef int Map;
 typedef int MapElevation;
 

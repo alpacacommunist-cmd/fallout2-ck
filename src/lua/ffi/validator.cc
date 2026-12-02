@@ -2,6 +2,25 @@
 #include "fallout2-ce/obj_types.h"
 #include "fallout2-ce/animation_defs.h"
 
+void validate_dam_enum() {
+    using namespace fallout;
+
+    static_assert(sizeof(Dam) == 4, "🚨 Dam size mismatch!");
+    static_assert(offsetof(CritterCombatData, results) == 8, "🚨 CritterCombatData.results offset mismatch!");
+
+    static_assert(DAM_NONE == 0x00, "🚨 DAM_NONE mismatch!");
+    static_assert(DAM_KNOCKED_OUT == 0x01, "🚨 DAM_KNOCKED_OUT mismatch!");
+    static_assert(DAM_KNOCKED_DOWN == 0x02, "🚨 DAM_KNOCKED_DOWN mismatch!");
+    static_assert(DAM_CRIP_LEG_LEFT == 0x04, "🚨 DAM_CRIP_LEG_LEFT mismatch!");
+    static_assert(DAM_CRIP_LEG_RIGHT == 0x08, "🚨 DAM_CRIP_LEG_RIGHT mismatch!");
+    static_assert(DAM_CRIP_ARM_LEFT == 0x10, "🚨 DAM_CRIP_ARM_LEFT mismatch!");
+    static_assert(DAM_CRIP_ARM_RIGHT == 0x20, "🚨 DAM_CRIP_ARM_RIGHT mismatch!");
+    static_assert(DAM_BLIND == 0x40, "🚨 DAM_BLIND mismatch!");
+    static_assert(DAM_DEAD == 0x80, "🚨 DAM_DEAD mismatch!");
+    static_assert(DAM_KNOCKOUT_WOKEN == 0x40000000, "🚨 DAM_KNOCKOUT_WOKEN mismatch!");
+    static_assert(DAM_CRIP == 0x7C, "🚨 DAM_CRIP mismatch!");
+}
+
 void validate_object_data_structure() {
     using namespace fallout;
 
