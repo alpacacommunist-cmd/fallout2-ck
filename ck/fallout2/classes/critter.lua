@@ -89,6 +89,24 @@ function Critter:set_team(team_id)
   return self
 end
 
+function Critter:ai_packet()
+  return self.raw.data.critter.combat.aiPacket
+end
+
+function Critter:set_ai_packet(packet_id)
+  self.raw.data.critter.combat.aiPacket = packet_id
+  return self
+end
+
+function Critter:ap()
+  return self.raw.data.critter.combat.ap
+end
+
+function Critter:set_ap(ap)
+  self.raw.data.critter.combat.ap = math.max(0, ap)
+  return self
+end
+
 function Critter:set_behavior(behavior_fn, ...)
   if type(behavior_fn) ~= "function" then
     log.error("is not a function: " .. tostring(behavior_fn))
