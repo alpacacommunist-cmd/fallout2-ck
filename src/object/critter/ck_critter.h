@@ -10,19 +10,20 @@ namespace fallout {
 
 // passed from lua
 struct CritterLuaSpawnParams {
-    const char* tag;
-    int elevation;
-    int script_index;
-    int team;
+    const char* tag = nullptr;
+    int elevation = 0;
+    int script_index = -1;
+    int team = -1;
+    int rotation = 0;
 };
 
 namespace ck::critter {
-    fallout::Object* spawn(int pid, int tile, CritterLuaSpawnParams* spawn_params);
+    fallout::Object* spawn(int pid, int tile, const CritterLuaSpawnParams& spawn_params);
     void assign_script(fallout::Object* critter, int script_index);
     bool kill(fallout::Object* object);
 }
 
-CK_API fallout::Object* ck_critter_spawn(int pid, int tile, CritterLuaSpawnParams* spawn_params);
+CK_API fallout::Object* ck_critter_spawn(int pid, int tile, CritterLuaSpawnParams* params);
 CK_API int ck_anim_begin(void* ptr, int request_options);
 CK_API int ck_take_out_weapon(fallout::Object* critter);
 CK_API int ck_critter_anim_move_to(fallout::Object* critter, int tile, int elevation, int delay);

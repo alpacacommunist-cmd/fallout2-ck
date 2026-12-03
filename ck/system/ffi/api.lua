@@ -118,6 +118,7 @@ ffi.cdef[[
     int elevation;
     int script_index;
     int team;
+    int rotation;
   } CritterLuaSpawnParams;
 
   typedef struct {

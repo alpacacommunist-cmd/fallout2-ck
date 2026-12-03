@@ -59,7 +59,8 @@ local _register_validated = function(tag, mod_id, params)
     tag = tag,
     elevation = params.elevation,
     script_index = params.script_index,
-    team = params.team
+    team = params.team,
+    rotation = params.rotation
   })
 
   --- args tracer function
@@ -96,7 +97,7 @@ local function _handle_registration(func_name, tag, params, autotag_fallback)
   end
 
   if not validations.tag_presence_and_uniqueness(mod_id, tag) then
-    log.error(string.format("(%s): Couldn't create critter (tag validation failing)", func_name))
+    log.error("(%s): Couldn't create critter (tag validation failing)", func_name)
     return ck.common.null_object()
   end
 
@@ -105,6 +106,7 @@ local function _handle_registration(func_name, tag, params, autotag_fallback)
   params.script_index = params.script_index or -1
   params.team         = params.team or -1
   params.respawn      = params.respawn or nil
+  params.rotation     = params.rotation or 0
 
   return _register_validated(tag, mod_id, params)
 end

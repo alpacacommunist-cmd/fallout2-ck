@@ -42,17 +42,27 @@ namespace fallout {
 }
 
 namespace ck::critter {
-	static fallout::Object* create(int pid, int tile, int rotation) {
+	static fallout::Object* create(int pid, int tile, const CritterLuaSpawnParams& params) {
+        // std::string tag = params.tag;
+        int map_id = common::current_map_id();
+
+        // Check if state json exists for given tag
+		proxy::ObjectState state = proxy::get_object_state(map_id, params.tag);
+
+        int rotation = params.rotation;
+        if (state.tile != -1) tile = state.tile;
+        if (state.rotation != -1) rotation = state.rotation;
+
 		fallout::Object* critter = ck_object_create(pid, tile, fallout::gElevation, true);
 
 		if (critter != nullptr) {
             Proto* proto = ck::proto::registry::get(pid);
-            if (proto) {
-                critter->scriptIndex = proto->get_sid();
-            }
+            if (proto) critter->scriptIndex = proto->get_sid();
 
             fallout::Rotation fallout_rotation = static_cast<fallout::Rotation>(rotation);
             if (fallout_rotation != fallout::Rotation::ROTATION_INVALID) critter->rotation = fallout_rotation;
+
+            if (state.hp > 0) ck::critter_adjust_hp(critter, state.hp);
 
             return critter;
         }
@@ -105,30 +115,18 @@ namespace ck::critter {
         }
     }
 
-    fallout::Object* spawn(int pid, int tile, CritterLuaSpawnParams* spawn_params) {
-        std::string lua_tag = spawn_params->tag;
-
-        int map_id = common::current_map_id();
-        const char* mod_id = mods::current_mod_id();
-
-        // Check if state json exists for given tag
-		proxy::ObjectState state = proxy::get_object_state(map_id, lua_tag);
-        if (state.elevation != -1) spawn_params->elevation = state.elevation;
-        if (state.tile != -1) tile = state.tile;
-
-        fallout::Object* critter = create(pid, tile, state.rotation);
+    fallout::Object* spawn(int pid, int tile, const CritterLuaSpawnParams& params) {
+        fallout::Object* critter = create(pid, tile, params);
         if (critter == nullptr) return nullptr;
 
-        if (state.hp > 0) ck::critter_adjust_hp(critter, state.hp);
-
-        int critter_id = registry::created::add(critter, lua_tag.data(), mod_id);
+        int critter_id = registry::created::add(critter, params.tag, mods::current_mod_id());
         if (critter_id == -1) return nullptr;
 
-        ck::critter::assign_script(critter, spawn_params->script_index);
+        ck::critter::assign_script(critter, params.script_index);
 
-        if (spawn_params->team != -1) {
-            critter->data.critter.combat.team = spawn_params->team;
-            logger.debug("Assigned team ID: {} to critter {}", spawn_params->team, lua_tag);
+        if (params.team != -1) {
+            critter->data.critter.combat.team = params.team;
+            logger.debug("Assigned team ID: {} to critter {}", params.team, params.tag);
         }
 
         return critter;
@@ -158,8 +156,10 @@ namespace ck::critter {
 	}
 }
 
-fallout::Object* ck_critter_spawn(int pid, int tile, CritterLuaSpawnParams* spawn_params) {
-	return ck::critter::spawn(pid, tile, spawn_params);
+fallout::Object* ck_critter_spawn(int pid, int tile, CritterLuaSpawnParams* params) {
+    if (!params) return nullptr;
+
+	return ck::critter::spawn(pid, tile, *params);
 }
 
 int ck_anim_begin(void* ptr, int request_options) {
