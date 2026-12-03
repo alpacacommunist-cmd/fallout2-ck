@@ -107,6 +107,23 @@ function Critter:set_ap(ap)
   return self
 end
 
+function Critter:damage_flags()
+  return tonumber(self.raw.data.critter.combat.results)
+end
+
+function Critter:set_damage_flags(flags)
+  self.raw.data.critter.combat.results = flags
+  return self
+end
+
+function Critter:has_damage_flag(flag)
+  return bit.band(self:get_damage_flags(), flag) ~= 0
+end
+
+function Critter:is_crippled()
+  return self:has_damage_flag(ck.common.dam.crip)
+end
+
 function Critter:set_behavior(behavior_fn, ...)
   if type(behavior_fn) ~= "function" then
     log.error("is not a function: " .. tostring(behavior_fn))
