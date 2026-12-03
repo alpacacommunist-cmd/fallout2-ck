@@ -1,6 +1,7 @@
 local ffi   = require('ffi')
 local ck    = require('ck')
 local utils = require('ck.system.utils')
+local bit = require('bit')
 
 local log   = ck.log.new('classes/critter.lua')
 
@@ -105,6 +106,17 @@ end
 function Critter:set_ap(ap)
   self.raw.data.critter.combat.ap = math.max(0, ap)
   return self
+end
+
+function Critter:get_last_attacker()
+  local attacker_ptr = self.raw.data.critter.combat.whoHitMe
+  if attacker_ptr == nil then return nil end
+
+  return Critter.wrap(attacker_ptr)
+end
+
+function Critter:is_knocked_out()
+  return bit.band(self.raw.data.critter.combat.results, 0x01) ~= 0
 end
 
 function Critter:damage_flags()

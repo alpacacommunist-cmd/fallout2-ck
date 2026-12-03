@@ -136,17 +136,17 @@ namespace ck::critter {
 		const auto* registry_object = ck::registry::get(object);
 		if (!registry_object || !registry_object->object) return false;
 
-        const Proto* critter_proto = ck::proto::registry::get(ck::ids::clean_pid(object->pid));
+        const Proto* proto = ck::proto::registry::get(ck::ids::clean_pid(object->pid));
 
         // let fallout2-ce handle the corpse
 		object->flags &= ~fallout::ObjectFlags::OBJECT_NO_SAVE;
 
-        if (critter_proto) {
-            logger.debug("Killed critter {} identified as custom prototype", critter_proto->pid);
+        if (proto) {
+            logger.debug("Killed critter {} identified as custom prototype", proto->pid);
             // store pid for proto messages
-            object->cid = critter_proto->packed_pid();
+            object->cid = proto->packed_pid();
             // reset pid for savegames
-            object->pid = ck::ids::make_packed_pid(critter_proto->source_pid, critter_proto->object_type);
+            object->pid = ck::ids::make_packed_pid(proto->source_pid, proto->object_type);
 
             logger.debug("OBJECT_NO_SAVE removed, PID set to: {}, CUSTOM pid saved to `cid`: {}",
                          object->pid, object->cid);
