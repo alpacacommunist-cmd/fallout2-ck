@@ -268,6 +268,16 @@ end
 function common.mod_preload_key(mod_id)
   return ck.libs_preload_key .. mod_id
 end
+
+function common.readonly_table(t)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, k, v)
+      error(string.format("Attempt to modify read-only constant '%s'", tostring(k)), 2)
+    end,
+    __metatable = false,
+  })
+end
 -- #endregion }}}
 
 -- #region REGISTRIES {{{
@@ -395,7 +405,8 @@ end
 -- Mod gets this when requiring('ck')
 ck.public = {
   language = ck.language,
-  log = ck.log
+  log = ck.log,
+  dam = ck.common.readonly_table(ck.common.dam)
 }
 -- #endregion }}}
 

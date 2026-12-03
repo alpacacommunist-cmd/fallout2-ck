@@ -15,6 +15,7 @@ struct CritterLuaSpawnParams {
     int script_index = -1;
     int team = -1;
     int rotation = 0;
+    int damage_flags = 0;
 };
 
 namespace ck::critter {

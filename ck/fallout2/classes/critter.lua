@@ -132,8 +132,24 @@ function Critter:has_damage_flag(flag)
   return bit.band(self:get_damage_flags(), flag) ~= 0
 end
 
+function Critter:add_damage_flag(flag)
+  self.raw.data.critter.combat.results = bit.bor(self:damage_flags(), flag)
+  return self
+end
+
 function Critter:is_crippled()
   return self:has_damage_flag(ck.common.dam.crip)
+end
+
+function Critter:injuries()
+  local _injuries = bit.bor(
+    ck.common.dam.crip,
+    ck.common.dam.knocked_out,
+    ck.common.dam.knocked_down
+  )
+
+  local flags = bit.band(self:damage_flags(), _injuries)
+  return flags ~= 0 and flags or nil
 end
 
 function Critter:set_behavior(behavior_fn, ...)

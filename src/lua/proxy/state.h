@@ -10,7 +10,14 @@
 namespace picojson { class value; }
 
 namespace ck::proxy {
-	struct ObjectState { int tile = -1; int elevation = -1; int hp = -1; int id = -1; int rotation; };
+	struct ObjectState {
+        int tile = -1;
+        int elevation = -1;
+        int hp = -1;
+        int id = -1;
+        int rotation = 0;
+        int injuries = 0;
+    };
     struct ItemProtoLuaView { int pid; const char* lua_tag; const char* mod_id; };
 
     template <typename T, typename... Args>

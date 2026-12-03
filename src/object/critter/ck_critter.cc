@@ -64,6 +64,10 @@ namespace ck::critter {
 
             if (state.hp > 0) ck::critter_adjust_hp(critter, state.hp);
 
+            if (state.injuries != 0) {
+                critter->data.critter.combat.results |= static_cast<fallout::Dam>(state.injuries);
+            }
+
             return critter;
         }
 

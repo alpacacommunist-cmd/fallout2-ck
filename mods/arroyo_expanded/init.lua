@@ -1,5 +1,6 @@
 -- mods/arroyo_expanded/init.lua
 local ffi = require('ffi')
+local ck = require('ck')
 
 local wall_utils = require('ck.libs.test_mod_lib')
 log.info(wall_utils.hello())
@@ -249,7 +250,9 @@ events.on('map_enter', function(map_id)
     :set_skills({ unarmed = 100, small_guns = 85 })
 
   local trapper1 = critters.create("ftrapper1", { pid = female_trapper_prototype.pid, tile = 20909, script_index = 8, team = 0 })
+  -- trapper1:add_damage_flag(ck.dam.crip_leg_left)
   trapper1:animate():run_to(23914):submit()
+
   log.info("trapper1 unarmed: %d", trapper1.skills.unarmed)
   log.info("trapper1 pid: %d", trapper1.pid)
 

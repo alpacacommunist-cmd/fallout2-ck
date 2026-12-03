@@ -95,6 +95,16 @@ function utils.make_readonly(orig_table, log_context)
   return proxy
 end
 
+function utils.readonly_table(t)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, k, v)
+      error(string.format("Attempt to modify read-only constant '%s'", tostring(k)), 2)
+    end,
+    __metatable = false,
+  })
+end
+
 ---checks if val is nil, empty or only consists of spaces
 ---@param val any
 ---@return boolean
