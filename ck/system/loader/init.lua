@@ -35,7 +35,7 @@ loader.handlers = {
     local function run_mod_init()
       return mod_env.require(mod_data.keys.init)
     end
-    local success = ck.common.exec_with_mod_context(mod_id, run_mod_init)
+    local success = ck.mods.exec_with_context(mod_id, run_mod_init)
 
     if not success then
       ck.registries.clear_mod(mod_id)

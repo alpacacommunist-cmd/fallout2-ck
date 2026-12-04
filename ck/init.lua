@@ -92,7 +92,7 @@ common.damage_flag_names = {
 
 common.damage_flags = {}
 for name, flag in pairs(common.damage_flag_names) do
-  common.damage_flags[id] = name
+  common.damage_flags[flag] = name
 end
 
 -- object_type id -> name table
@@ -237,7 +237,7 @@ function mods.current()
 end
 
 function mods.set_context(mod_id)
-  mods._previous_context = mods._current_mod_context
+  mods._previous_context = mods._current_context
   mods._current_context = mod_id
 
   ffi.C.ck_system_set_mod_context(mod_id)

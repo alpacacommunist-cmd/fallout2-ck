@@ -67,7 +67,7 @@ function Proto:has_allowed_procs()
 end
 
 function proto.rename(previous_name, new_name)
-  local mod_id = ck.common.current_mod_id()
+  local mod_id = ck.mods.current()
 
   proto.migrations[mod_id][previous_name] = new_name
   log.info("[%s] Registered tag rename: %s -> %s", mod_id, previous_name, new_name)

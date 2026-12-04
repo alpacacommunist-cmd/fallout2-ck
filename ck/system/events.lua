@@ -60,7 +60,7 @@ function events.emit_for_mod(mod_id, event_name, ...)
   local events_handler = events.handlers[event_name]
 
   -- set mod context
-  ck.common.set_mod_context(mod_id)
+  ck.mods.set_context(mod_id)
   log.info:rule("Executing %s: %s", mod_id, event_name)
 
   -- exec events
@@ -71,7 +71,7 @@ function events.emit_for_mod(mod_id, event_name, ...)
   end
 
   -- reset mod context
-  ck.common.set_previous_mod_context()
+  ck.mods.set_previous_context()
 end
 
 -- global game events
@@ -233,7 +233,7 @@ function events.register(mod_id, event_name, callback)
 end
 
 function events.on(event_name, callback)
-  local mod_id = ck.common.current_mod_id()
+  local mod_id = ck.mods.current()
 
   events.register(mod_id, event_name, callback)
 end

@@ -22,7 +22,7 @@ critters.active_tags = ck.registries.critter_active_tags
 -- Allocates critter prototype
 -- (lives in a map context)
 function critters.register_prototype(source_pid, lua_tag, config)
-  local mod_id = ck.common.current_mod_id()
+  local mod_id = ck.mods.current()
   local proto_instance = CritterProto:new(source_pid, lua_tag, mod_id, config)
 
   if ck.registries.prototype_tags[mod_id].critters[proto_instance.lua_tag] then
@@ -90,7 +90,7 @@ local function _handle_registration(func_name, tag, params, autotag_fallback)
     return ck.common.null_object()
   end
 
-  local mod_id = ck.common.current_mod_id()
+  local mod_id = ck.mods.current()
 
   if tag == nil and autotag_fallback then
     tag = autotag_fallback(params)

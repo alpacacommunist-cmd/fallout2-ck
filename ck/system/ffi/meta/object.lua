@@ -23,7 +23,7 @@ function FalloutObjectMethods:restore()
 end
 
 function FalloutObjectMethods:bind()
-  local mod_id = ck.common.current_mod_id()
+  local mod_id = ck.mods.current()
   local mod_registry = ck.registries.bound_objects[mod_id]
 
   -- current mod owns registry entry
