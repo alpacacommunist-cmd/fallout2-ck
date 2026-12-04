@@ -4,7 +4,7 @@
 #include "fallout2-ce/game_dialog.h"
 #include "fallout2-ce/scripts.h"
 
-#include "script/ck_script.h"
+#include "engine/scripts.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_script.cc"};

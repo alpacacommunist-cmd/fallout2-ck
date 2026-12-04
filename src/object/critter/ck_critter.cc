@@ -7,7 +7,7 @@
 #include "object/ck_object.h"
 #include "object/critter/ck_critter.h"
 #include "runtime/proto_registry/registry.h"
-#include "script/ck_script.h"
+#include "engine/scripts.h"
 
 #include "ck_gameplay_common.h"
 #include "runtime/mods.h"

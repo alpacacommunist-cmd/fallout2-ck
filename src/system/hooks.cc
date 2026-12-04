@@ -9,7 +9,7 @@
 
 #include "runtime/objects_registry/registry.h"
 #include "runtime/proto_registry/registry.h"
-#include "script/ck_script.h"
+#include "engine/scripts.h"
 
 #include "fallout2-ce/settings.h"
 
