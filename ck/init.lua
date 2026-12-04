@@ -414,8 +414,7 @@ end
 -- Mod gets this when requiring('ck')
 ck.public = {
   language = ck.language,
-  log = ck.log,
-  dam = ck.common.readonly_table(ck.common.dam)
+  common = ck.common.readonly_table(ck.common)
 }
 -- #endregion }}}
 

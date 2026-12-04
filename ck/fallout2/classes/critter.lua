@@ -138,14 +138,14 @@ function Critter:add_damage_flag(flag)
 end
 
 function Critter:is_crippled()
-  return self:has_damage_flag(ck.common.dam.crip)
+  return self:has_damage_flag(ck.common.damage_flag_names.crip)
 end
 
 function Critter:injuries()
   local _injuries = bit.bor(
-    ck.common.dam.crip,
-    ck.common.dam.knocked_out,
-    ck.common.dam.knocked_down
+    ck.common.damage_flag_names.crip,
+    ck.common.damage_flag_names.knocked_out,
+    ck.common.damage_flag_names.knocked_down
   )
 
   local flags = bit.band(self:damage_flags(), _injuries)

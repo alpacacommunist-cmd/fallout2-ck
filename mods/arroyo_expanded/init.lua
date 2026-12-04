@@ -250,7 +250,7 @@ events.on('map_enter', function(map_id)
     :set_skills({ unarmed = 100, small_guns = 85 })
 
   local trapper1 = critters.create("ftrapper1", { pid = female_trapper_prototype.pid, tile = 20909, script_index = 8, team = 0 })
-  -- trapper1:add_damage_flag(ck.dam.crip_leg_left)
+  -- trapper1:add_damage_flag(ck.common.damage_flag_names.crip_leg_left)
   trapper1:animate():run_to(23914):submit()
 
   log.info("trapper1 unarmed: %d", trapper1.skills.unarmed)
