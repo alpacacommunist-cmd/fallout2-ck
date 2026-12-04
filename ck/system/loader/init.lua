@@ -59,7 +59,7 @@ loader.handlers = {
     end
 
     if type(mod_api) == "table" then
-      local preload_key = ck.common.mod_preload_key(mod_id)
+      local preload_key = ck.mods.preload_key(mod_id)
 
       package.preload[preload_key] = function()
         return mod_api

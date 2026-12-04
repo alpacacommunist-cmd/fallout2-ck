@@ -244,13 +244,13 @@ function mods.set_context(mod_id)
 end
 
 function mods.set_previous_context()
-  mods.set_mod_context(mods._previous_mod_context)
+  mods.set_context(mods._previous_mod_context)
 end
 
 -- sets mod context and executes callbacks
 function mods.exec_with_context(mod_id, callbacks)
   -- save previous context
-  mods.set_mod_context(mod_id)
+  mods.set_context(mod_id)
 
   if callbacks == nil then
     callbacks = {}
