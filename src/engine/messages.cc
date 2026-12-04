@@ -27,7 +27,7 @@ namespace ck::messages {
         }
     } // namespace
 
-    bool messages_has_string(std::string_view msg_file, int msg_id) {
+    bool has_string(std::string_view msg_file, int msg_id) {
         std::string file_key = normalize_path(std::string(msg_file));
 
         auto file_it = strings.find(file_key);
@@ -37,7 +37,7 @@ namespace ck::messages {
         return inner_map.find(msg_id) != inner_map.end();
     }
 
-	void messages_add_string(std::string_view msg_file, int msg_id, std::string_view text) {
+	void add_string(std::string_view msg_file, int msg_id, std::string_view text) {
 		std::string file_key = normalize_path(std::string(msg_file));
         std::string converted = utf8_to_cp1251(text);
 		strings[file_key][msg_id] = converted;
@@ -45,7 +45,7 @@ namespace ck::messages {
 		logger.debug("Registered string for {}: [{}] = {}", file_key, msg_id, text);
 	}
 
-	void messages_on_list_loaded(fallout::MessageList* list, const char* path) {
+	void on_list_loaded(fallout::MessageList* list, const char* path) {
 		if (list == nullptr || path == nullptr) return;
 
 		std::string file_key = normalize_path(path);
@@ -55,11 +55,11 @@ namespace ck::messages {
 		list_registry[list] = file_key;
 	}
 
-	void messages_on_list_free(fallout::MessageList* list) {
+	void on_list_free(fallout::MessageList* list) {
 		if (list != nullptr) list_registry.erase(list);
 	}
 
-	const char* messages_on_get_message(fallout::MessageList* list, int num, const char* default_text) {
+	const char* on_get_message(fallout::MessageList* list, int num, const char* default_text) {
 		if (list == nullptr) return default_text;
 
 		auto list_it = list_registry.find(list);
@@ -80,7 +80,7 @@ namespace ck::messages {
 		return default_text;
 	}
 
-	void messages_clear() {
+	void clear() {
 		strings.clear();
 		list_registry.clear();
 

@@ -123,11 +123,11 @@ namespace ck {
         gRuntimeMaps[map_file_lower] = map_index;
 
         int map_base_id = map_index * 3;
-        ck::messages_add_string("map.msg", map_base_id + 100, name);
-        ck::messages_add_string("map.msg", map_base_id + 101, name);
+        ck::messages::add_string("map.msg", map_base_id + 100, name);
+        ck::messages::add_string("map.msg", map_base_id + 101, name);
 
         std::string full_description = sub_name.empty() ? name : sub_name;
-        ck::messages_add_string("map.msg", map_base_id + 200, full_description);
+        ck::messages::add_string("map.msg", map_base_id + 200, full_description);
 
 		return map_index;
 	}
@@ -147,7 +147,7 @@ namespace ck {
 		int location_index = ck::config::city::register_location(ck::mods::current_mod_id(), name, world_x, world_y, size);
         if (location_index == -1) return -1;
 
-        ck::messages_add_string("map.msg", 1500 + location_index, name);
+        ck::messages::add_string("map.msg", 1500 + location_index, name);
 		return location_index;
 	}
 
@@ -155,7 +155,7 @@ namespace ck {
 		int target_entrance_id = ck::config::city::expand_location(ck::mods::current_mod_id(), area_id, map_lookup_name, x, y);
 
         int townmap_msg_id = 200 + (area_id * 10) + target_entrance_id;
-        ck::messages_add_string("worldmap.msg", townmap_msg_id, map_lookup_name);
+        ck::messages::add_string("worldmap.msg", townmap_msg_id, map_lookup_name);
 
 		return target_entrance_id;
     }

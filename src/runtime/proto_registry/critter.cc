@@ -4,9 +4,6 @@
 #include "engine/messages.h"
 #include "runtime/proto_registry/registry.h"
 
-// TODO: utils/types wrapper
-#include "fallout2-ce/obj_types.h"
-
 #include "log.h"
 static constexpr logging::Context logger{"ck_critter_proto.cc"};
 
@@ -41,11 +38,11 @@ namespace ck::proto::registry::critter {
 
         int msg_name_id = proto->get_msg_id();
         if (!utils::is_blank(ffi_data.name)) {
-            ck::messages_add_string("pro_crit.msg", msg_name_id, ffi_data.name);
+            ck::messages::add_string("pro_crit.msg", msg_name_id, ffi_data.name);
         }
 
         if (!utils::is_blank(ffi_data.description)) {
-            ck::messages_add_string("pro_crit.msg", msg_name_id + 1, ffi_data.description);
+            ck::messages::add_string("pro_crit.msg", msg_name_id + 1, ffi_data.description);
         }
 
         return proto->packed_pid();

@@ -175,11 +175,11 @@ namespace ck::proto::registry::item {
 
         int msg_name_id = proto->get_msg_id();
         if (!utils::is_blank(ffi_data.name)) {
-            ck::messages_add_string("pro_item.msg", msg_name_id, ffi_data.name);
+            ck::messages::add_string("pro_item.msg", msg_name_id, ffi_data.name);
         }
 
         if (!utils::is_blank(ffi_data.description)) {
-            ck::messages_add_string("pro_item.msg", msg_name_id + 1, ffi_data.description);
+            ck::messages::add_string("pro_item.msg", msg_name_id + 1, ffi_data.description);
         }
 
         return proto->packed_pid();
