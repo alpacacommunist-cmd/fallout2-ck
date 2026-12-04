@@ -18,9 +18,9 @@ local ck = {
 
   -- default language (is set to language from fallout2.cfg on init)
   language = 'english',
-
-  -- common
   log = require('ck.system.log'),
+
+  mods = {},
   common = {}
 }
 
@@ -41,15 +41,15 @@ common.rotation_names = {
 
 common.rotations = {
   invalid = -1,
-  ne      = 0,
-  e       = 1,
-  se      = 2,
-  sw      = 3,
-  w       = 4,
-  nw      = 5,
-  count   = 6,
-  first   = 0,
-  last    = 5,
+  ne = 0,
+  e = 1,
+  se = 2,
+  sw = 3,
+  w = 4,
+  nw = 5,
+  count = 6,
+  first = 0,
+  last= 5
 }
 
 function common.rotation_is_valid(rotation)
@@ -57,7 +57,7 @@ function common.rotation_is_valid(rotation)
 end
 
 -- damage flags
-common.dam = {
+common.damage_flag_names = {
   none            = 0x00,
   knocked_out     = 0x01,
   knocked_down    = 0x02,
@@ -87,8 +87,13 @@ common.dam = {
 
   crip_leg_any    = 0x0C, -- crip_leg_left | crip_leg_right
   crip_arm_any    = 0x30, -- crip_arm_left | crip_arm_right
-  crip            = 0x7C, -- crip_leg_any | crip_arm_any | blind
+  crip            = 0x7C  -- crip_leg_any | crip_arm_any | blind
 }
+
+common.damage_flags = {}
+for name, flag in pairs(common.damage_flag_names) do
+  common.damage_flags[id] = name
+end
 
 -- object_type id -> name table
 common.object_type_names = {
@@ -204,34 +209,48 @@ function common.null_object()
   return null_object
 end
 
-common._previous_mod_context = nil
-common._current_mod_context = nil
-
--- current_mod_id (nullptr or string)
--- is set in mods.cc
-function common.current_mod_id()
-  return common._current_mod_context
-end
-
 function common.in_combat()
   return ffi.C.ck_in_combat()
 end
 
-function common.set_mod_context(mod_id)
-  common._previous_mod_context = common._current_mod_context
-  common._current_mod_context = mod_id
+function common.readonly_table(t)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, k, v)
+      error(string.format("Attempt to modify read-only constant '%s'", tostring(k)), 2)
+    end,
+    __metatable = false,
+  })
+end
+-- endregion }}}
+
+-- region MODS {{{
+local mods = ck.mods
+
+mods._previous_context = nil
+mods._current_context = nil
+
+-- current_mod_id (nullptr or string)
+-- is set in mods.cc
+function mods.current()
+  return mods._current_context
+end
+
+function mods.set_context(mod_id)
+  mods._previous_context = mods._current_mod_context
+  mods._current_context = mod_id
 
   ffi.C.ck_system_set_mod_context(mod_id)
 end
 
-function common.set_previous_mod_context()
-  common.set_mod_context(common._previous_mod_context)
+function mods.set_previous_context()
+  mods.set_mod_context(mods._previous_mod_context)
 end
 
 -- sets mod context and executes callbacks
-function common.exec_with_mod_context(mod_id, callbacks)
+function mods.exec_with_context(mod_id, callbacks)
   -- save previous context
-  common.set_mod_context(mod_id)
+  mods.set_mod_context(mod_id)
 
   if callbacks == nil then
     callbacks = {}
@@ -251,32 +270,22 @@ function common.exec_with_mod_context(mod_id, callbacks)
     end
   end
 
-  common.set_previous_mod_context()
+  mods.set_previous_context()
 
   return all_success
 end
 
 -- mods.game_time_extender.init -> ../mods/game_time_extender/init.lua
-function common.key_to_path(key)
+function mods.key_to_path(key)
   return "../" .. key:gsub("%.", "/") .. ".lua"
 end
 
-function common.mod_directory(mod_id)
+function mods.directory(mod_id)
   return string.format("../mods/%s/", mod_id)
 end
 
-function common.mod_preload_key(mod_id)
+function mods.preload_key(mod_id)
   return ck.libs_preload_key .. mod_id
-end
-
-function common.readonly_table(t)
-  return setmetatable({}, {
-    __index = t,
-    __newindex = function(_, k, v)
-      error(string.format("Attempt to modify read-only constant '%s'", tostring(k)), 2)
-    end,
-    __metatable = false,
-  })
 end
 -- #endregion }}}
 
