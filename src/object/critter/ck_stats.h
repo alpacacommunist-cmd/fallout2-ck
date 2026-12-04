@@ -2,28 +2,12 @@
 #define CK_STATS_H
 
 #include "ck_api.h"
-#include "fallout2-ce/stat_defs.h"
 
 namespace fallout {
 	struct Object;
-	extern Object* gDude;
-
-	enum Stat : int;
-	enum PcStat : int;
-
-	int critterGetStat(Object* critter, Stat stat);
-	int pcGetStat(PcStat pcStat);
-
-	int critterGetHitPoints(Object* critter);
-	int critterAdjustHitPoints(Object* critter, int hp);
-	int critterSetBaseStat(Object* critter, Stat stat, int value);
-
-	int critterGetBonusStat(Object* critter, Stat stat);
-	int critterSetBonusStat(Object* critter, Stat stat, int value);
-    int pcAddExperience(int xp, int* xpGained = nullptr);
 }
 
-namespace ck {
+namespace ck::stats {
 	int critter_base_stat(fallout::Object* critter, int stat);
 	int critter_set_base_stat(fallout::Object* critter, int stat, int value);
 	int critter_bonus_stat(fallout::Object* critter, int stat);

@@ -19,7 +19,7 @@
 #include "log.h"
 static constexpr logging::Context logger{"ck_critter.cc"};
 
-namespace ck {
+namespace ck::stats {
     // ck_stats.cc
 	int critter_adjust_hp(fallout::Object* critter, int target_hp);
 }
@@ -62,7 +62,7 @@ namespace ck::critter {
             fallout::Rotation fallout_rotation = static_cast<fallout::Rotation>(rotation);
             if (fallout_rotation != fallout::Rotation::ROTATION_INVALID) critter->rotation = fallout_rotation;
 
-            if (state.hp > 0) ck::critter_adjust_hp(critter, state.hp);
+            if (state.hp > 0) ck::stats::critter_adjust_hp(critter, state.hp);
 
             if (state.injuries != 0) {
                 critter->data.critter.combat.results |= static_cast<fallout::Dam>(state.injuries);
