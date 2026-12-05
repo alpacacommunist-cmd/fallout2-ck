@@ -1,23 +1,25 @@
 local ffi = require('ffi')
 
-local Level = { Info = 0, Success = 1, Debug = 2, Warning = 3, Error = 4 }
-local Style = { Normal = 0, Raw = 1, Minimal = 2, Rule = 3, Banner = 4, Box = 5, List = 6, Highlight = 7 }
-local Source = { Native = 0, Lua = 1 }
+local logger = {}
 
-local Logger = {}
-Logger.__index = Logger
+logger.level = { info = 0, success = 1, debug = 2, warning = 3, error = 4 }
+logger.style = { normal = 0, raw = 1, minimal = 2, rule = 3, banner = 4, box = 5, list = 6, highlight = 7 }
+logger.source = { native = 0, lua = 1 }
 
-function Logger.new(level, context, style)
-  local self = setmetatable({}, Logger)
+logger.LoggerClass = {}
+logger.LoggerClass.__index = logger.LoggerClass
+
+function logger.LoggerClass.new(level, context, style)
+  local self = setmetatable({}, logger.LoggerClass)
 
   self.level = level
   self.context = context
-  self.style = style or Style.Normal
+  self.style = style or logger.style.normal
 
   return self
 end
 
-function Logger:__call(fmt, ...)
+function logger.LoggerClass:__call(fmt, ...)
   local message
   local level = self.level
 
@@ -29,74 +31,73 @@ function Logger:__call(fmt, ...)
       message = res
     else
       message = string.format("[Log Error - bad arguments passed to fmt: %s]", tostring(fmt))
-      level = Level.Error
+      level = level.error
     end
   else
     message = tostring(fmt or "")
   end
 
-  ffi.C.ck_system_log(self.level, Source.Lua, self.style, self.context, message)
+  ffi.C.ck_system_log(self.level, logger.source.lua, self.style, self.context, message)
 end
 
-function Logger:rule(fmt, ...)
-    local spawned = Logger.new(self.level, self.context, Style.Rule)
+function logger.LoggerClass:rule(fmt, ...)
+  local spawned = logger.LoggerClass.new(self.level, self.context, logger.style.rule)
+  if fmt then spawned(fmt, ...) end
+  return spawned
+end
+
+function logger.LoggerClass:minimal(fmt, ...)
+  local spawned = logger.LoggerClass.new(self.level, self.context, logger.style.minimal)
+  if fmt then spawned(fmt, ...) end
+  return spawned
+end
+
+function logger.LoggerClass:banner(fmt, ...)
+  local spawned = logger.LoggerClass.new(self.level, self.context, logger.style.banner)
+  if fmt then spawned(fmt, ...) end
+  return spawned
+end
+
+function logger.LoggerClass:box(fmt, ...)
+    local spawned = logger.LoggerClass.new(self.level, self.context, logger.style.box)
     if fmt then spawned(fmt, ...) end
     return spawned
 end
 
-function Logger:minimal(fmt, ...)
-    local spawned = Logger.new(self.level, self.context, Style.Minimal)
+function logger.LoggerClass:list(fmt, ...)
+    local spawned = logger.LoggerClass.new(self.level, self.context, logger.style.list)
     if fmt then spawned(fmt, ...) end
     return spawned
 end
 
-function Logger:banner(fmt, ...)
-    local spawned = Logger.new(self.level, self.context, Style.Banner)
+function logger.LoggerClass:highlight(fmt, ...)
+    local spawned = logger.LoggerClass.new(self.level, self.context, logger.style.highlight)
     if fmt then spawned(fmt, ...) end
     return spawned
 end
 
-function Logger:box(fmt, ...)
-    local spawned = Logger.new(self.level, self.context, Style.Box)
-    if fmt then spawned(fmt, ...) end
-    return spawned
-end
+logger.LoggerContextClass = {}
+logger.LoggerContextClass.__index = logger.LoggerContextClass
 
-function Logger:list(fmt, ...)
-    local spawned = Logger.new(self.level, self.context, Style.List)
-    if fmt then spawned(fmt, ...) end
-    return spawned
-end
+function logger.LoggerContextClass.new(name)
+  local self = setmetatable({}, logger.LoggerContextClass)
 
-function Logger:highlight(fmt, ...)
-    local spawned = Logger.new(self.level, self.context, Style.Highlight)
-    if fmt then spawned(fmt, ...) end
-    return spawned
-end
-
-local Context = {}
-Context.__index = Context
-
-function Context.new(name)
-  local self = setmetatable({}, Context)
-
-  self.info    = Logger.new(Level.Info, name)
-  self.success = Logger.new(Level.Success, name)
-  self.debug   = Logger.new(Level.Debug, name)
-  self.warning = Logger.new(Level.Warning, name)
-  self.error   = Logger.new(Level.Error, name)
+  self.info    = logger.LoggerClass.new(logger.level.info, name)
+  self.success = logger.LoggerClass.new(logger.level.success, name)
+  self.debug   = logger.LoggerClass.new(logger.level.debug, name)
+  self.warning = logger.LoggerClass.new(logger.level.warning, name)
+  self.error   = logger.LoggerClass.new(logger.level.error, name)
   return self
 end
 
-
 return {
   new = function(name)
-    return Context.new(name)
+    return logger.LoggerContextClass.new(name)
   end,
 
-  info    = Logger.new(Level.Info, ""),
-  success = Logger.new(Level.Success, ""),
-  debug   = Logger.new(Level.Debug, ""),
-  warning = Logger.new(Level.Warning, ""),
-  error   = Logger.new(Level.Error, ""),
+  info    = logger.LoggerClass.new(logger.level.info, ""),
+  success = logger.LoggerClass.new(logger.level.success, ""),
+  debug   = logger.LoggerClass.new(logger.level.debug, ""),
+  warning = logger.LoggerClass.new(logger.level.warning, ""),
+  error   = logger.LoggerClass.new(logger.level.error, ""),
 }
