@@ -208,7 +208,7 @@ Critter.class_default_handlers = {
       self:emit('dialog_finished')
     end
 
-    ck.common.exec_with_mod_context(self.mod_id, mod_dialog_callback)
+    ck.mods.exec_with_context(self.mod_id, mod_dialog_callback)
 
     return true
   end,
