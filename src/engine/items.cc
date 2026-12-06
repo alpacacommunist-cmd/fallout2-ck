@@ -1,7 +1,6 @@
 #include "utils.h"
 #include "utils/fallout/types.h"
-
-#include "object/ck_item.h"
+#include "engine/items.h"
 
 #include "fallout2-ce/item.h"
 

@@ -12,6 +12,7 @@ set(CORE_SOURCES
     engine/messages.cc
     engine/scripts.cc
     engine/objects.cc
+    engine/items.cc
 
     # Utils
     utils/fallout/types.cc
@@ -64,7 +65,6 @@ set(CORE_SOURCES
     object/critter/ck_stats.cc
     object/critter/ck_skills.cc
     object/critter/ck_perks.cc
-    object/ck_item.cc
 )
 
 if(CK_ENABLE_EDITOR)
