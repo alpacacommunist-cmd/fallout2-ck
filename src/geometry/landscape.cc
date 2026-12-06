@@ -1,6 +1,6 @@
 #include "utils/fallout/types.h"
 
-#include "object/ck_object.h"
+#include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
 #include "geometry/geometry.h"
 #include "geometry/landscape.h"

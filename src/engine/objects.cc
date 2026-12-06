@@ -1,7 +1,7 @@
 #include "utils.h"
 #include "ck_ids.h"
 #include "utils/fallout/types.h"
-#include "object/ck_object.h"
+#include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
 #include "runtime/proto_registry/registry.h"
 

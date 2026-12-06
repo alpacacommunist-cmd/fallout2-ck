@@ -3,7 +3,7 @@
 #define CK_ITEM_H
 
 #include "ck_api.h"
-#include "object/ck_object.h"
+#include "engine/objects.h"
 
 namespace ck {
 	void clear_inventory(fallout::Object* object);

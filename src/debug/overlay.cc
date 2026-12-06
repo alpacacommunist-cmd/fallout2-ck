@@ -8,7 +8,7 @@
 
 #include "geometry/geometry.h"
 #include "geometry/landscape.h"
-#include "object/ck_object.h"
+#include "engine/objects.h"
 #include "map/ck_map_camera_borders.h"
 
 #include "fallout2-ce/game_sound.h"

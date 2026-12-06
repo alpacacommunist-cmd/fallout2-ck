@@ -11,6 +11,7 @@ set(CORE_SOURCES
     engine/config/city.cc
     engine/messages.cc
     engine/scripts.cc
+    engine/objects.cc
 
     # Utils
     utils/fallout/types.cc
@@ -59,7 +60,6 @@ set(CORE_SOURCES
     map/ck_map.cc
     map/ck_map_batch.cc
     map/ck_map_camera_borders.cc
-    object/ck_object.cc
     object/critter/ck_critter.cc
     object/critter/ck_stats.cc
     object/critter/ck_skills.cc
