@@ -20,9 +20,9 @@ namespace fallout {
     int objectGetCarriedQuantityByProtoId(Object* obj, const ProtoId& protoId);
 }
 
-namespace ck {
-	void clear_inventory(fallout::Object* object) {
-		fallout::Inventory* inventory = &(object->data.inventory);
+namespace ck::items {
+    void clear_inventory(fallout::Object* object) {
+        fallout::Inventory* inventory = &(object->data.inventory);
 
         if (inventory && inventory->items) {
             for (int i = inventory->length - 1; i >= 0; i--) {
@@ -37,37 +37,37 @@ namespace ck {
         }
     }
 
-	bool inventory_add(fallout::Object* container, int item_pid, int count) {
-		if (!container || count < 1) return false;
+    bool inventory_add(fallout::Object* container, int item_pid, int count) {
+        if (!container || count < 1) return false;
 
         fallout::Proto *proto = nullptr;
         fallout::ProtoId item_proto_id(item_pid);
 
         if (fallout::protoGetProto(item_proto_id, &proto) == -1 || !proto) {
-			return false;
-		}
+            return false;
+        }
 
-		fallout::Object* new_item = nullptr;
-		if (fallout::objectCreateWithProtoId(&new_item, item_proto_id) == -1 || !new_item) {
-			return false;
-		}
+        fallout::Object* new_item = nullptr;
+        if (fallout::objectCreateWithProtoId(&new_item, item_proto_id) == -1 || !new_item) {
+            return false;
+        }
 
-		fallout::objectSetLocation(new_item, 0, f_types::map_elevation(fallout::gElevation), nullptr);
+        fallout::objectSetLocation(new_item, 0, f_types::map_elevation(fallout::gElevation), nullptr);
 
-		if (fallout::itemAdd(container, new_item, count) != 0) {
-			fallout::objectDestroy(new_item, nullptr);
-			return false;
-		}
+        if (fallout::itemAdd(container, new_item, count) != 0) {
+            fallout::objectDestroy(new_item, nullptr);
+            return false;
+        }
 
-		fallout::_obj_disconnect(new_item, nullptr);
+        fallout::_obj_disconnect(new_item, nullptr);
 
         if (fallout::critterFlagCheck(fallout::ProtoId(container->pid), fallout::CritterFlags(fallout::CRITTER_NO_STEAL))) {
             logger.info("DROPPING ITEMS ON THE GROUND");
             fallout::itemDropAll(container, container->tile);
         }
 
-		return true;
-	}
+        return true;
+    }
 }
 
 int ck_inventory_count(fallout::Object* container, int item_pid) {
@@ -77,7 +77,7 @@ int ck_inventory_count(fallout::Object* container, int item_pid) {
 }
 
 bool ck_inventory_add(fallout::Object* container, int item_pid, int count) {
-	return ck::inventory_add(container, item_pid, count);
+	return ck::items::inventory_add(container, item_pid, count);
 }
 
 int ck_total_inventory_count(fallout::Object *object) {

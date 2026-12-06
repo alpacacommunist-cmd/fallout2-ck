@@ -5,7 +5,7 @@
 #include "ck_api.h"
 #include "engine/objects.h"
 
-namespace ck {
+namespace ck::items {
 	void clear_inventory(fallout::Object* object);
 	bool inventory_add(fallout::Object* container, int item_pid, int count);
 }
