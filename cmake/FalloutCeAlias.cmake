@@ -14,7 +14,9 @@ function(setup_fallout2_ce_alias)
 		)
 	endif()
 
-	target_include_directories(fallout2-ce-alias INTERFACE
-		"${CMAKE_CURRENT_BINARY_DIR}/fallout2-ce-includes"
-	)
+    target_include_directories(fallout2-ce-alias INTERFACE
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/>"
+        "${CMAKE_CURRENT_BINARY_DIR}/fallout2-ce-includes"
+        "${CMAKE_CURRENT_SOURCE_DIR}/fallout2-ce/src"
+    )
 endfunction()
