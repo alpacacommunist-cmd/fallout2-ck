@@ -13,6 +13,10 @@ namespace ck::utils::fallout::types::object {
         return object->id;
     }
 
+    int tile(::fallout::Object* object) {
+        return object->tile;
+    }
+
     int script_index(::fallout::Object* object) {
         return object->scriptIndex;
     }

@@ -10,6 +10,7 @@ namespace ck::utils::fallout::types {
         int pid(::fallout::Object* object);
         int sid(::fallout::Object* object);
         int id(::fallout::Object* object);
+        int tile(::fallout::Object* object);
         int script_index(::fallout::Object* object);
 
         void set_hidden(::fallout::Object* object);

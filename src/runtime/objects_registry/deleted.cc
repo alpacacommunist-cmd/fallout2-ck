@@ -1,6 +1,8 @@
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
 #include "utils/fallout/types/object.h"
+#include "fallout2-ce/experimental/hw_sdl/gpu.h"
+#include "fallout2-ce/experimental/hw_sdl/objects.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_registry_deleted.cc"};
@@ -21,6 +23,10 @@ namespace ck::registry::deleted {
         RegistryEntry entry { .object = object, .mod_id = mod_id, .status = Status::Deleted };
 
         g_object_registry[object] = std::move(entry);
+
+        if (fallout::hwSdl::gpu::enabled()) {
+            fallout::hwSdl::objects::invalidateTileObjects(ck_object::tile(object));
+        }
     }
 
     void remove(fallout::Object* object) {
@@ -30,6 +36,10 @@ namespace ck::registry::deleted {
         if (existing_entry != nullptr && existing_entry->status == Status::Deleted) {
             ck_object::unset_hidden(object);
             g_object_registry.erase(object);
+
+            if (fallout::hwSdl::gpu::enabled()) {
+                fallout::hwSdl::objects::invalidateTileObjects(ck_object::tile(object));
+            }
 
             logger.debug("Restored object visibility, erased from registry ({})", existing_entry->mod_id);
         }
