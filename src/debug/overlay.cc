@@ -59,8 +59,8 @@ namespace fallout {
     int wmTeleportToArea(City areaIdx);
 }
 
-static bool gDebugOverlayEnabled = false;
-static bool gNeedsRefresh = false;
+static bool _enabled = false;
+static bool _needs_refresh = false;
 static bool gCameraSquareDrawn = false;
 static bool gAreaVisibilitySwitch = true;
 static bool scan_enabled = false;
@@ -87,7 +87,7 @@ static void mode_palette() {
 	if (hex != nullptr) {
 		DebugHexColor color = (hex->state == HexState::CUSTOM)
 			? hex->customColor
-			: ck_debug_get_color_for_state(hex->state);
+			: ck_debug_get_color_for_state(hex->state, hex->customColor);
 
 		logger.debug("tile={}, state={}, color= edge: {}, inner: {}", currentMouseTile, (int)hex->state,
 				(int)color.edge, (int)color.inner);
@@ -125,7 +125,7 @@ static void remove_selected_objects() {
 
 	std::vector<int> selected_tiles;
 	for (auto* hex : selected_hexes) ck::object::destroy_at(hex->tile);
-	gNeedsRefresh = true;
+	_needs_refresh = true;
 }
 
 static void ck_toggle_camera_square() {
@@ -133,7 +133,7 @@ static void ck_toggle_camera_square() {
 		ck_debug_overlay_clear_hexes_by_state(HexState::CAMERA);
 
 		gCameraSquareDrawn = false;
-		gNeedsRefresh = true;
+		_needs_refresh = true;
 
 		return;
 	}
@@ -159,7 +159,7 @@ static void ck_toggle_camera_square() {
         ck_debug_overlay_add_hex(to_tile(borders.right, y), HexState::CAMERA);
     }
 
-	gNeedsRefresh = true;
+	_needs_refresh = true;
 	gCameraSquareDrawn = true;
 }
 
@@ -169,7 +169,7 @@ static void ck_teleport_to_tile() {
 	int currentMouseTile = fallout::tileFromScreenXY(mouseX, mouseY, fallout::gElevation);
 
 	objectSetLocation(fallout::gDude, currentMouseTile, f_types::map_elevation(fallout::gDude->elevation), nullptr);
-	gNeedsRefresh = true;
+	_needs_refresh = true;
 }
 
 
@@ -241,7 +241,7 @@ static void mode_main_clear_all() {
 	ck_debug_overlay_clear_hexes();
 
 	gCameraSquareDrawn = false;
-	gNeedsRefresh = true;
+	_needs_refresh = true;
 }
 
 static void mode_main_clear_selected() {
@@ -249,7 +249,7 @@ static void mode_main_clear_selected() {
 	ck_debug_overlay_clear_hexes_by_state(HexState::TRANSITION);
 	fallout::soundPlayFile("iisxxxx1");
 
-	gNeedsRefresh = true;
+	_needs_refresh = true;
 }
 
 static void mode_main_toggle_hidden_in_rect() {
@@ -265,7 +265,7 @@ static void mode_main_toggle_hidden_in_rect() {
 
 	ck_landscape_toggle_visibility_in_rect(rect, gAreaVisibilitySwitch);
 
-	gNeedsRefresh = true;
+	_needs_refresh = true;
 }
 
 static void mode_main_teleport_to_map() {
@@ -297,7 +297,7 @@ static void mode_main_teleport_to_map() {
             logger.info("MAP ID: {}", result);
 
             fallout::wmTeleportToArea(static_cast<fallout::City>(map_id));
-            gNeedsRefresh = true;
+            _needs_refresh = true;
         }
         catch (const std::exception& exc) {
             logger.error("Invalid map ID format or range");
@@ -392,32 +392,33 @@ static void mode_main() {
 }
 
 bool enabled() {
-    return gDebugOverlayEnabled;
+    return _enabled;
 }
 
 void update() {
-    if (!gDebugOverlayEnabled) return;
+    if (!_enabled) return;
 
     mode_main();
 }
 
 void toggle() {
-    gDebugOverlayEnabled = !gDebugOverlayEnabled;
+    _enabled = !_enabled;
 
-    if (gDebugOverlayEnabled) {
+    if (_enabled) {
         fallout::displayMonitorAddMessage("[CK] Debug Overlay: ON");
         ck::debug::ui::initialize();
 
         if (fallout::hwSdl::gpu::enabled()) {
             ck_debug_overlay_set_gpu_visible(true);
         } else {
-            gNeedsRefresh = true;
+            _needs_refresh = true;
         }
     } else {
         fallout::displayMonitorAddMessage("[CK] Debug Overlay: OFF");
         ck::debug::ui::shutdown();
 
         ck_debug_overlay_render_clear();
+        scan_enabled = false;
 
         if (fallout::hwSdl::gpu::enabled()) {
             ck_debug_overlay_set_gpu_visible(false);
@@ -426,13 +427,13 @@ void toggle() {
 }
 
 void render(fallout::Rect *rect) {
-    if (!gDebugOverlayEnabled || fallout::hwSdl::gpu::enabled()) return;
+    if (!_enabled || fallout::hwSdl::gpu::enabled()) return;
 
     ck_debug_overlay_persistent_hexes(rect);
     mode_main();
 
-    if (gNeedsRefresh) {
-        gNeedsRefresh = false;
+    if (_needs_refresh) {
+        _needs_refresh = false;
         fallout::tileWindowRefresh();
     }
     // mode_palette();

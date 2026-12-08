@@ -1,6 +1,10 @@
 #include "debug/hexes.h"
 #include "debug/render.h"
 
+namespace fallout {
+    unsigned char* directDrawGetPalette();
+}
+
 void ckDebugHex::switch_to(HexState newState) {
     state = newState;
     ck_debug_overlay_sync_gpu_hex(*this);
@@ -14,15 +18,42 @@ void ckDebugHex::switch_to_custom(DebugHexColor color) {
 
 static std::map<int, ckDebugHex> gPersistentHexes;
 
-DebugHexColor ck_debug_get_color_for_state(HexState state) {
+DebugHexColor ck_debug_get_color_for_state(HexState state, DebugHexColor custom) {
     switch (state) {
-    case HexState::BLOCKER:    return ckdbgRED;
-    case HexState::WALKABLE:   return ckdbgBLUE;
-    case HexState::TRANSITION: return ckdbgYELLOW;
-    case HexState::SELECTED:   return ckdbgGREEN;
-    case HexState::CAMERA:     return ckdbgWHITE;
+        case HexState::BLOCKER:    return ckdbgRED;
+        case HexState::WALKABLE:   return ckdbgBLUE;
+        case HexState::TRANSITION: return ckdbgYELLOW;
+        case HexState::SELECTED:   return ckdbgGREEN;
+        case HexState::CAMERA:     return ckdbgWHITE;
+        case HexState::CUSTOM:     return custom;
     }
     return ckdbgBLUE;
+}
+
+SDL_Color paletteIndexToSdlColor(unsigned char index, Uint8 alpha) {
+    const unsigned char *pal = fallout::directDrawGetPalette();
+    const unsigned char r6 = pal[index * 3 + 0];
+    const unsigned char g6 = pal[index * 3 + 1];
+    const unsigned char b6 = pal[index * 3 + 2];
+
+    return SDL_Color {
+        static_cast<Uint8>((r6 << 2) | (r6 >> 4)),
+        static_cast<Uint8>((g6 << 2) | (g6 >> 4)),
+        static_cast<Uint8>((b6 << 2) | (b6 >> 4)),
+        alpha
+    };
+}
+
+SDL_Color getDebugSdlColor(HexState state, DebugHexColor customColor) {
+    switch (state) {
+        case HexState::BLOCKER:    return { 255,  45,  45, 245 }; // bright red
+        case HexState::WALKABLE:   return {  55, 145, 255, 245 }; // bright blue
+        case HexState::TRANSITION: return { 255, 225,  30, 245 }; // bright yellow
+        case HexState::SELECTED:   return {  40, 245,  65, 245 }; // bright green
+        case HexState::CAMERA:     return { 255, 255, 255, 245 }; // white
+        case HexState::CUSTOM:     return paletteIndexToSdlColor(customColor.edge, 220);
+    }
+    return {65, 135, 245, 220};
 }
 
 void ck_debug_overlay_add_hex(int tile, HexState state) {

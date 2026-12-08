@@ -2,7 +2,6 @@
 
 #include <unordered_map>
 #include <vector>
-#include <cstring>
 
 #include "fallout2-ce/tile.h"
 #include "fallout2-ce/art.h"
@@ -11,10 +10,6 @@
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
-
-namespace fallout {
-    unsigned char* directDrawGetPalette();
-}
 
 namespace {
     using namespace fallout::hwSdl::overlay;
@@ -31,6 +26,7 @@ namespace {
         return gDebugHexBatch;
     }
 
+    int debug_hex_raw_fid = -1;
 }
 
 struct HexBuffer {
@@ -89,17 +85,42 @@ static const HexBuffer& get_or_create_colored_hex(unsigned char edgeColor, unsig
     return gPrecoloredCache.emplace(colorKey, std::move(new_hex)).first->second;
 }
 
-int get_or_register_gpu_hex_fid(unsigned char edgeColor, unsigned char innerColor) {
-    const int colorKey = (edgeColor << 8) | innerColor;
-    auto it = gGpuHexSpriteIds.find(colorKey);
-    if (it != gGpuHexSpriteIds.end()) return it->second;
+int get_or_register_white_hex_fid() {
+    if (debug_hex_raw_fid != -1 && isRawSpriteValid(debug_hex_raw_fid)) {
+        return debug_hex_raw_fid;
+    }
 
-    const HexBuffer &hex = get_or_create_colored_hex(edgeColor, innerColor);
-    if (hex.empty()) { return -1; }
+    fallout::FrmId cursor_frm = fallout::InterfaceFrameId::HexMouseCursor;
+    fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
+    if (art == nullptr) {
+        return -1;
+    }
 
-    const int rawFid = registerRawSprite(hex.data.data(), hex.width, hex.height);
-    if (rawFid != -1) { gGpuHexSpriteIds[colorKey] = rawFid; }
-    return rawFid;
+    const int width = fallout::artGetWidth(art, 0, fallout::ROTATION_NE);
+    const int height = fallout::artGetHeight(art, 0, fallout::ROTATION_NE);
+    const unsigned char* pixels = fallout::artGetFrameData(art, 0, fallout::ROTATION_NE);
+
+    int fid = -1;
+    if (pixels != nullptr && width > 0 && height > 0) {
+        std::vector<uint32_t> argb(static_cast<size_t>(width) * height, 0x00000000u);
+        for (int i = 0; i < width * height; ++i) {
+            const unsigned char p = pixels[i];
+            if (p == 0) {
+                argb[i] = 0x00000000u; // transparent background
+            } else if (p > 150) {
+                argb[i] = 0xFFFFFFFFu; // white edge
+            } else {
+                argb[i] = 0xD8FFFFFFu; // inner (100% white, ~85% non-transparency)
+            }
+        }
+
+        fid = registerRawArgbSprite(argb.data(), width, height);
+    }
+
+    fallout::internal_free(art);
+    debug_hex_raw_fid = fid;
+
+    return fid;
 }
 
 void blit_debug_hex_colored(const unsigned char* src, int width, int height, int srcPitch,
@@ -146,11 +167,7 @@ void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex)
         return;
     }
 
-    const DebugHexColor color = (hex.state == HexState::CUSTOM)
-        ? hex.customColor
-        : ck_debug_get_color_for_state(hex.state);
-
-    const int fid = get_or_register_gpu_hex_fid(color.edge, color.inner);
+    const int fid = get_or_register_white_hex_fid();
     if (fid == -1) {
         return;
     }
@@ -160,8 +177,7 @@ void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex)
     desc.tile = hex.tile;
     desc.anchor = AnchorMode::TileTopLeft;
     desc.useWorldLight = false;
-    // white tint (pixels colored already)
-    desc.tint = { 255, 255, 255, 210 };
+    desc.tint = getDebugSdlColor(hex.state, hex.customColor);
 
     const OverlayBatchId batch = ensureDebugBatch();
     auto it = gDebugHexGpuIds.find(hex.tile);
@@ -203,7 +219,7 @@ void ck_debug_overlay_persistent_hexes(fallout::Rect* rect) {
 
         DebugHexColor color = (hex.state == HexState::CUSTOM)
                               ? hex.customColor
-                              : ck_debug_get_color_for_state(hex.state);
+                              : ck_debug_get_color_for_state(hex.state, hex.customColor);
 
         draw_misc_art(screenX, screenY, rect, color.edge, color.inner);
     }
@@ -211,11 +227,14 @@ void ck_debug_overlay_persistent_hexes(fallout::Rect* rect) {
 
 void ck_debug_overlay_clear_gpu_hexes()
 {
-    gDebugHexGpuIds.clear();
+    if (!fallout::hwSdl::gpu::enabled()) return;
 
+    gDebugHexGpuIds.clear();
     if (gDebugHexBatch != fallout::hwSdl::overlay::kInvalidBatchId) {
         fallout::hwSdl::overlay::clearBatch(gDebugHexBatch);
     }
+
+    debug_hex_raw_fid = -1;
 }
 
 void ck_debug_overlay_render_clear()
