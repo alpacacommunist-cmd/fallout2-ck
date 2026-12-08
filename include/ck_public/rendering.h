@@ -6,6 +6,7 @@ namespace fallout {
 }
 
 namespace ck::rendering {
+    void update_roof_visibility();
     void floor(fallout::Rect* rect);
     void roof(fallout::Rect* rect);
 }

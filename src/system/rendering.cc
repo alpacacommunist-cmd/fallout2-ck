@@ -5,6 +5,7 @@
 #include "fallout2-ce/art.h"
 #include "fallout2-ce/light.h"
 #include "fallout2-ce/tile.h"
+#include "fallout2-ce/experimental/hw_sdl/gpu.h"
 
 #include "system/rendering.h"
 #include "runtime/mods.h"
@@ -17,6 +18,30 @@ std::vector<CkSceneryInstance> gRoofScenery;
 
 std::vector<CkTileInstance> gTiles;
 std::vector<CkTileInstance> gRoofTiles;
+
+namespace {
+    using namespace fallout::hwSdl::overlay;
+
+    OverlayBatchId gFloorOverlayBatch = kInvalidBatchId;
+    OverlayBatchId gRoofOverlayBatch  = kInvalidBatchId;
+
+    OverlayBatchId ensureFloorBatch()
+    {
+        if (gFloorOverlayBatch == kInvalidBatchId) {
+            gFloorOverlayBatch = createBatch(RenderStage::PostFloor);
+        }
+        return gFloorOverlayBatch;
+    }
+
+    OverlayBatchId ensureRoofBatch()
+    {
+        if (gRoofOverlayBatch == kInvalidBatchId) {
+            gRoofOverlayBatch = createBatch(RenderStage::PostRoof);
+        }
+        return gRoofOverlayBatch;
+    }
+}
+
 
 struct CachedArt {
     fallout::Art* art = nullptr;
@@ -91,13 +116,16 @@ void ck_rendering_clear_art_cache() {
 }
 
 void ck_rendering_add_scenery(int fid, int tile, CkRenderLayer layer, int offset_y) {
+    const bool isRoof = (layer == CkRenderLayer::Roof);
+
     CkSceneryInstance instance;
     instance.tile = tile;
     instance.offset_y = offset_y;
     instance.fid  = fid;
     instance.mod_id = ck::mods::current_mod_id();
 
-    auto& target_vector = (layer == CkRenderLayer::Roof) ? gRoofScenery : gScenery;
+    ck::rendering::register_scenery_gpu(instance, isRoof);
+    auto& target_vector = isRoof ? gRoofScenery : gScenery;
 
     auto it = std::upper_bound(target_vector.begin(), target_vector.end(), instance,
             [](const CkSceneryInstance& a, const CkSceneryInstance& b) {
@@ -113,6 +141,7 @@ void ck_rendering_add_tile(int fid, int tile) {
     instance.fid = fid;
     instance.mod_id = ck::mods::current_mod_id();
 
+    ck::rendering::register_tile_gpu(instance, false);
     gTiles.push_back(instance);
 }
 
@@ -138,41 +167,6 @@ static void draw_scenery_art(int fid, int x, int y, fallout::Rect* rect) {
     blit_sub_buffer(cached->frameData, cached->width, x, y, cached->width, cached->height, rect);
 }
 
-static void ck_rendering_update_roof_visibility() {
-    if (fallout::gDude == nullptr) return;
-
-    int player_tile = fallout::gDude->tile;
-    int active_roof_block_id = -1;
-
-    auto it = std::lower_bound(gRoofTiles.begin(), gRoofTiles.end(), player_tile,
-    [](const CkTileInstance& a, int tile_idx) {
-        return a.tile < tile_idx;
-    });
-
-    if (it != gRoofTiles.end() && it->tile == player_tile) {
-        active_roof_block_id = it->roof_block_id;
-    }
-
-    bool state_changed = false;
-
-    for (auto &tile_instance : gRoofTiles) {
-        bool should_hide = (tile_instance.roof_block_id != -1 && tile_instance.roof_block_id == active_roof_block_id);
-        bool is_currently_hidden = (tile_instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
-
-        if (should_hide != is_currently_hidden) {
-            if (should_hide) {
-                tile_instance.flags |= fallout::ObjectFlags::OBJECT_HIDDEN;
-            } else {
-                tile_instance.flags &= ~fallout::ObjectFlags::OBJECT_HIDDEN;
-            }
-            state_changed = true;
-        }
-    }
-
-    if (state_changed) {
-        fallout::tileWindowRefresh();
-    }
-}
 
 static int ck_rendering_tiles(fallout::Rect* rect, const std::vector<CkTileInstance>& tiles, CkRenderLayer layer) {
     const int TILE_PADDING_X = 80;
@@ -248,25 +242,103 @@ static int ck_rendering_scenery(fallout::Rect* rect, const std::vector<CkScenery
 }
 
 namespace ck::rendering {
-    void clear_for_mod(const char* mod_id) {
-        const char* mod_id_ptr = ck::mods::ptr(mod_id);
+    void update_roof_visibility() {
+        if (fallout::gDude == nullptr || gRoofTiles.empty()) return;
+
+        int player_tile = fallout::gDude->tile;
+        int active_roof_block_id = -1;
+
+        auto it = std::lower_bound(gRoofTiles.begin(), gRoofTiles.end(), player_tile,
+                                   [](const CkTileInstance &a, int tile_idx) { return a.tile < tile_idx; });
+
+        if (it != gRoofTiles.end() && it->tile == player_tile) { active_roof_block_id = it->roof_block_id; }
+
+        const bool gpu_active = fallout::hwSdl::gpu::enabled();
+        bool state_changed = false;
+
+        for (auto &tile_instance : gRoofTiles) {
+            bool should_hide =
+                (tile_instance.roof_block_id != -1 && tile_instance.roof_block_id == active_roof_block_id);
+            bool is_currently_hidden = (tile_instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
+
+            if (should_hide != is_currently_hidden) {
+                if (should_hide) {
+                    tile_instance.flags |= fallout::ObjectFlags::OBJECT_HIDDEN;
+                } else {
+                    tile_instance.flags &= ~fallout::ObjectFlags::OBJECT_HIDDEN;
+                }
+
+                if (gpu_active && gRoofOverlayBatch != kInvalidBatchId && tile_instance.gpuId != kInvalidSpriteId) {
+                    OverlaySpriteDesc desc;
+                    if (fallout::hwSdl::overlay::getSprite(gRoofOverlayBatch, tile_instance.gpuId, desc)) {
+                        desc.hidden = should_hide;
+                        fallout::hwSdl::overlay::updateSprite(gRoofOverlayBatch, tile_instance.gpuId, desc);
+                    }
+                }
+
+                state_changed = true;
+            }
+        }
+
+        if (state_changed && !gpu_active) { fallout::tileWindowRefresh(); }
+    }
+
+    void register_tile_gpu(CkTileInstance &instance, bool isRoof) {
+        if (!fallout::hwSdl::gpu::enabled()) return;
+
+        OverlaySpriteDesc desc;
+        desc.fid = instance.fid;
+        desc.tile = instance.tile;
+        desc.offsetY = isRoof ? (instance.offset_y - 96) : instance.offset_y;
+        desc.anchor = AnchorMode::TileTopLeft;
+        desc.hidden = (instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
+
+        instance.gpuId = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
+    }
+
+    void register_scenery_gpu(CkSceneryInstance &instance, bool isRoof) {
+        if (!fallout::hwSdl::gpu::enabled()) return;
+
+        OverlaySpriteDesc desc;
+        desc.fid = instance.fid;
+        desc.tile = instance.tile;
+        desc.offsetY = instance.offset_y;
+        desc.anchor = AnchorMode::HexBottomCenter;
+
+        instance.gpuId = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
+    }
+
+    void clear_for_mod(const char *mod_id) {
+        const char *mod_id_ptr = ck::mods::ptr(mod_id);
         if (mod_id_ptr == nullptr) return;
 
-        auto belongs_to_mod = [mod_id_ptr](const auto& instance) {
-            return instance.mod_id == mod_id_ptr;
+        auto erase_mod_items = [mod_id_ptr](auto &vec, OverlayBatchId batchId) {
+            std::erase_if(vec, [mod_id_ptr, batchId](auto &instance) {
+                if (instance.mod_id != mod_id_ptr) return false;
+
+                if (batchId != kInvalidBatchId && instance.gpuId != kInvalidSpriteId) {
+                    fallout::hwSdl::overlay::removeSprite(batchId, instance.gpuId);
+                    instance.gpuId = kInvalidSpriteId;
+                }
+
+                return true;
+            });
         };
 
-        std::erase_if(gScenery,     belongs_to_mod);
-        std::erase_if(gRoofScenery, belongs_to_mod);
-
-        std::erase_if(gTiles,       belongs_to_mod);
-        std::erase_if(gRoofTiles,   belongs_to_mod);
+        erase_mod_items(gScenery, gFloorOverlayBatch);
+        erase_mod_items(gTiles, gFloorOverlayBatch);
+        erase_mod_items(gRoofScenery, gRoofOverlayBatch);
+        erase_mod_items(gRoofTiles, gRoofOverlayBatch);
 
         refresh();
     }
 
     void refresh() {
-        fallout::tileWindowRefresh();
+        if (fallout::hwSdl::gpu::enabled()) {
+            fallout::hwSdl::overlay::markBatchesDirty();
+        } else {
+            fallout::tileWindowRefresh();
+        }
     }
 
     void clear() {
@@ -279,6 +351,10 @@ namespace ck::rendering {
         clear_vector(gTiles);
         clear_vector(gRoofScenery);
         clear_vector(gRoofTiles);
+
+        if (gFloorOverlayBatch != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(gFloorOverlayBatch);
+        if (gRoofOverlayBatch  != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(gRoofOverlayBatch);
+
 
         ck_rendering_clear_art_cache();
     }
@@ -299,7 +375,7 @@ namespace ck::rendering {
     }
 
     void roof(fallout::Rect* rect) {
-        ck_rendering_update_roof_visibility();
+        update_roof_visibility();
 
         int visible_tiles   = ck_rendering_tiles(rect, gRoofTiles, CkRenderLayer::Roof);
         int visible_scenery = ck_rendering_scenery(rect, gRoofScenery, CkRenderLayer::Roof);

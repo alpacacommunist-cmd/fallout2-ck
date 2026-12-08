@@ -2,6 +2,7 @@
 #define CK_RENDERING_H
 
 #include "ck_api.h"
+#include "experimental/hw_sdl/overlay_batch.h"
 #include <vector>
 
 namespace fallout {
@@ -17,6 +18,7 @@ struct CkSceneryInstance {
     int tile;
     int offset_y = 0;
     int fid = -1;
+    fallout::hwSdl::overlay::OverlaySpriteId gpuId = fallout::hwSdl::overlay::kInvalidSpriteId;
 
     const char* mod_id;
 };
@@ -27,6 +29,7 @@ struct CkTileInstance {
     int fid = -1;
     int roof_block_id = -1;
     int flags = 0;
+    fallout::hwSdl::overlay::OverlaySpriteId gpuId = fallout::hwSdl::overlay::kInvalidSpriteId;
 
     const char* mod_id;
 };
@@ -45,6 +48,10 @@ void ck_rendering_add_tile(int fid, int tile);
 void ck_rendering_add_tile_roof(int fid, int tile, int roof_block_id);
 
 namespace ck::rendering {
+    void update_roof_visibility();
+    void register_tile_gpu(CkTileInstance &inst, bool isRoof);
+    void register_scenery_gpu(CkSceneryInstance &inst, bool isRoof);
+
     void clear_for_mod(const char* mod_id);
 
     void refresh();

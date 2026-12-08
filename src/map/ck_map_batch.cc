@@ -4,6 +4,7 @@
 #include "map/ck_map_batch.h"
 #include "engine/objects.h"
 #include "runtime/mods.h"
+#include "system/rendering.h"
 
 #include <algorithm>
 
@@ -33,6 +34,7 @@ void ck_map_batch_roof_tiles(const CkFFITile *tiles, int count) {
         instance.flags = 0;
         instance.mod_id = mod_id_ptr;
 
+        ck::rendering::register_tile_gpu(instance, true);
         gRoofTiles.push_back(instance);
     }
 
@@ -55,6 +57,7 @@ void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count) {
         instance.fid = src.fid;
         instance.mod_id = mod_id_ptr;
 
+        ck::rendering::register_scenery_gpu(instance, false);
         gScenery.push_back(instance);
     }
 
