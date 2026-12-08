@@ -22,7 +22,7 @@ namespace fallout {
     int tileToScreenXY(int tile, int* screenX, int* screenY);
 }
 
-namespace ck::debug::ui {
+namespace ck::debug::overlay::ui {
     struct CachedTexture {
         SDL_Texture* texture = nullptr;
         int width = 0;
