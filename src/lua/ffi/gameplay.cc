@@ -1,5 +1,5 @@
 #include "lua/ffi/gameplay.h"
-#include "ck_gameplay_common.h"
+#include "gameplay/common.h"
 
 bool ck_object_float_msg(void *ptr, const char *text, int msg_type) {
     return ck::common::object_float_msg(ptr, text, msg_type);

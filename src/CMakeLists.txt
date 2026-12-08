@@ -14,6 +14,8 @@ set(CORE_SOURCES
     engine/objects.cc
     engine/items.cc
 
+    gameplay/common.cc
+
     # Utils
     utils/fallout/types.cc
     utils/fallout/types/proto.cc
@@ -46,8 +48,6 @@ set(CORE_SOURCES
     runtime/proto_registry/registry.cc
     runtime/proto_registry/item.cc
     runtime/proto_registry/critter.cc
-
-    ck_gameplay_common.cc
 
     geometry/geometry.cc
     geometry/landscape.cc

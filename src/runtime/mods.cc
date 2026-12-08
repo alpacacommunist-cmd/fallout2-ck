@@ -1,11 +1,11 @@
 #include <vector>
 #include <unordered_set>
 
+#include "ck_ids.h"
 #include "runtime/mods.h"
 #include "runtime/proto_registry/registry.h"
 #include "lua/proxy/proxy.h"
-#include "ck_ids.h"
-#include "ck_gameplay_common.h"
+#include "gameplay/common.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"src/ck_mods/ck_mods.cc"};

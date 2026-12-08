@@ -5,7 +5,7 @@
 #include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
-#include "ck_gameplay_common.h"
+#include "gameplay/common.h"
 
 namespace fallout {
 	int squareTileFromTile(int tile);
