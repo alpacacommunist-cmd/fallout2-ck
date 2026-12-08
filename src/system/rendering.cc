@@ -167,7 +167,6 @@ static void draw_scenery_art(int fid, int x, int y, fallout::Rect* rect) {
     blit_sub_buffer(cached->frameData, cached->width, x, y, cached->width, cached->height, rect);
 }
 
-
 static int ck_rendering_tiles(fallout::Rect* rect, const std::vector<CkTileInstance>& tiles, CkRenderLayer layer) {
     const int TILE_PADDING_X = 80;
     const int TILE_PADDING_Y = 40;

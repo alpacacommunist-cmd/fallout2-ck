@@ -1,6 +1,7 @@
 #ifndef CK_DEBUG_OVERLAY_RENDER_H
 #define CK_DEBUG_OVERLAY_RENDER_H
 
+#include "debug/hexes.h"
 namespace fallout {
     struct Rect;
 }
@@ -9,6 +10,11 @@ void blit_debug_hex_colored(
     const unsigned char* src, int width, int height, int srcPitch,
     unsigned char* dest, int destX, int destY, int destPitch
 );
+
+void ck_debug_overlay_remove_gpu_hex(int tile);
+void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex);
+void ck_debug_overlay_clear_gpu_hexes();
+void ck_debug_overlay_set_gpu_visible(bool visible);
 
 void ck_debug_overlay_render_clear();
 void ck_debug_overlay_persistent_hexes(fallout::Rect* rect);

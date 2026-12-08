@@ -3,6 +3,7 @@
 #include "debug/render.h"
 #include "debug/object_format.h"
 
+#include "experimental/hw_sdl/gpu.h"
 #include "system/input/input.h"
 #include "utils/fallout/types.h"
 
@@ -236,7 +237,6 @@ static void mode_main_paint() {
     }
 }
 
-
 static void mode_main_clear_all() {
 	ck_debug_overlay_clear_hexes();
 
@@ -395,6 +395,12 @@ bool enabled() {
     return gDebugOverlayEnabled;
 }
 
+void update() {
+    if (!gDebugOverlayEnabled) return;
+
+    mode_main();
+}
+
 void toggle() {
     gDebugOverlayEnabled = !gDebugOverlayEnabled;
 
@@ -402,17 +408,25 @@ void toggle() {
         fallout::displayMonitorAddMessage("[CK] Debug Overlay: ON");
         ck::debug::ui::initialize();
 
-        gNeedsRefresh = true;
+        if (fallout::hwSdl::gpu::enabled()) {
+            ck_debug_overlay_set_gpu_visible(true);
+        } else {
+            gNeedsRefresh = true;
+        }
     } else {
         fallout::displayMonitorAddMessage("[CK] Debug Overlay: OFF");
         ck::debug::ui::shutdown();
 
         ck_debug_overlay_render_clear();
+
+        if (fallout::hwSdl::gpu::enabled()) {
+            ck_debug_overlay_set_gpu_visible(false);
+        }
     }
 }
 
 void render(fallout::Rect *rect) {
-    if (!gDebugOverlayEnabled) return;
+    if (!gDebugOverlayEnabled || fallout::hwSdl::gpu::enabled()) return;
 
     ck_debug_overlay_persistent_hexes(rect);
     mode_main();

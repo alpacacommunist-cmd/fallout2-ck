@@ -31,14 +31,8 @@ struct ckDebugHex {
     HexState state;
 	DebugHexColor customColor{0, 0};
 
-    void switch_to(HexState newState) {
-        state = newState;
-    }
-
-	void switch_to_custom(DebugHexColor color) {
-		state = HexState::CUSTOM;
-		customColor = color;
-	}
+    void switch_to(HexState newState);
+    void switch_to_custom(DebugHexColor color);
 };
 
 void ck_debug_overlay_add_hex(int tile, HexState state);

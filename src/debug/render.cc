@@ -1,12 +1,37 @@
 #include "debug/render.h"
-#include "debug/hexes.h"
 
 #include <unordered_map>
 #include <vector>
 #include <cstring>
 
-#include <fallout2-ce/tile.h>
-#include <fallout2-ce/art.h>
+#include "fallout2-ce/tile.h"
+#include "fallout2-ce/art.h"
+#include "fallout2-ce/experimental/hw_sdl/overlay_batch.h"
+#include "fallout2-ce/experimental/hw_sdl/gpu.h"
+
+#include "log.h"
+static constexpr logging::Context logger{"ck_debug_overlay.cc"};
+
+namespace fallout {
+    unsigned char* directDrawGetPalette();
+}
+
+namespace {
+    using namespace fallout::hwSdl::overlay;
+
+    OverlayBatchId gDebugHexBatch = kInvalidBatchId;
+    std::unordered_map<int, OverlaySpriteId> gDebugHexGpuIds;
+    std::unordered_map<int, int> gGpuHexSpriteIds;
+
+    OverlayBatchId ensureDebugBatch()
+    {
+        if (gDebugHexBatch == kInvalidBatchId) {
+            gDebugHexBatch = createBatch(RenderStage::PostFloor);
+        }
+        return gDebugHexBatch;
+    }
+
+}
 
 struct HexBuffer {
     std::vector<unsigned char> data;
@@ -64,6 +89,19 @@ static const HexBuffer& get_or_create_colored_hex(unsigned char edgeColor, unsig
     return gPrecoloredCache.emplace(colorKey, std::move(new_hex)).first->second;
 }
 
+int get_or_register_gpu_hex_fid(unsigned char edgeColor, unsigned char innerColor) {
+    const int colorKey = (edgeColor << 8) | innerColor;
+    auto it = gGpuHexSpriteIds.find(colorKey);
+    if (it != gGpuHexSpriteIds.end()) return it->second;
+
+    const HexBuffer &hex = get_or_create_colored_hex(edgeColor, innerColor);
+    if (hex.empty()) { return -1; }
+
+    const int rawFid = registerRawSprite(hex.data.data(), hex.width, hex.height);
+    if (rawFid != -1) { gGpuHexSpriteIds[colorKey] = rawFid; }
+    return rawFid;
+}
+
 void blit_debug_hex_colored(const unsigned char* src, int width, int height, int srcPitch,
         unsigned char* dest, int destX, int destY, int destPitch) {
     for (int y = 0; y < height; y++) {
@@ -102,7 +140,61 @@ static void draw_misc_art(int x, int y, fallout::Rect* rect,
               fallout::tileGetWindowPitch());
 }
 
+void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex)
+{
+    if (!fallout::hwSdl::gpu::enabled()) {
+        return;
+    }
+
+    const DebugHexColor color = (hex.state == HexState::CUSTOM)
+        ? hex.customColor
+        : ck_debug_get_color_for_state(hex.state);
+
+    const int fid = get_or_register_gpu_hex_fid(color.edge, color.inner);
+    if (fid == -1) {
+        return;
+    }
+
+    OverlaySpriteDesc desc;
+    desc.fid = fid;
+    desc.tile = hex.tile;
+    desc.anchor = AnchorMode::TileTopLeft;
+    desc.useWorldLight = false;
+    // white tint (pixels colored already)
+    desc.tint = { 255, 255, 255, 210 };
+
+    const OverlayBatchId batch = ensureDebugBatch();
+    auto it = gDebugHexGpuIds.find(hex.tile);
+    if (it != gDebugHexGpuIds.end()) {
+        updateSprite(batch, it->second, desc);
+    } else {
+        gDebugHexGpuIds[hex.tile] = addSprite(batch, desc);
+    }
+}
+
+void ck_debug_overlay_remove_gpu_hex(int tile)
+{
+    auto it = gDebugHexGpuIds.find(tile);
+    if (it != gDebugHexGpuIds.end()) {
+        if (gDebugHexBatch != kInvalidBatchId) {
+            removeSprite(gDebugHexBatch, it->second);
+        }
+        gDebugHexGpuIds.erase(it);
+    }
+}
+
+void ck_debug_overlay_set_gpu_visible(bool visible)
+{
+    if (gDebugHexBatch != fallout::hwSdl::overlay::kInvalidBatchId) {
+        fallout::hwSdl::overlay::setBatchVisible(gDebugHexBatch, visible);
+    }
+}
+
 void ck_debug_overlay_persistent_hexes(fallout::Rect* rect) {
+    if (fallout::hwSdl::gpu::enabled()) {
+        return;
+    }
+
     const auto& hexes = ck_debug_overlay_get_all_hexes();
 
     for (const auto& [tile, hex] : hexes) {
@@ -117,10 +209,21 @@ void ck_debug_overlay_persistent_hexes(fallout::Rect* rect) {
     }
 }
 
-void ck_debug_overlay_render_clear() {
+void ck_debug_overlay_clear_gpu_hexes()
+{
+    gDebugHexGpuIds.clear();
+
+    if (gDebugHexBatch != fallout::hwSdl::overlay::kInvalidBatchId) {
+        fallout::hwSdl::overlay::clearBatch(gDebugHexBatch);
+    }
+}
+
+void ck_debug_overlay_render_clear()
+{
     ck_debug_overlay_clear_hexes();
+    gPrecoloredCache.clear();
 
-	gPrecoloredCache.clear();
-
-    fallout::tileWindowRefresh();
+    if (!fallout::hwSdl::gpu::enabled()) {
+        fallout::tileWindowRefresh();
+    }
 }

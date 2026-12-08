@@ -10,6 +10,7 @@ namespace ck::debug {
 #ifdef CK_EDITOR_BUILD
     constexpr bool tools_enabled = true;
 
+    void update();
     bool enabled();
     void toggle();
 
