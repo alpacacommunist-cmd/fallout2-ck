@@ -9,7 +9,7 @@
 #include "object/critter/ck_critter.h"
 #include "engine/objects.h"
 #include "engine/scripts.h"
-#include "gameplay/common.h"
+#include "game/common.h"
 
 #include "fallout2-ce/animation.h"
 
@@ -43,7 +43,7 @@ namespace fallout {
 namespace ck::critter {
 	static fallout::Object* create(int pid, int tile, const CritterLuaSpawnParams& params) {
         // std::string tag = params.tag;
-        int map_id = common::current_map_id();
+        int map_id = game::common::current_map_id();
 
         // Check if state json exists for given tag
 		proxy::ObjectState state = proxy::get_object_state(map_id, params.tag);

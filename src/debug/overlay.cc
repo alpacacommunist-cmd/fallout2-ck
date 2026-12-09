@@ -18,7 +18,7 @@
 #include "log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
 
-namespace ck::common {
+namespace ck::game::common {
     int current_map_id();
 }
 
@@ -70,7 +70,7 @@ enum class ExportMode {
     LUA_TILES,
     COUNT = 2 
 };
-static ExportMode export_mode = ExportMode::FULL_DUMP;
+static ExportMode _export_mode = ExportMode::FULL_DUMP;
 
 static bool ck_is_tile_blocking(int tile) {
     fallout::Object* blocker = fallout::_obj_blocking_at(nullptr, tile, f_types::map_elevation(fallout::gElevation));
@@ -96,7 +96,7 @@ static void mode_main_export() {
         ck::debug::export_lua_tiles
     };
 
-    int mode_index = static_cast<int>(export_mode);
+    int mode_index = static_cast<int>(_export_mode);
 
     export_handlers[mode_index](selected_hexes);
 }
@@ -208,12 +208,12 @@ static void mode_main_dude_scan() {
 }
 
 static void change_export_mode() {
-    export_mode =
-        static_cast<ExportMode>((static_cast<int>(export_mode) + 1) % static_cast<int>(ExportMode::COUNT));
+    _export_mode =
+        static_cast<ExportMode>((static_cast<int>(_export_mode) + 1) % static_cast<int>(ExportMode::COUNT));
 
-    if (export_mode == ExportMode::FULL_DUMP)
+    if (_export_mode == ExportMode::FULL_DUMP)
         fallout::displayMonitorAddMessage("Overlay Export Mode: FULL DUMP");
-    else if (export_mode == ExportMode::LUA_TILES)
+    else if (_export_mode == ExportMode::LUA_TILES)
         fallout::displayMonitorAddMessage("Overlay Export Mode: LUA_TILES");
 }
 
@@ -258,9 +258,9 @@ static void ck_toggle_camera_square() {
 		return;
 	}
 
-	if (!ck_map_has_camera_borders(ck::common::current_map_id())) return;
+	if (!ck_map_has_camera_borders(ck::game::common::current_map_id())) return;
 
-	const CkCameraBorders& borders = ck_map_get_camera_borders(ck::common::current_map_id());
+	const CkCameraBorders& borders = ck_map_get_camera_borders(ck::game::common::current_map_id());
 
 	// tileX = gridWidth - 1 - tile % gridWidth; -> tile % gridWidth = gridWidth - 1 - tileX;
 	// tileY = tile / gridWidth; -> tile = tileY * gridWidth + (tile % gridWidth);
@@ -290,7 +290,6 @@ static void remove_selected_objects() {
 	for (auto* hex : selected_hexes) ck::object::destroy_at(hex->tile);
 	_needs_refresh = true;
 }
-
 
 static void ck_teleport_to_tile() {
 	int mouseX, mouseY;
@@ -390,52 +389,54 @@ namespace ck::debug {
 
 static bool _enabled = false;
 bool enabled() {
-    return _enabled;
+  return _enabled;
 }
 
 namespace overlay {
-    void update() {
-        if (!_enabled) return;
+  void update() {
+    if (!_enabled)
+      return;
 
-        mode_main();
+    mode_main();
+  }
+
+  void toggle() {
+    _enabled = !_enabled;
+
+    if (_enabled) {
+      fallout::displayMonitorAddMessage("[CK] Debug Overlay: ON");
+      ck::debug::overlay::ui::initialize();
+
+      if (fallout::hwSdl::gpu::enabled()) {
+        ck_debug_overlay_set_gpu_visible(true);
+      } else {
+        _needs_refresh = true;
+      }
+    } else {
+      fallout::displayMonitorAddMessage("[CK] Debug Overlay: OFF");
+      ui::shutdown();
+
+      render_clear();
+      _scan_enabled = false;
+
+      if (fallout::hwSdl::gpu::enabled()) {
+        ck_debug_overlay_set_gpu_visible(false);
+      }
     }
+  }
 
-    void toggle() {
-        _enabled = !_enabled;
+  void render(fallout::Rect* rect) {
+    if (!_enabled || fallout::hwSdl::gpu::enabled())
+      return;
 
-        if (_enabled) {
-            fallout::displayMonitorAddMessage("[CK] Debug Overlay: ON");
-            ck::debug::overlay::ui::initialize();
+    ck_debug_overlay_persistent_hexes(rect);
+    mode_main();
 
-            if (fallout::hwSdl::gpu::enabled()) {
-                ck_debug_overlay_set_gpu_visible(true);
-            } else {
-                _needs_refresh = true;
-            }
-        } else {
-            fallout::displayMonitorAddMessage("[CK] Debug Overlay: OFF");
-            ck::debug::overlay::ui::shutdown();
-
-            ck_debug_overlay_render_clear();
-            _scan_enabled = false;
-
-            if (fallout::hwSdl::gpu::enabled()) {
-                ck_debug_overlay_set_gpu_visible(false);
-            }
-        }
+    if (_needs_refresh) {
+      _needs_refresh = false;
+      fallout::tileWindowRefresh();
     }
-
-    void render(fallout::Rect *rect) {
-        if (!_enabled || fallout::hwSdl::gpu::enabled()) return;
-
-        ck_debug_overlay_persistent_hexes(rect);
-        mode_main();
-
-        if (_needs_refresh) {
-            _needs_refresh = false;
-            fallout::tileWindowRefresh();
-        }
-        // mode_palette();
-    }
+    // mode_palette();
+  }
 }
 } // namespace ck::debug

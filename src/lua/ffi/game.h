@@ -1,5 +1,6 @@
 #pragma once
 
+// GAME category calls
 #include "ck_api.h"
 
 CK_API void ck_monitor_print_message(const char *message);

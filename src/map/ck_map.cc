@@ -5,7 +5,7 @@
 #include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
-#include "gameplay/common.h"
+#include "game/common.h"
 
 namespace fallout {
 	int squareTileFromTile(int tile);
@@ -28,12 +28,12 @@ namespace ck::map {
 }
 
 static int square_tile_data_for_tile(int tile, int elevation) {
-    if (!ck::common::hex_grid_tile_is_valid(tile) || elevation < 0 || elevation > 2) return -1;
+    if (!ck::game::common::hex_grid_tile_is_valid(tile) || elevation < 0 || elevation > 2) return -1;
 
     int square_tile = fallout::squareTileFromTile(tile);
-    if (!ck::common::square_grid_tile_is_valid(square_tile)) return -1;
+    if (!ck::game::common::square_grid_tile_is_valid(square_tile)) return -1;
 
-    return ck::common::square(elevation, square_tile);
+    return ck::game::common::square(elevation, square_tile);
 }
 
 // ref: [static void op_get_tile_fid(Program* program)]

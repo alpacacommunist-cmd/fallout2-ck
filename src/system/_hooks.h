@@ -28,7 +28,7 @@ namespace ck::rendering {
     void clear();
 }
 
-namespace ck::common {
+namespace ck::game::common {
     bool game_is_loading();
     bool in_combat();
     int current_map_id();

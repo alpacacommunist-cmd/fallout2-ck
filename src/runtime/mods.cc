@@ -2,10 +2,10 @@
 #include <unordered_set>
 
 #include "ck_ids.h"
+#include "lua/proxy/proxy.h"
 #include "runtime/mods.h"
 #include "runtime/proto_registry/registry.h"
-#include "lua/proxy/proxy.h"
-#include "gameplay/common.h"
+#include "game/common.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"src/ck_mods/ck_mods.cc"};
@@ -85,8 +85,8 @@ namespace ck::mods {
     }
 
     bool reload() {
-        if (ck::common::in_combat()) {
-            ck::common::print_monitor_message("Disabled in combat");
+        if (ck::game::common::in_combat()) {
+            ck::game::common::print_monitor_message("Disabled in combat");
 
             return false;
         }

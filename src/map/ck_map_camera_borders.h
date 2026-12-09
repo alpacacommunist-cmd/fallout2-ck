@@ -10,11 +10,6 @@ struct CkCameraBorders {
     int bottom = 0;
 };
 
-namespace fallout {
-	int tileGetHexGridWidth();
-	void mapEdgeFree();
-}
-
 namespace ck::map::borders {
     void clear();
     void clear_for_mod();

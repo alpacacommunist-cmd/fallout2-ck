@@ -8,16 +8,21 @@
 #include "log.h"
 static constexpr logging::Context logger{"ck_map_camera_borders.cc"};
 
-namespace ck::common {
-    int current_map_id();
+namespace ck::game::common {
+int current_map_id();
+}
+
+namespace fallout {
+int tileGetHexGridWidth();
+void mapEdgeFree();
 }
 
 namespace {
-    //  map_id -> coordinates
-    std::unordered_map<int, CkCameraBorders> g_camera_borders;
+//  map_id -> coordinates
+std::unordered_map<int, CkCameraBorders> g_camera_borders;
 
-    // mod_id -> map_id
-    std::unordered_map<std::string, std::vector<int>> g_mod_camera_borders;
+// mod_id -> map_id
+std::unordered_map<std::string, std::vector<int>> g_mod_camera_borders;
 }
 
 namespace ck::map::borders {
@@ -48,7 +53,7 @@ namespace ck::map::borders {
     }
 
     bool is_camera_position_allowed(int tile) {
-        int map_id = ck::common::current_map_id();
+        int map_id = ck::game::common::current_map_id();
 
         auto it = g_camera_borders.find(map_id);
         if (it == g_camera_borders.end()) {

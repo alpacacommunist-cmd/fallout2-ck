@@ -14,7 +14,7 @@ set(CORE_SOURCES
     engine/objects.cc
     engine/items.cc
 
-    gameplay/common.cc
+    game/common.cc
 
     # Utils
     utils/fallout/types.cc
@@ -29,7 +29,7 @@ set(CORE_SOURCES
     lua/ffi/validator.cc
     lua/ffi/tests.cc
     lua/ffi/system.cc
-    lua/ffi/gameplay.cc
+    lua/ffi/game.cc
     lua/ffi/manifest.cc
 
     lua/proxy/proxy.cc

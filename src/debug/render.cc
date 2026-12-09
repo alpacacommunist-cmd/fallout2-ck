@@ -237,12 +237,15 @@ void ck_debug_overlay_clear_gpu_hexes()
     debug_hex_raw_fid = -1;
 }
 
-void ck_debug_overlay_render_clear()
-{
-    ck_debug_overlay_clear_hexes();
-    precolored_hexes_cache.clear();
+namespace ck::debug::overlay {
 
-    if (!fallout::hwSdl::gpu::enabled()) {
-        fallout::tileWindowRefresh();
-    }
+void render_clear() {
+  ck_debug_overlay_clear_hexes();
+  precolored_hexes_cache.clear();
+
+  if (!fallout::hwSdl::gpu::enabled()) {
+    fallout::tileWindowRefresh();
+  }
 }
+
+} // namespace ck::debug::overlay

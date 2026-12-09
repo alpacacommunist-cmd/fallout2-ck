@@ -16,8 +16,11 @@ void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex);
 void ck_debug_overlay_clear_gpu_hexes();
 void ck_debug_overlay_set_gpu_visible(bool visible);
 
-void ck_debug_overlay_render_clear();
 void ck_debug_overlay_persistent_hexes(fallout::Rect* rect);
 int ck_debug_overlay_build_interface_fid(int artId);
+
+namespace ck::debug::overlay {
+  void render_clear();
+}
 
 #endif // CK_DEBUG_OVERLAY_RENDER_H

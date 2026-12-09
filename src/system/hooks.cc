@@ -28,7 +28,7 @@ namespace detail {
     static void clear_runtime_context() {
         // Custom proto items PID is temporary, restore it to SOURCE_PID before leaving the map
         // so that map save file holds vanilla data
-        if (!ck::common::game_is_loading()) {
+        if (!ck::game::common::game_is_loading()) {
             ck::proto::registry::item::sync_custom_items_on_map(ck::proto::registry::SyncMode::Prepare);
         }
 
@@ -52,10 +52,10 @@ namespace detail {
 
         // Dispatch event
         // some events like map_enter have additional logic defined in events.lua
-        ck::proxy::emit("map_enter", ck::common::current_map_id());
+        ck::proxy::emit("map_enter", ck::game::common::current_map_id());
 
         ck::rendering::refresh();
-        if (ck::common::in_combat()) fallout::_combat_reload_map();
+        if (ck::game::common::in_combat()) fallout::_combat_reload_map();
     }
 
     // global events bus helper

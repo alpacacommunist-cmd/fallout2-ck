@@ -1,7 +1,7 @@
-#ifndef CK_GAMEPLAY_COMMON_H
-#define CK_GAMEPLAY_COMMON_H
+#pragma once
 
-namespace ck::common {
+// Common functions
+namespace ck::game::common {
     unsigned int current_combat_state();
     bool in_combat();
 
@@ -19,5 +19,3 @@ namespace ck::common {
     void print_monitor_message(const char* message);
     bool object_float_msg(void* ptr, const char* text, int msg_type);
 }
-
-#endif

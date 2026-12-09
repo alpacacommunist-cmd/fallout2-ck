@@ -41,7 +41,7 @@ namespace fallout {
     }
 }
 
-namespace ck::common {
+namespace ck::game::common {
     unsigned int current_combat_state() {
         return fallout::gCombatState;
     }
