@@ -6,7 +6,6 @@
 #include "fallout2-ce/tile.h"
 #include "fallout2-ce/art.h"
 #include "fallout2-ce/experimental/hw_sdl/overlay_batch.h"
-#include "fallout2-ce/experimental/hw_sdl/gpu.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
@@ -32,8 +31,8 @@ struct HexBuffer {
 
 std::unordered_map<int, HexBuffer> colors_cache;
 
-const HexBuffer& get_or_create_colored_hex(unsigned char edgeColor, unsigned char innerColor) {
-  int colorKey = (edgeColor << 8) | innerColor;
+const HexBuffer& get_or_create_colored_hex(unsigned char edge_color, unsigned char inner_color) {
+  int colorKey = (edge_color << 8) | inner_color;
 
   auto it = colors_cache.find(colorKey);
   if (it != colors_cache.end()) {
@@ -45,26 +44,27 @@ const HexBuffer& get_or_create_colored_hex(unsigned char edgeColor, unsigned cha
   fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
 
   if (art != nullptr) {
-    int frameNum = 0;
+    int frame = 0;
     int direction = 0;
 
-    new_hex.width = fallout::artGetWidth(art, frameNum, fallout::Rotation(direction));
-    new_hex.height = fallout::artGetHeight(art, frameNum, fallout::Rotation(direction));
+    new_hex.width = fallout::artGetWidth(art, frame, fallout::Rotation(direction));
+    new_hex.height = fallout::artGetHeight(art, frame, fallout::Rotation(direction));
 
     int size = new_hex.width * new_hex.height;
     new_hex.data.resize(size);
 
-    unsigned char* pixels = fallout::artGetFrameData(art, frameNum, fallout::Rotation(direction));
+    unsigned char* pixels = fallout::artGetFrameData(art, frame, fallout::Rotation(direction));
 
     if (pixels != nullptr) {
-      for (int i = 0; i < size; i++) {
-        unsigned char pixel = pixels[i];
+      for (int index = 0; index < size; index++) {
+        unsigned char pixel = pixels[index];
+
         if (pixel == 0)
-          new_hex.data[i] = 0;
+          new_hex.data[index] = 0;
         else if (pixel > 150)
-          new_hex.data[i] = edgeColor;
+          new_hex.data[index] = edge_color;
         else
-          new_hex.data[i] = innerColor;
+          new_hex.data[index] = inner_color;
       }
     }
 
@@ -227,13 +227,11 @@ void set_gpu_visible(bool visible) {
   }
 }
 
-void clear_gpu_hexes() {
+void clear_gpu_batch() {
   debug_hex_gpu_ids.clear();
   if (debug_hex_batch != batch_overlay::kInvalidBatchId) {
     batch_overlay::clearBatch(debug_hex_batch);
   }
-
-  raw_dbg_hex_id = -1;
 }
 
 // CPU
@@ -257,7 +255,7 @@ void draw_hexes(fallout::Rect* rect) {
 
 void render_clear() {
   if (_gpu_enabled) {
-    clear_gpu_hexes();
+    clear_gpu_batch();
   } else {
     colors_cache.clear();
     fallout::tileWindowRefresh();

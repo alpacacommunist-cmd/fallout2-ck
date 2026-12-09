@@ -113,6 +113,8 @@ namespace ck::debug::overlay {
 
 void clear_hexes() {
   hexes.clear();
+
+  if (gpu_enabled()) clear_gpu_batch();
 }
 
 } // namespace ck::debug::overlay

@@ -393,9 +393,9 @@ bool enabled() {
 }
 
 namespace overlay {
+  // CK_HOOK (hw_sdl/gpu.cc)
   void update() {
-    if (!_enabled)
-      return;
+    if (!_enabled) return;
 
     mode_main();
   }
