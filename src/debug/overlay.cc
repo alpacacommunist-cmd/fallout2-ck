@@ -218,10 +218,10 @@ static void change_export_mode() {
 }
 
 static void mode_main_clear_all() {
-	ck_debug_overlay_clear_hexes();
+  ck::debug::overlay::clear_hexes();
 
-	_camera_square_drawn = false;
-	_needs_refresh = true;
+  _camera_square_drawn = false;
+  _needs_refresh = true;
 }
 
 static void mode_main_clear_selected() {

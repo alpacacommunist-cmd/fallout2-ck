@@ -86,10 +86,6 @@ void ck_debug_overlay_clear_hexes_by_state(HexState state) {
     }
 }
 
-void ck_debug_overlay_clear_hexes() {
-    gPersistentHexes.clear();
-    ck_debug_overlay_clear_gpu_hexes();
-}
 
 ckDebugHex* ck_debug_overlay_find_hex(int tile) {
     auto it = gPersistentHexes.find(tile);
@@ -107,3 +103,12 @@ std::vector<ckDebugHex*> ck_debug_overlay_selected_hexes() {
 const std::map<int, ckDebugHex>& ck_debug_overlay_get_all_hexes() {
     return gPersistentHexes;
 }
+
+namespace ck::debug::overlay {
+
+void clear_hexes() {
+  gPersistentHexes.clear();
+  ck_debug_overlay_clear_gpu_hexes();
+}
+
+} // namespace ck::debug::overlay

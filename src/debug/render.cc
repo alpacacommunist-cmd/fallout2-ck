@@ -11,117 +11,133 @@
 #include "log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
 
-namespace {
-    using namespace fallout::hwSdl::overlay;
-
-    OverlayBatchId debug_hex_batch = kInvalidBatchId;
-    std::unordered_map<int, OverlaySpriteId> debug_hex_gpu_ids;
-
-    OverlayBatchId ensure_debug_batch()
-    {
-        if (debug_hex_batch == fallout::hwSdl::overlay::kInvalidBatchId) {
-            debug_hex_batch = fallout::hwSdl::overlay::createBatch(RenderStage::PostFloor);
-        }
-        return debug_hex_batch;
-    }
-
-    int debug_hex_raw_fid = -1;
+static bool _gpu_enabled = false;
+bool gpu_enabled() {
+  return _gpu_enabled;
 }
 
+namespace {
+// #region COLORED_HEXES_CACHE {{{
+// SECTIONS: GPU_VARIATION, CPU_VARIATION
+// Colored hexes cache
+// (colored original mouse HexCursor frm)
+// (used to avoid extra blits)
+//
+// CPU_VARIATION
 struct HexBuffer {
-    std::vector<unsigned char> data;
-    int width = 0;
-    int height = 0;
+  std::vector<unsigned char> data;
+  int width = 0;
+  int height = 0;
 
-    bool empty() const { return data.empty(); }
+  bool empty() const {
+    return data.empty();
+  }
 };
 
-static std::unordered_map<int, HexBuffer> precolored_hexes_cache;
+std::unordered_map<int, HexBuffer> colors_cache;
 
-static const HexBuffer& get_or_create_colored_hex(unsigned char edgeColor, unsigned char innerColor) {
-    int colorKey = (edgeColor << 8) | innerColor;
+const HexBuffer& get_or_create_colored_hex(unsigned char edgeColor, unsigned char innerColor) {
+  int colorKey = (edgeColor << 8) | innerColor;
 
-    // search cache
-    auto it = precolored_hexes_cache.find(colorKey);
-    if (it != precolored_hexes_cache.end()) {
-        return it->second;
-    }
+  auto it = colors_cache.find(colorKey);
+  if (it != colors_cache.end()) {
+    return it->second;
+  }
 
-    // new buffer if nothing found in cache
-    HexBuffer new_hex;
-    fallout::FrmId cursor_frm = fallout::InterfaceFrameId::HexMouseCursor;
-    fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
+  HexBuffer new_hex;
+  fallout::FrmId cursor_frm = fallout::InterfaceFrameId::HexMouseCursor;
+  fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
 
-    if (art != nullptr) {
-        int frameNum = 0;
-        int direction = 0;
+  if (art != nullptr) {
+    int frameNum = 0;
+    int direction = 0;
 
-        new_hex.width = fallout::artGetWidth(art, frameNum, fallout::Rotation(direction));
-        new_hex.height = fallout::artGetHeight(art, frameNum, fallout::Rotation(direction));
+    new_hex.width = fallout::artGetWidth(art, frameNum, fallout::Rotation(direction));
+    new_hex.height = fallout::artGetHeight(art, frameNum, fallout::Rotation(direction));
 
-        int size = new_hex.width * new_hex.height;
-        new_hex.data.resize(size);
+    int size = new_hex.width * new_hex.height;
+    new_hex.data.resize(size);
 
-        unsigned char *pixels = fallout::artGetFrameData(art, frameNum, fallout::Rotation(direction));
+    unsigned char* pixels = fallout::artGetFrameData(art, frameNum, fallout::Rotation(direction));
 
-        if (pixels != nullptr) {
-            for (int i = 0; i < size; i++) {
-                unsigned char pixel = pixels[i];
-                if (pixel == 0) new_hex.data[i] = 0;
-                else if (pixel > 150) new_hex.data[i] = edgeColor;
-                else new_hex.data[i] = innerColor;
-            }
-        }
-
-        fallout::internal_free(art);
-    }
-
-    if (new_hex.empty()) {
-        static const HexBuffer emptyBuffer;
-        return emptyBuffer;
-    }
-
-    return precolored_hexes_cache.emplace(colorKey, std::move(new_hex)).first->second;
-}
-
-// TODO: move to /gpu
-int get_or_register_base_hex() {
-    if (debug_hex_raw_fid != -1 && isRawSpriteValid(debug_hex_raw_fid)) {
-        return debug_hex_raw_fid;
-    }
-
-    fallout::FrmId cursor_frm = fallout::InterfaceFrameId::HexMouseCursor;
-    fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
-    if (art == nullptr) {
-        return -1;
-    }
-
-    const int width = fallout::artGetWidth(art, 0, fallout::ROTATION_NE);
-    const int height = fallout::artGetHeight(art, 0, fallout::ROTATION_NE);
-    const unsigned char* pixels = fallout::artGetFrameData(art, 0, fallout::ROTATION_NE);
-
-    int fid = -1;
-    if (pixels != nullptr && width > 0 && height > 0) {
-        std::vector<uint32_t> argb(static_cast<size_t>(width) * height, 0x00000000u);
-        for (int i = 0; i < width * height; ++i) {
-            const unsigned char p = pixels[i];
-            if (p == 0) {
-                argb[i] = 0x00000000u; // transparent background
-            } else if (p > 150) {
-                argb[i] = 0xFFFFFFFFu; // white edge
-            } else {
-                argb[i] = 0xD8FFFFFFu; // inner (100% white, ~85% non-transparency)
-            }
-        }
-
-        fid = registerRawArgbSprite(argb.data(), width, height);
+    if (pixels != nullptr) {
+      for (int i = 0; i < size; i++) {
+        unsigned char pixel = pixels[i];
+        if (pixel == 0)
+          new_hex.data[i] = 0;
+        else if (pixel > 150)
+          new_hex.data[i] = edgeColor;
+        else
+          new_hex.data[i] = innerColor;
+      }
     }
 
     fallout::internal_free(art);
-    debug_hex_raw_fid = fid;
+  }
 
-    return fid;
+  if (new_hex.empty()) {
+    static const HexBuffer emptyBuffer;
+    return emptyBuffer;
+  }
+
+  return colors_cache.emplace(colorKey, std::move(new_hex)).first->second;
 }
+
+// GPU_VARIATION
+// original mouse HexCursor frm pixels are loaded raw as rgb (raw_dbg_hex_id)
+// and colored using desc.tint (OverlaySpriteDesc)
+fallout::hwSdl::overlay::OverlayBatchId debug_hex_batch = fallout::hwSdl::overlay::kInvalidBatchId;
+std::unordered_map<int, fallout::hwSdl::overlay::OverlaySpriteId> debug_hex_gpu_ids;
+
+fallout::hwSdl::overlay::OverlayBatchId ensure_debug_batch() {
+  if (debug_hex_batch == fallout::hwSdl::overlay::kInvalidBatchId) {
+    debug_hex_batch = fallout::hwSdl::overlay::createBatch(fallout::hwSdl::overlay::RenderStage::PostFloor);
+  }
+
+  return debug_hex_batch;
+}
+
+int raw_dbg_hex_id = -1;
+int get_or_register_base_hex() {
+  if (raw_dbg_hex_id != -1 && fallout::hwSdl::overlay::isRawSpriteValid(raw_dbg_hex_id)) {
+    return raw_dbg_hex_id;
+  }
+
+  fallout::FrmId cursor_frm = fallout::InterfaceFrameId::HexMouseCursor;
+  fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
+  if (art == nullptr) {
+    return -1;
+  }
+
+  const int width = fallout::artGetWidth(art, 0, fallout::ROTATION_NE);
+  const int height = fallout::artGetHeight(art, 0, fallout::ROTATION_NE);
+  const unsigned char* pixels = fallout::artGetFrameData(art, 0, fallout::ROTATION_NE);
+
+  int id = -1;
+  if (pixels != nullptr && width > 0 && height > 0) {
+    std::vector<uint32_t> argb(static_cast<size_t>(width) * height, 0x00000000u);
+    for (int i = 0; i < width * height; ++i) {
+      const unsigned char p = pixels[i];
+      if (p == 0) {
+        argb[i] = 0x00000000u; // transparent background
+      } else if (p > 150) {
+        argb[i] = 0xFFFFFFFFu; // white edge
+      } else {
+        argb[i] = 0xD8FFFFFFu; // inner (100% white, ~85% non-transparency)
+      }
+    }
+
+    id = fallout::hwSdl::overlay::registerRawArgbSprite(argb.data(), width, height);
+  }
+
+  fallout::internal_free(art);
+  raw_dbg_hex_id = id;
+
+  return id;
+}
+
+// #endregion }}}
+} // namespace
 
 void blit_debug_hex_colored(const unsigned char* src, int width, int height, int srcPitch,
         unsigned char* dest, int destX, int destY, int destPitch) {
@@ -172,14 +188,14 @@ void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex)
         return;
     }
 
-    OverlaySpriteDesc desc;
+    fallout::hwSdl::overlay::OverlaySpriteDesc desc;
     desc.fid = fid;
     desc.tile = hex.tile;
-    desc.anchor = AnchorMode::TileTopLeft;
+    desc.anchor = fallout::hwSdl::overlay::AnchorMode::TileTopLeft;
     desc.useWorldLight = false;
     desc.tint = getDebugSdlColor(hex.state, hex.customColor);
 
-    const OverlayBatchId batch = ensure_debug_batch();
+    const fallout::hwSdl::overlay::OverlayBatchId batch = ensure_debug_batch();
     auto it = debug_hex_gpu_ids.find(hex.tile);
     if (it != debug_hex_gpu_ids.end()) {
         fallout::hwSdl::overlay::updateSprite(batch, it->second, desc);
@@ -192,8 +208,8 @@ void ck_debug_overlay_remove_gpu_hex(int tile)
 {
     auto it = debug_hex_gpu_ids.find(tile);
     if (it != debug_hex_gpu_ids.end()) {
-        if (debug_hex_batch != kInvalidBatchId) {
-            removeSprite(debug_hex_batch, it->second);
+        if (debug_hex_batch != fallout::hwSdl::overlay::kInvalidBatchId) {
+            fallout::hwSdl::overlay::removeSprite(debug_hex_batch, it->second);
         }
         debug_hex_gpu_ids.erase(it);
     }
@@ -234,14 +250,14 @@ void ck_debug_overlay_clear_gpu_hexes()
         fallout::hwSdl::overlay::clearBatch(debug_hex_batch);
     }
 
-    debug_hex_raw_fid = -1;
+    raw_dbg_hex_id = -1;
 }
 
 namespace ck::debug::overlay {
 
 void render_clear() {
-  ck_debug_overlay_clear_hexes();
-  precolored_hexes_cache.clear();
+  clear_hexes();
+  colors_cache.clear();
 
   if (!fallout::hwSdl::gpu::enabled()) {
     fallout::tileWindowRefresh();

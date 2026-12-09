@@ -1,29 +1,21 @@
-#ifndef CK_DEBUG_OVERLAY_HEXES_H
-#define CK_DEBUG_OVERLAY_HEXES_H
+#pragma once
 
 #include <vector>
 #include <SDL.h>
 #include <map>
 
 struct DebugHexColor {
-    unsigned char edge;
-    unsigned char inner;
+  unsigned char edge;
+  unsigned char inner;
 };
 
-enum class HexState {
-    BLOCKER,
-    WALKABLE,
-    TRANSITION,
-    SELECTED,
-	CAMERA,
-    CUSTOM
-};
+enum class HexState { BLOCKER, WALKABLE, TRANSITION, SELECTED, CAMERA, CUSTOM };
 
-constexpr DebugHexColor ckdbgRED      { 135, 135 };
-constexpr DebugHexColor ckdbgGREEN    { 215, 215 };
-constexpr DebugHexColor ckdbgBLUE     { 105, 105 };
-constexpr DebugHexColor ckdbgYELLOW   { 58, 58 };
-constexpr DebugHexColor ckdbgWHITE   { 2, 2 };
+constexpr DebugHexColor ckdbgRED{135, 135};
+constexpr DebugHexColor ckdbgGREEN{215, 215};
+constexpr DebugHexColor ckdbgBLUE{105, 105};
+constexpr DebugHexColor ckdbgYELLOW{58, 58};
+constexpr DebugHexColor ckdbgWHITE{2, 2};
 
 DebugHexColor ck_debug_get_color_for_state(HexState state, DebugHexColor custom);
 
@@ -50,4 +42,6 @@ std::vector<ckDebugHex*> ck_debug_overlay_selected_hexes();
 
 const std::map<int, ckDebugHex>& ck_debug_overlay_get_all_hexes();
 
-#endif // CK_DEBUG_OVERLAY_HEXES_H
+namespace ck::debug::overlay {
+void clear_hexes();
+}
