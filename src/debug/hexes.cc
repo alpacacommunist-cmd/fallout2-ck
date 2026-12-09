@@ -1,22 +1,26 @@
 #include "debug/hexes.h"
 #include "debug/render.h"
 
+namespace overlay = ck::debug::overlay;
+
 namespace fallout {
-    unsigned char* directDrawGetPalette();
+unsigned char* directDrawGetPalette();
 }
 
 void ckDebugHex::switch_to(HexState newState) {
-    state = newState;
-    ck_debug_overlay_sync_gpu_hex(*this);
+  state = newState;
+
+  if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(*this);
 }
 
 void ckDebugHex::switch_to_custom(DebugHexColor color) {
-    state = HexState::CUSTOM;
-    customColor = color;
-    ck_debug_overlay_sync_gpu_hex(*this);
+  state = HexState::CUSTOM;
+  customColor = color;
+
+  if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(*this);
 }
 
-static std::map<int, ckDebugHex> gPersistentHexes;
+static std::map<int, ckDebugHex> hexes;
 
 DebugHexColor ck_debug_get_color_for_state(HexState state, DebugHexColor custom) {
     switch (state) {
@@ -57,29 +61,30 @@ SDL_Color getDebugSdlColor(HexState state, DebugHexColor customColor) {
 }
 
 void ck_debug_overlay_add_hex(int tile, HexState state) {
-    auto &hex = gPersistentHexes[tile];
+    auto &hex = hexes[tile];
     hex = {tile, state, {0, 0}};
-    ck_debug_overlay_sync_gpu_hex(hex);
+
+    if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(hex);
 }
 
 void ck_debug_overlay_add_custom_hex(int tile, DebugHexColor color) {
-    auto &hex = gPersistentHexes[tile];
+    auto &hex = hexes[tile];
     hex = {tile, HexState::CUSTOM, color};
-    ck_debug_overlay_sync_gpu_hex(hex);
+    if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(hex);
 }
 
 void ck_debug_overlay_remove_hex(int tile) {
-    gPersistentHexes.erase(tile);
-    if (gPersistentHexes.erase(tile) > 0) {
+    hexes.erase(tile);
+    if (hexes.erase(tile) > 0) {
         ck_debug_overlay_remove_gpu_hex(tile);
     }
 }
 
 void ck_debug_overlay_clear_hexes_by_state(HexState state) {
-    for (auto it = gPersistentHexes.begin(); it != gPersistentHexes.end();) {
+    for (auto it = hexes.begin(); it != hexes.end();) {
         if (it->second.state == state) {
             ck_debug_overlay_remove_gpu_hex(it->first);
-            it = gPersistentHexes.erase(it);
+            it = hexes.erase(it);
         } else {
             ++it;
         }
@@ -88,27 +93,26 @@ void ck_debug_overlay_clear_hexes_by_state(HexState state) {
 
 
 ckDebugHex* ck_debug_overlay_find_hex(int tile) {
-    auto it = gPersistentHexes.find(tile);
-    if (it != gPersistentHexes.end()) return &(it->second);
+    auto it = hexes.find(tile);
+    if (it != hexes.end()) return &(it->second);
     return nullptr;
 }
 
 std::vector<ckDebugHex*> ck_debug_overlay_selected_hexes() {
     std::vector<ckDebugHex*> result;
-    for (auto& [tile, hex] : gPersistentHexes)
+    for (auto& [tile, hex] : hexes)
         if (hex.state == HexState::SELECTED || hex.state == HexState::TRANSITION) result.push_back(&hex);
     return result;
 }
 
 const std::map<int, ckDebugHex>& ck_debug_overlay_get_all_hexes() {
-    return gPersistentHexes;
+    return hexes;
 }
 
 namespace ck::debug::overlay {
 
 void clear_hexes() {
-  gPersistentHexes.clear();
-  ck_debug_overlay_clear_gpu_hexes();
+  hexes.clear();
 }
 
 } // namespace ck::debug::overlay

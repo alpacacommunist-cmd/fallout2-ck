@@ -16,10 +16,18 @@ void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex);
 void ck_debug_overlay_clear_gpu_hexes();
 void ck_debug_overlay_set_gpu_visible(bool visible);
 
-void ck_debug_overlay_persistent_hexes(fallout::Rect* rect);
 int ck_debug_overlay_build_interface_fid(int artId);
 
 namespace ck::debug::overlay {
+  bool gpu_enabled();
+  void gpu_enabled(bool enabled);
+
+  // Sets fallout2-ce's overlay batch visibility
+  void set_gpu_visible(bool visible);
+
+  // CPU hexes
+  void draw_hexes(fallout::Rect* rect);
+
   void render_clear();
 }
 
