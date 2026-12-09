@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 project(fallout2-ck C CXX)
 
+#cmake -B build-no-mod -DCMAKE_BUILD_TYPE=Dev -DCK_ENABLE_EDITOR=OFF
 option(CK_ENABLE_EDITOR "Build with modder ui/db enabled" ON)
 
 if(NOT CMAKE_BUILD_TYPE)
