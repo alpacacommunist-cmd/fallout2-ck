@@ -359,7 +359,7 @@ static void mode_palette() {
 	const bool holding_shift = ck::input::shift();
 
 	if (hex != nullptr) {
-		DebugHexColor color = state_color(hex->state, hex->customColor);
+		DebugHexColor color = state_color(hex->state, hex->custom_color);
 
 		logger.debug("tile={}, state={}, color= edge: {}, inner: {}", currentMouseTile, (int)hex->state,
 				(int)color.edge, (int)color.inner);

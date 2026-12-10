@@ -5,6 +5,7 @@ set(CORE_SOURCES
     system/i18n.cc
     system/encoding.cc
     system/input/input.cc
+    system/common.cc
 
     engine/config/patch.cc
     engine/config/maps.cc

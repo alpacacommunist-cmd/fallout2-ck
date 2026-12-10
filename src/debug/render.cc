@@ -89,7 +89,7 @@ std::unordered_map<int, batch_overlay::OverlaySpriteId> debug_hex_gpu_ids;
 
 batch_overlay::OverlayBatchId ensure_debug_batch() {
   if (debug_hex_batch == batch_overlay::kInvalidBatchId) {
-    debug_hex_batch = batch_overlay::createBatch(fallout::hwSdl::overlay::RenderStage::PostFloor);
+    debug_hex_batch = batch_overlay::createBatch(batch_overlay::RenderStage::PostFloor);
   }
 
   return debug_hex_batch;
@@ -185,9 +185,9 @@ void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex) {
   batch_overlay::OverlaySpriteDesc desc;
   desc.fid = id;
   desc.tile = hex.tile;
-  desc.anchor = fallout::hwSdl::overlay::AnchorMode::TileTopLeft;
+  desc.anchor = batch_overlay::AnchorMode::TileTopLeft;
   desc.useWorldLight = false;
-  desc.tint = getDebugSdlColor(hex.state, hex.customColor);
+  desc.tint = state_color_sdl(hex.state, hex.custom_color);
 
   const batch_overlay::OverlayBatchId batch = ensure_debug_batch();
 
@@ -203,8 +203,8 @@ void ck_debug_overlay_remove_gpu_hex(int tile)
 {
     auto it = debug_hex_gpu_ids.find(tile);
     if (it != debug_hex_gpu_ids.end()) {
-        if (debug_hex_batch != fallout::hwSdl::overlay::kInvalidBatchId) {
-            fallout::hwSdl::overlay::removeSprite(debug_hex_batch, it->second);
+        if (debug_hex_batch != batch_overlay::kInvalidBatchId) {
+            batch_overlay::removeSprite(debug_hex_batch, it->second);
         }
         debug_hex_gpu_ids.erase(it);
     }
@@ -245,7 +245,7 @@ void draw_hexes(fallout::Rect* rect) {
     int screenX, screenY;
     fallout::tileToScreenXY(hex.tile, &screenX, &screenY);
 
-    DebugHexColor color = state_color(hex.state, hex.customColor);
+    DebugHexColor color = state_color(hex.state, hex.custom_color);
 
     draw_misc_art(screenX, screenY, rect, color.edge, color.inner);
   }

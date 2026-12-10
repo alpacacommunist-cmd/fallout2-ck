@@ -18,18 +18,18 @@ constexpr DebugHexColor ckdbgYELLOW{58, 58};
 constexpr DebugHexColor ckdbgWHITE{2, 2};
 
 DebugHexColor state_color(HexState state, DebugHexColor custom);
+SDL_Color state_color_sdl(HexState state, DebugHexColor custom);
 
 struct ckDebugHex {
   int tile;
   HexState state;
-  DebugHexColor customColor{0, 0};
+  DebugHexColor custom_color{0, 0};
 
   DebugHexColor color();
   void switch_to(HexState newState);
   void switch_to_custom(DebugHexColor color);
 };
 
-SDL_Color paletteIndexToSdlColor(unsigned char index, Uint8 alpha = 220);
 SDL_Color getDebugSdlColor(HexState state, DebugHexColor customColor);
 
 void ck_debug_overlay_add_hex(int tile, HexState state);
