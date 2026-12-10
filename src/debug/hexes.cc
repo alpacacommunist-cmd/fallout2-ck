@@ -20,9 +20,11 @@ void ckDebugHex::switch_to_custom(DebugHexColor color) {
   if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(*this);
 }
 
-static std::map<int, ckDebugHex> hexes;
+DebugHexColor ckDebugHex::color() {
+  return state_color(state, customColor);
+}
 
-DebugHexColor ck_debug_get_color_for_state(HexState state, DebugHexColor custom) {
+DebugHexColor state_color(HexState state, DebugHexColor custom) {
     switch (state) {
         case HexState::BLOCKER:    return ckdbgRED;
         case HexState::WALKABLE:   return ckdbgBLUE;
@@ -31,7 +33,6 @@ DebugHexColor ck_debug_get_color_for_state(HexState state, DebugHexColor custom)
         case HexState::CAMERA:     return ckdbgWHITE;
         case HexState::CUSTOM:     return custom;
     }
-    return ckdbgBLUE;
 }
 
 SDL_Color paletteIndexToSdlColor(unsigned char index, Uint8 alpha) {
@@ -59,6 +60,8 @@ SDL_Color getDebugSdlColor(HexState state, DebugHexColor customColor) {
     }
     return {65, 135, 245, 220};
 }
+
+static std::map<int, ckDebugHex> hexes;
 
 void ck_debug_overlay_add_hex(int tile, HexState state) {
     auto &hex = hexes[tile];

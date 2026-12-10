@@ -17,15 +17,16 @@ constexpr DebugHexColor ckdbgBLUE{105, 105};
 constexpr DebugHexColor ckdbgYELLOW{58, 58};
 constexpr DebugHexColor ckdbgWHITE{2, 2};
 
-DebugHexColor ck_debug_get_color_for_state(HexState state, DebugHexColor custom);
+DebugHexColor state_color(HexState state, DebugHexColor custom);
 
 struct ckDebugHex {
-    int tile;
-    HexState state;
-	DebugHexColor customColor{0, 0};
+  int tile;
+  HexState state;
+  DebugHexColor customColor{0, 0};
 
-    void switch_to(HexState newState);
-    void switch_to_custom(DebugHexColor color);
+  DebugHexColor color();
+  void switch_to(HexState newState);
+  void switch_to_custom(DebugHexColor color);
 };
 
 SDL_Color paletteIndexToSdlColor(unsigned char index, Uint8 alpha = 220);

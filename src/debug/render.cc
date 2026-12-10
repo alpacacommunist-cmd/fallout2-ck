@@ -245,9 +245,7 @@ void draw_hexes(fallout::Rect* rect) {
     int screenX, screenY;
     fallout::tileToScreenXY(hex.tile, &screenX, &screenY);
 
-    DebugHexColor color = (hex.state == HexState::CUSTOM)
-                              ? hex.customColor
-                              : ck_debug_get_color_for_state(hex.state, hex.customColor);
+    DebugHexColor color = state_color(hex.state, hex.customColor);
 
     draw_misc_art(screenX, screenY, rect, color.edge, color.inner);
   }
