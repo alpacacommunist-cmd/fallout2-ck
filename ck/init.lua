@@ -1,4 +1,5 @@
 local ffi = require('ffi')
+local bit = require('bit')
 
 --
 -- GOTO sections: COMMON, REGISTRIES, PUBLIC
@@ -93,6 +94,19 @@ common.damage_flag_names = {
 common.damage_flags = {}
 for name, flag in pairs(common.damage_flag_names) do
   common.damage_flags[flag] = name
+end
+
+-- combat states
+common.combat_state_names = {
+  out_combat     = 0x00,
+  in_combat      = 0x01,
+  player_turn    = 0x02,
+  exit_requested = 0x08,
+}
+
+common.combat_states = {}
+for name, flag in pairs(common.combat_state_names) do
+  common.combat_states[flag] = name
 end
 
 -- object_type id -> name table
@@ -211,6 +225,9 @@ end
 
 function common.in_combat()
   return ffi.C.ck_in_combat()
+end
+
+function common.combat_state()
 end
 
 function common.readonly_table(t)

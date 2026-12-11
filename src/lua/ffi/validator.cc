@@ -1,6 +1,16 @@
 #include <cstddef>
 #include "fallout2-ce/obj_types.h"
 #include "fallout2-ce/animation_defs.h"
+#include "fallout2-ce/combat_defs.h"
+
+void validate_combat_enums() {
+    using namespace fallout;
+
+    static_assert(COMBAT_STATE_OUT_COMBAT == 0x00, "🚨 COMBAT_STATE_OUT_COMBAT mismatch!");
+    static_assert(COMBAT_STATE_IN_COMBAT == 0x01, "🚨 COMBAT_STATE_IN_COMBAT mismatch!");
+    static_assert(COMBAT_STATE_PLAYER_TURN == 0x02, "🚨 COMBAT_STATE_PLAYER_TURN mismatch!");
+    static_assert(COMBAT_STATE_EXIT_REQUESTED == 0x08, "🚨 COMBAT_STATE_EXIT_REQUESTED mismatch!");
+}
 
 void validate_dam_enum() {
     using namespace fallout;
