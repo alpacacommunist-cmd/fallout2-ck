@@ -5,20 +5,14 @@
 
 #include "fallout2-ce/tile.h"
 #include "fallout2-ce/art.h"
-#include "fallout2-ce/experimental/hw_sdl/overlay_batch.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
 
 namespace {
-  bool _gpu_enabled = false;
 // #region COLORED_HEXES_CACHE {{{
-// SECTIONS: GPU_VARIATION, CPU_VARIATION
 // Colored hexes cache
 // (colored original mouse HexCursor frm)
-// (used to avoid extra blits)
-//
-// CPU_VARIATION
 struct HexBuffer {
   std::vector<unsigned char> data;
   int width = 0;
@@ -78,65 +72,8 @@ const HexBuffer& get_or_create_colored_hex(unsigned char edge_color, unsigned ch
 
   return colors_cache.emplace(colorKey, std::move(new_hex)).first->second;
 }
-
-// GPU_VARIATION
-// original mouse HexCursor frm pixels are loaded raw as rgb (raw_dbg_hex_id)
-// and colored using desc.tint (OverlaySpriteDesc)
-namespace batch_overlay = fallout::hwSdl::overlay;
-
-batch_overlay::OverlayBatchId debug_hex_batch = batch_overlay::kInvalidBatchId;
-std::unordered_map<int, batch_overlay::OverlaySpriteId> debug_hex_gpu_ids;
-
-batch_overlay::OverlayBatchId ensure_debug_batch() {
-  if (debug_hex_batch == batch_overlay::kInvalidBatchId) {
-    debug_hex_batch = batch_overlay::createBatch(batch_overlay::RenderStage::PostFloor);
-  }
-
-  return debug_hex_batch;
-}
-
-int raw_dbg_hex_id = -1;
-int get_or_register_base_hex() {
-  if (raw_dbg_hex_id != -1 && batch_overlay::isRawSpriteValid(raw_dbg_hex_id)) {
-    return raw_dbg_hex_id;
-  }
-
-  fallout::FrmId cursor_frm = fallout::InterfaceFrameId::HexMouseCursor;
-  fallout::Art* art = fallout::artLoad(cursor_frm.filePath());
-  if (art == nullptr) {
-    return -1;
-  }
-
-  const int width = fallout::artGetWidth(art, 0, fallout::ROTATION_NE);
-  const int height = fallout::artGetHeight(art, 0, fallout::ROTATION_NE);
-  const unsigned char* pixels = fallout::artGetFrameData(art, 0, fallout::ROTATION_NE);
-
-  int id = -1;
-  if (pixels != nullptr && width > 0 && height > 0) {
-    std::vector<uint32_t> argb(static_cast<size_t>(width) * height, 0x00000000u);
-    for (int i = 0; i < width * height; ++i) {
-      const unsigned char p = pixels[i];
-      if (p == 0) {
-        argb[i] = 0x00000000u; // transparent background
-      } else if (p > 150) {
-        argb[i] = 0xFFFFFFFFu; // white edge
-      } else {
-        argb[i] = 0xD8FFFFFFu; // inner (100% white, ~85% non-transparency)
-      }
-    }
-
-    id = batch_overlay::registerRawArgbSprite(argb.data(), width, height);
-  }
-
-  fallout::internal_free(art);
-  raw_dbg_hex_id = id;
-
-  return id;
-}
-
 // #endregion }}}
 } // namespace
-
 
 void blit_debug_hex_colored(const unsigned char* src, int width, int height, int srcPitch,
         unsigned char* dest, int destX, int destY, int destPitch) {
@@ -176,68 +113,9 @@ static void draw_misc_art(int x, int y, fallout::Rect* rect,
               fallout::tileGetWindowPitch());
 }
 
-void ck_debug_overlay_sync_gpu_hex(const ckDebugHex& hex) {
-  if (!_gpu_enabled) return;
-
-  const int id = get_or_register_base_hex();
-  if (id == -1) return;
-
-  batch_overlay::OverlaySpriteDesc desc;
-  desc.fid = id;
-  desc.tile = hex.tile;
-  desc.anchor = batch_overlay::AnchorMode::TileTopLeft;
-  desc.useWorldLight = false;
-  desc.tint = state_color_sdl(hex.state, hex.custom_color);
-
-  const batch_overlay::OverlayBatchId batch = ensure_debug_batch();
-
-  auto it = debug_hex_gpu_ids.find(hex.tile);
-  if (it != debug_hex_gpu_ids.end()) {
-    batch_overlay::updateSprite(batch, it->second, desc);
-  } else {
-    debug_hex_gpu_ids[hex.tile] = batch_overlay::addSprite(batch, desc);
-  }
-}
-
-void ck_debug_overlay_remove_gpu_hex(int tile)
-{
-    auto it = debug_hex_gpu_ids.find(tile);
-    if (it != debug_hex_gpu_ids.end()) {
-        if (debug_hex_batch != batch_overlay::kInvalidBatchId) {
-            batch_overlay::removeSprite(debug_hex_batch, it->second);
-        }
-        debug_hex_gpu_ids.erase(it);
-    }
-}
-
-
 namespace ck::debug::overlay {
-bool gpu_enabled() {
-  return _gpu_enabled;
-}
-
-void gpu_enabled(bool enabled) {
-  _gpu_enabled = enabled;
-}
-
-// Sets fallout2-ce's overlay batch visibility
-void set_gpu_visible(bool visible) {
-  if (debug_hex_batch != batch_overlay::kInvalidBatchId) {
-    batch_overlay::setBatchVisible(debug_hex_batch, visible);
-  }
-}
-
-void clear_gpu_batch() {
-  debug_hex_gpu_ids.clear();
-  if (debug_hex_batch != batch_overlay::kInvalidBatchId) {
-    batch_overlay::clearBatch(debug_hex_batch);
-  }
-}
-
-// CPU
-// runs through hexes map and blits to screen
 void draw_hexes(fallout::Rect* rect) {
-  if (_gpu_enabled) return;
+  if (gpu::enabled()) return;
 
   const auto& hexes = ck_debug_overlay_get_all_hexes();
 
@@ -252,8 +130,8 @@ void draw_hexes(fallout::Rect* rect) {
 }
 
 void render_clear() {
-  if (_gpu_enabled) {
-    clear_gpu_batch();
+  if (gpu::enabled()) {
+    gpu::clear_batch();
   } else {
     colors_cache.clear();
     fallout::tileWindowRefresh();

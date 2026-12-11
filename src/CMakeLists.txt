@@ -74,6 +74,7 @@ if(CK_ENABLE_EDITOR)
         debug/overlay.cc
         debug/hexes.cc
         debug/render.cc
+        debug/render_gpu.cc
         debug/object_format.cc
 
         lua/proto_cache/cache.cc

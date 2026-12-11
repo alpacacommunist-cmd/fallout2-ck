@@ -10,14 +10,14 @@ namespace fallout {
 void ckDebugHex::switch_to(HexState new_state) {
   state = new_state;
 
-  if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(*this);
+  if (overlay::gpu::enabled()) overlay::gpu::sync_hex(*this);
 }
 
 void ckDebugHex::switch_to_custom(DebugHexColor color) {
   state = HexState::CUSTOM;
   custom_color = color;
 
-  if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(*this);
+  if (overlay::gpu::enabled()) overlay::gpu::sync_hex(*this);
 }
 
 DebugHexColor ckDebugHex::color() {
@@ -56,33 +56,32 @@ void ck_debug_overlay_add_hex(int tile, HexState state) {
     auto &hex = hexes[tile];
     hex = {tile, state, {0, 0}};
 
-    if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(hex);
+    if (overlay::gpu::enabled()) overlay::gpu::sync_hex(hex);
 }
 
 void ck_debug_overlay_add_custom_hex(int tile, DebugHexColor color) {
-    auto &hex = hexes[tile];
-    hex = {tile, HexState::CUSTOM, color};
-    if (overlay::gpu_enabled()) ck_debug_overlay_sync_gpu_hex(hex);
+  auto& hex = hexes[tile];
+  hex = {tile, HexState::CUSTOM, color};
+
+  if (overlay::gpu::enabled()) overlay::gpu::sync_hex(hex);
 }
 
 void ck_debug_overlay_remove_hex(int tile) {
-    hexes.erase(tile);
-    if (hexes.erase(tile) > 0) {
-        ck_debug_overlay_remove_gpu_hex(tile);
-    }
+  if (hexes.erase(tile) > 0) {
+    overlay::gpu::remove_hex(tile);
+  }
 }
 
 void ck_debug_overlay_clear_hexes_by_state(HexState state) {
     for (auto it = hexes.begin(); it != hexes.end();) {
         if (it->second.state == state) {
-            ck_debug_overlay_remove_gpu_hex(it->first);
-            it = hexes.erase(it);
+          overlay::gpu::remove_hex(it->first);
+          it = hexes.erase(it);
         } else {
             ++it;
         }
     }
 }
-
 
 ckDebugHex* ck_debug_overlay_find_hex(int tile) {
     auto it = hexes.find(tile);
@@ -106,7 +105,7 @@ namespace ck::debug::overlay {
 void clear_hexes() {
   hexes.clear();
 
-  if (gpu_enabled()) clear_gpu_batch();
+  if (gpu::enabled()) gpu::clear_batch();
 }
 
 } // namespace ck::debug::overlay

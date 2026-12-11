@@ -406,8 +406,8 @@ namespace overlay {
       ck::debug::overlay::ui::initialize();
 
       if (fallout::hwSdl::gpu::enabled()) {
-        gpu_enabled(true);
-        set_gpu_visible(true);
+        gpu::enabled(true);
+        gpu::visible(true);
       } else {
         _needs_refresh = true;
       }
@@ -418,14 +418,14 @@ namespace overlay {
       render_clear();
       _scan_enabled = false;
 
-      if (gpu_enabled()) {
-        set_gpu_visible(false);
+      if (gpu::enabled()) {
+        gpu::visible(false);
       }
     }
   }
 
   void render(fallout::Rect* rect) {
-    if (!_enabled || gpu_enabled())
+    if (!_enabled || gpu::enabled())
       return;
 
     draw_hexes(rect);
