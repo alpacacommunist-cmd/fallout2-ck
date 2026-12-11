@@ -158,7 +158,7 @@ ffi.cdef[[
   char* ck_object_get_description(fallout_Object* object);
   int ck_object_get_type(fallout_Object* object);
   bool ck_object_has_custom_prototype(fallout_Object* object);
-  bool ck_object_float_msg(void* ptr, const char* text, int msg_type);
+  bool ck_object_float_msg(fallout_Object* object, const char* text, int msg_type);
 
   const char* ck_registry_object_get_mod_id(fallout_Object* object);
   const char* ck_registry_object_get_lua_tag(fallout_Object* object);

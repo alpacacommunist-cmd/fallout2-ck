@@ -1,5 +1,9 @@
 #pragma once
 
+namespace fallout {
+  struct Object;
+}
+
 // Common functions
 namespace ck::game::common {
     unsigned int current_combat_state();
@@ -17,5 +21,5 @@ namespace ck::game::common {
 
     void play_sfx(const char *name);
     void print_monitor_message(const char* message);
-    bool object_float_msg(void* ptr, const char* text, int msg_type);
+    bool object_float_msg(fallout::Object* object, const char* text, int msg_type);
 }
