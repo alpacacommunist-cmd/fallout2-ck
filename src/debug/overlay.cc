@@ -78,14 +78,14 @@ static HexState ck_hex_state_for_tile(int tile) {
 }
 
 static void mode_main_export() {
-    std::vector<ckDebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
+    std::vector<DebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
     if (selected_hexes.empty()) {
         logger.info("no hexes selected!");
         return;
     }
 
-    using ExportFunc = void(*)(const std::vector<ckDebugHex*>&);
+    using ExportFunc = void(*)(const std::vector<DebugHex*>&);
 
     static const ExportFunc export_handlers[] = {
         ck::debug::export_full_dump,
@@ -152,7 +152,7 @@ static void mode_main_paint() {
 
     if (currentMouseTile == -1) return;
 
-    ckDebugHex* hex = ck::debug::overlay::get_hex(currentMouseTile);
+    DebugHex* hex = ck::debug::overlay::get_hex(currentMouseTile);
 
     if (isSelectPressed) {
         if (hex == nullptr) {
@@ -229,7 +229,7 @@ static void mode_main_clear_selected() {
 }
 
 static void mode_main_toggle_hidden_in_rect() {
-	std::vector<ckDebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
+	std::vector<DebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
 	std::vector<int> selected_tiles;
 	for (auto* hex : selected_hexes) selected_tiles.push_back(hex->tile);
@@ -280,7 +280,7 @@ static void ck_toggle_camera_square() {
 }
 
 static void remove_selected_objects() {
-	std::vector<ckDebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
+	std::vector<DebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
 	std::vector<int> selected_tiles;
 	for (auto* hex : selected_hexes) ck::object::destroy_at(hex->tile);
@@ -351,7 +351,7 @@ static void mode_palette() {
 	if (currentMouseTile == last_tile) return;
 	last_tile = currentMouseTile;
 
-	ckDebugHex* hex = ck::debug::overlay::get_hex(currentMouseTile);
+	DebugHex* hex = ck::debug::overlay::get_hex(currentMouseTile);
 	const bool holding_shift = ck::input::shift();
 
 	if (hex != nullptr) {

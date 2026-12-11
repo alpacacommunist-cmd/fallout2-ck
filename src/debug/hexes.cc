@@ -4,23 +4,20 @@
 
 namespace overlay = ck::debug::overlay;
 
-namespace fallout {
-}
-
-void ckDebugHex::switch_to(HexState new_state) {
+void DebugHex::switch_to(HexState new_state) {
   state = new_state;
 
   if (overlay::gpu::enabled()) overlay::gpu::sync_hex(*this);
 }
 
-void ckDebugHex::switch_to_custom(DebugHexColor color) {
+void DebugHex::switch_to_custom(DebugHexColor color) {
   state = HexState::CUSTOM;
   custom_color = color;
 
   if (overlay::gpu::enabled()) overlay::gpu::sync_hex(*this);
 }
 
-DebugHexColor ckDebugHex::color() {
+DebugHexColor DebugHex::color() {
   return state_color(state, custom_color);
 }
 
@@ -50,7 +47,7 @@ SDL_Color state_color_sdl(HexState state, DebugHexColor custom_color) {
   return {65, 135, 245, 220};
 }
 
-static std::map<int, ckDebugHex> hexes;
+static std::map<int, DebugHex> hexes;
 
 void ck_debug_overlay_add_hex(int tile, HexState state) {
     auto &hex = hexes[tile];
@@ -67,9 +64,9 @@ void ck_debug_overlay_add_custom_hex(int tile, DebugHexColor color) {
 }
 
 void ck_debug_overlay_remove_hex(int tile) {
-  if (hexes.erase(tile) > 0) {
-    overlay::gpu::remove_hex(tile);
-  }
+  hexes.erase(tile);
+  
+  if (overlay::gpu::enabled()) overlay::gpu::remove_hex(tile);
 }
 
 void ck_debug_overlay_clear_hexes_by_state(HexState state) {
@@ -84,19 +81,20 @@ void ck_debug_overlay_clear_hexes_by_state(HexState state) {
 }
 
 namespace ck::debug::overlay {
-const std::map<int, ckDebugHex>& all_hexes() {
+
+const std::map<int, DebugHex>& all_hexes() {
   return hexes;
 }
 
-std::vector<ckDebugHex*> selected_hexes() {
-  std::vector<ckDebugHex*> result;
+std::vector<DebugHex*> selected_hexes() {
+  std::vector<DebugHex*> result;
   for (auto& [tile, hex] : hexes)
     if (hex.state == HexState::SELECTED || hex.state == HexState::TRANSITION) result.push_back(&hex);
 
   return result;
 }
 
-ckDebugHex* get_hex(int tile) {
+DebugHex* get_hex(int tile) {
   auto it = hexes.find(tile);
   if (it != hexes.end()) return &(it->second);
   return nullptr;

@@ -19,10 +19,10 @@ namespace fallout {
 }
 
 namespace ck::debug {
-	void export_full_dump(const std::vector<ckDebugHex*>& hexes) {
+	void export_full_dump(const std::vector<DebugHex*>& hexes) {
 		static int grid_width = fallout::tileGetHexGridWidth();
 
-		for (ckDebugHex* hex : hexes) {
+		for (DebugHex* hex : hexes) {
 			int tile = hex->tile;
 			int tileX = grid_width - 1 - tile % grid_width;
 			int tileY = tile / grid_width;
@@ -53,9 +53,9 @@ namespace ck::debug {
 		}
 	}
 
-    void export_lua_tiles(const std::vector<ckDebugHex*>& hexes) {
+    void export_lua_tiles(const std::vector<DebugHex*>& hexes) {
         logger.raw("tiles = {{");
-        for (ckDebugHex* hex : hexes) {
+        for (DebugHex* hex : hexes) {
             if (hex->state == HexState::SELECTED) {
                 logger.raw("  {{ tile = {} }},", hex->tile);
             }

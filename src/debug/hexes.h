@@ -11,7 +11,7 @@ struct DebugHexColor {
   unsigned char inner;
 };
 
-struct ckDebugHex {
+struct DebugHex {
   int tile;
   HexState state;
   DebugHexColor custom_color{0, 0};
@@ -37,8 +37,8 @@ void ck_debug_overlay_clear_hexes_by_state(HexState state);
 void ck_debug_overlay_clear_hexes();
 
 namespace ck::debug::overlay {
-ckDebugHex* get_hex(int tile);
-std::vector<ckDebugHex*> selected_hexes();
-const std::map<int, ckDebugHex>& all_hexes();
+DebugHex* get_hex(int tile);
+std::vector<DebugHex*> selected_hexes();
+const std::map<int, DebugHex>& all_hexes();
 void clear_hexes();
 }

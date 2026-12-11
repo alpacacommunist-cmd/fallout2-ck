@@ -10,35 +10,37 @@
 
 namespace f_types = ck::utils::types;
 namespace fallout {
-    // loadsave.cc
-    bool _isLoadingGame();
-    int mapIdBeingLoaded();
-    // game.cc
-	void displayMonitorAddMessage(const char* str);
-    // game_sound.cc
-    int soundPlayFile(const char* name);
-    // tile.cc
-    void tileWindowRefreshRect(Rect* rect, MapElevation elevation);
+  // loadsave.cc
+  bool _isLoadingGame();
+  int mapIdBeingLoaded();
+  // game.cc
+  void displayMonitorAddMessage(const char* str);
+  // game_sound.cc
+  int soundPlayFile(const char* name);
+  // tile.cc
+  void tileWindowRefreshRect(Rect* rect, MapElevation elevation);
 
-    enum CombatState : unsigned int {
-        COMBAT_STATE_OUT_COMBAT = 0x00, COMBAT_STATE_IN_COMBAT = 0x01,
-        COMBAT_STATE_PLAYER_TURN = 0x02, COMBAT_STATE_EXIT_REQUESTED = 0x08,
-    };
+  enum CombatState : unsigned int {
+    COMBAT_STATE_OUT_COMBAT = 0x00,
+    COMBAT_STATE_IN_COMBAT = 0x01,
+    COMBAT_STATE_PLAYER_TURN = 0x02,
+    COMBAT_STATE_EXIT_REQUESTED = 0x08,
+  };
 
-    extern CombatState gCombatState;
+  extern CombatState gCombatState;
 
-    extern int gElevation;
-    // map.cc
-    Map mapGetCurrentMap();
-    struct TileData { int field_0[SQUARE_GRID_SIZE]; };
-    extern TileData* _square[ELEVATION_COUNT];
-    // text_object.cc
-    int textObjectAdd(Object* object, char* string, int font, ColorWithFlags color, ColorWithFlags outlineColor, Rect* rect);
+  extern int gElevation;
+  // map.cc
+  Map mapGetCurrentMap();
+  struct TileData { int field_0[SQUARE_GRID_SIZE]; };
+  extern TileData* _square[ELEVATION_COUNT];
+  // text_object.cc
+  int textObjectAdd(Object* object, char* string, int font, ColorWithFlags color, ColorWithFlags outlineColor, Rect* rect);
 
-    inline int textObjectAdd(Object* object, char* string, int font, Color color, Color outlineColor, Rect* rect)
-    {
-        return textObjectAdd(object, string, font, color | DRAW_TEXT_FLAG_NONE, outlineColor | DRAW_TEXT_FLAG_NONE, rect);
-    }
+  inline int textObjectAdd(Object* object, char* string, int font, Color color, Color outlineColor, Rect* rect)
+  {
+    return textObjectAdd(object, string, font, color | DRAW_TEXT_FLAG_NONE, outlineColor | DRAW_TEXT_FLAG_NONE, rect);
+  }
 }
 
 namespace ck::game::common {

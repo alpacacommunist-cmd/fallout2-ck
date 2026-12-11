@@ -13,8 +13,8 @@ namespace fallout {
 }
 
 namespace ck::debug {
-	void export_full_dump(const std::vector<ckDebugHex*>& hexes);
-    void export_lua_tiles(const std::vector<ckDebugHex*>& hexes);
+	void export_full_dump(const std::vector<DebugHex*>& hexes);
+    void export_lua_tiles(const std::vector<DebugHex*>& hexes);
 
     std::string format_object_data(fallout::Object* obj, int obj_type);
 }

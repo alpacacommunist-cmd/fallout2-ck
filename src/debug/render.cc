@@ -26,9 +26,9 @@ struct HexBuffer {
 std::unordered_map<int, HexBuffer> colors_cache;
 
 const HexBuffer& get_or_create_colored_hex(unsigned char edge_color, unsigned char inner_color) {
-  int colorKey = (edge_color << 8) | inner_color;
+  int color_key = (edge_color << 8) | inner_color;
 
-  auto it = colors_cache.find(colorKey);
+  auto it = colors_cache.find(color_key);
   if (it != colors_cache.end()) {
     return it->second;
   }
@@ -70,39 +70,37 @@ const HexBuffer& get_or_create_colored_hex(unsigned char edge_color, unsigned ch
     return emptyBuffer;
   }
 
-  return colors_cache.emplace(colorKey, std::move(new_hex)).first->second;
+  return colors_cache.emplace(color_key, std::move(new_hex)).first->second;
 }
-// #endregion }}}
-} // namespace
 
-void blit_debug_hex_colored(const unsigned char* src, int width, int height, int srcPitch,
-                            unsigned char* dest, int destX, int destY, int destPitch) {
+void blit_debug_hex_colored(const unsigned char* src, int width, int height, int src_pitch,
+                            unsigned char* dest, int dest_x, int dest_y, int dest_pitch) {
   for (int y = 0; y < height; y++) {
-    const unsigned char* srcRow = src + (y * srcPitch);
-    unsigned char* destRow = dest + ((destY + y) * destPitch) + destX;
+    const unsigned char* src_row = src + (y * src_pitch);
+    unsigned char* dest_row = dest + ((dest_y + y) * dest_pitch) + dest_x;
 
     for (int x = 0; x < width; x++) {
-      unsigned char pixel = srcRow[x];
+      unsigned char pixel = src_row[x];
       unsigned char mask = (pixel != 0) ? 0xFF : 0x00;
 
       // (CMOV)?
-      destRow[x] = (pixel & mask) | (destRow[x] & ~mask);
+      dest_row[x] = (pixel & mask) | (dest_row[x] & ~mask);
     }
   }
 }
 
-static void draw_misc_art(int x, int y, fallout::Rect* rect, unsigned char edgeColor, unsigned char innerColor) {
-  const HexBuffer& hex = get_or_create_colored_hex(edgeColor, innerColor);
+void draw_hex(int x, int y, fallout::Rect* rect, unsigned char edge_color, unsigned char inner_color) {
+  const HexBuffer& hex = get_or_create_colored_hex(edge_color, inner_color);
   if (hex.empty()) return;
 
   int width = hex.width;
   int height = hex.height;
 
-  fallout::Rect artRect;
-  artRect.left = x, artRect.top = y, artRect.right = x + width - 1, artRect.bottom = y + height - 1;
+  fallout::Rect art_rect;
+  art_rect.left = x, art_rect.top = y, art_rect.right = x + width - 1, art_rect.bottom = y + height - 1;
 
   fallout::Rect intersection;
-  if (fallout::rectIntersection(&artRect, rect, &intersection) == -1) return;
+  if (fallout::rectIntersection(&art_rect, rect, &intersection) == -1) return;
 
   const unsigned char* src = hex.data.data();
   src += width * (intersection.top - y) + (intersection.left - x);
@@ -112,6 +110,10 @@ static void draw_misc_art(int x, int y, fallout::Rect* rect, unsigned char edgeC
                          fallout::tileGetWindowPitch());
 }
 
+// #endregion }}}
+} // namespace
+
+
 namespace ck::debug::overlay {
 void draw_hexes(fallout::Rect* rect) {
   if (gpu::enabled()) return;
@@ -119,12 +121,12 @@ void draw_hexes(fallout::Rect* rect) {
   const auto& hexes = all_hexes();
 
   for (const auto& [tile, hex] : hexes) {
-    int screenX, screenY;
-    fallout::tileToScreenXY(hex.tile, &screenX, &screenY);
+    int x, y;
+    fallout::tileToScreenXY(hex.tile, &x, &y);
 
     DebugHexColor color = state_color(hex.state, hex.custom_color);
 
-    draw_misc_art(screenX, screenY, rect, color.edge, color.inner);
+    draw_hex(x, y, rect, color.edge, color.inner);
   }
 }
 

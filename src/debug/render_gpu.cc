@@ -67,7 +67,7 @@ namespace ck::debug::overlay::gpu {
     _gpu_enabled = enabled;
   }
 
-  void sync_hex(const ckDebugHex& hex) {
+  void sync_hex(const DebugHex& hex) {
     if (!_gpu_enabled) return;
 
     const int id = get_or_register_base_hex();
