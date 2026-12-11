@@ -76,48 +76,47 @@ const HexBuffer& get_or_create_colored_hex(unsigned char edge_color, unsigned ch
 } // namespace
 
 void blit_debug_hex_colored(const unsigned char* src, int width, int height, int srcPitch,
-        unsigned char* dest, int destX, int destY, int destPitch) {
-    for (int y = 0; y < height; y++) {
-        const unsigned char* srcRow = src + (y * srcPitch);
-        unsigned char* destRow = dest + ((destY + y) * destPitch) + destX;
+                            unsigned char* dest, int destX, int destY, int destPitch) {
+  for (int y = 0; y < height; y++) {
+    const unsigned char* srcRow = src + (y * srcPitch);
+    unsigned char* destRow = dest + ((destY + y) * destPitch) + destX;
 
-        for (int x = 0; x < width; x++) {
-            unsigned char pixel = srcRow[x];
-            unsigned char mask = (pixel != 0) ? 0xFF : 0x00;
+    for (int x = 0; x < width; x++) {
+      unsigned char pixel = srcRow[x];
+      unsigned char mask = (pixel != 0) ? 0xFF : 0x00;
 
-            // (CMOV)?
-            destRow[x] = (pixel & mask) | (destRow[x] & ~mask);
-        }
+      // (CMOV)?
+      destRow[x] = (pixel & mask) | (destRow[x] & ~mask);
     }
+  }
 }
 
-static void draw_misc_art(int x, int y, fallout::Rect* rect,
-                          unsigned char edgeColor, unsigned char innerColor) {
-     const HexBuffer& hex = get_or_create_colored_hex(edgeColor, innerColor);
-     if (hex.empty()) return;
+static void draw_misc_art(int x, int y, fallout::Rect* rect, unsigned char edgeColor, unsigned char innerColor) {
+  const HexBuffer& hex = get_or_create_colored_hex(edgeColor, innerColor);
+  if (hex.empty()) return;
 
-     int width = hex.width;
-     int height = hex.height;
+  int width = hex.width;
+  int height = hex.height;
 
-     fallout::Rect artRect;
-     artRect.left = x, artRect.top = y, artRect.right = x + width - 1, artRect.bottom = y + height - 1;
+  fallout::Rect artRect;
+  artRect.left = x, artRect.top = y, artRect.right = x + width - 1, artRect.bottom = y + height - 1;
 
-     fallout::Rect intersection;
-     if (fallout::rectIntersection(&artRect, rect, &intersection) == -1) return;
+  fallout::Rect intersection;
+  if (fallout::rectIntersection(&artRect, rect, &intersection) == -1) return;
 
-     const unsigned char* src = hex.data.data();
-     src += width * (intersection.top - y) + (intersection.left - x);
+  const unsigned char* src = hex.data.data();
+  src += width * (intersection.top - y) + (intersection.left - x);
 
-     blit_debug_hex_colored(src, rectGetWidth(&intersection), rectGetHeight(&intersection),
-              width, fallout::tileGetWindowBuffer(), intersection.left, intersection.top,
-              fallout::tileGetWindowPitch());
+  blit_debug_hex_colored(src, rectGetWidth(&intersection), rectGetHeight(&intersection), width,
+                         fallout::tileGetWindowBuffer(), intersection.left, intersection.top,
+                         fallout::tileGetWindowPitch());
 }
 
 namespace ck::debug::overlay {
 void draw_hexes(fallout::Rect* rect) {
   if (gpu::enabled()) return;
 
-  const auto& hexes = ck_debug_overlay_get_all_hexes();
+  const auto& hexes = all_hexes();
 
   for (const auto& [tile, hex] : hexes) {
     int screenX, screenY;

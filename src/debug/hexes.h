@@ -4,21 +4,12 @@
 #include <SDL.h>
 #include <map>
 
+enum class HexState { BLOCKER, WALKABLE, TRANSITION, SELECTED, CAMERA, CUSTOM };
+
 struct DebugHexColor {
   unsigned char edge;
   unsigned char inner;
 };
-
-enum class HexState { BLOCKER, WALKABLE, TRANSITION, SELECTED, CAMERA, CUSTOM };
-
-constexpr DebugHexColor ckdbgRED{135, 135};
-constexpr DebugHexColor ckdbgGREEN{215, 215};
-constexpr DebugHexColor ckdbgBLUE{105, 105};
-constexpr DebugHexColor ckdbgYELLOW{58, 58};
-constexpr DebugHexColor ckdbgWHITE{2, 2};
-
-DebugHexColor state_color(HexState state, DebugHexColor custom);
-SDL_Color state_color_sdl(HexState state, DebugHexColor custom);
 
 struct ckDebugHex {
   int tile;
@@ -30,7 +21,14 @@ struct ckDebugHex {
   void switch_to_custom(DebugHexColor color);
 };
 
-SDL_Color getDebugSdlColor(HexState state, DebugHexColor customColor);
+constexpr DebugHexColor ckdbgRED{135, 135};
+constexpr DebugHexColor ckdbgGREEN{215, 215};
+constexpr DebugHexColor ckdbgBLUE{105, 105};
+constexpr DebugHexColor ckdbgYELLOW{58, 58};
+constexpr DebugHexColor ckdbgWHITE{2, 2};
+
+DebugHexColor state_color(HexState state, DebugHexColor custom);
+SDL_Color state_color_sdl(HexState state, DebugHexColor custom);
 
 void ck_debug_overlay_add_hex(int tile, HexState state);
 void ck_debug_overlay_add_custom_hex(int tile, DebugHexColor color);
@@ -38,11 +36,9 @@ void ck_debug_overlay_remove_hex(int tile);
 void ck_debug_overlay_clear_hexes_by_state(HexState state);
 void ck_debug_overlay_clear_hexes();
 
-ckDebugHex* ck_debug_overlay_find_hex(int tile);
-std::vector<ckDebugHex*> ck_debug_overlay_selected_hexes();
-
-const std::map<int, ckDebugHex>& ck_debug_overlay_get_all_hexes();
-
 namespace ck::debug::overlay {
+ckDebugHex* get_hex(int tile);
+std::vector<ckDebugHex*> selected_hexes();
+const std::map<int, ckDebugHex>& all_hexes();
 void clear_hexes();
 }

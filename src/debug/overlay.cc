@@ -1,9 +1,7 @@
 #include "debug/overlay.h"
-#include "debug/hexes.h"
 #include "debug/render.h"
 #include "debug/object_format.h"
 
-#include "experimental/hw_sdl/gpu.h"
 #include "system/input/input.h"
 #include "utils/fallout/types.h"
 
@@ -14,50 +12,51 @@
 
 #include "fallout2-ce/game_sound.h"
 #include "fallout2-ce/dbox.h"
+#include "fallout2-ce/experimental/hw_sdl/gpu.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
 
 namespace ck::game::common {
-    int current_map_id();
+int current_map_id();
 }
 
 namespace fallout {
-    enum Rotation : int;
+enum Rotation : int;
 
-	struct Object;
-	struct Rect;
+struct Object;
+struct Rect;
 
-	extern Object* gDude;
+extern Object* gDude;
 
-	void mouseGetPosition(int* out_x, int* out_y);
-    void inputEventQueueReset();
-    void keyboardReset();
+void mouseGetPosition(int* out_x, int* out_y);
+void inputEventQueueReset();
+void keyboardReset();
 
-    int tileGetTileInDirection(int tile, Rotation rotation, int distance);
+int tileGetTileInDirection(int tile, Rotation rotation, int distance);
 
-	int  tileFromScreenXY(int x, int y, bool ignoreBounds);
-	void tileWindowRefresh();
+int tileFromScreenXY(int x, int y, bool ignoreBounds);
+void tileWindowRefresh();
 
-	void displayMonitorAddMessage(const char* str);
+void displayMonitorAddMessage(const char* str);
 
-	bool isExitGridAt(int tile, int elevation);
-	char* objectGetName(Object* obj);
-	Object* _obj_blocking_at(Object* excludeObj, int tile_num, MapElevation elev);
-	int objectSetLocation(Object* obj, int tile, MapElevation elevation, Rect* rect);
+bool isExitGridAt(int tile, int elevation);
+char* objectGetName(Object* obj);
+Object* _obj_blocking_at(Object* excludeObj, int tile_num, MapElevation elev);
+int objectSetLocation(Object* obj, int tile, MapElevation elevation, Rect* rect);
 
-    // svga.cc
-    int screenGetWidth();
-    int screenGetHeight();
+// svga.cc
+int screenGetWidth();
+int screenGetHeight();
 
-    // map.cc
-    bool isoDisable();
-    bool isoEnable();
+// map.cc
+bool isoDisable();
+bool isoEnable();
 
-    // worldmap.cc
-    enum City : int;
-    int wmTeleportToArea(City areaIdx);
-}
+// worldmap.cc
+enum City : int;
+int wmTeleportToArea(City areaIdx);
+} // namespace fallout
 
 static bool _needs_refresh = false;
 static bool _camera_square_drawn = false;
@@ -65,24 +64,21 @@ static bool _area_visibility_switch = true;
 static bool _scan_enabled = false;
 
 // different modes, WIP
-enum class ExportMode {
-    FULL_DUMP,
-    LUA_TILES,
-    COUNT = 2 
-};
+enum class ExportMode { FULL_DUMP, LUA_TILES, COUNT = 2 };
 static ExportMode _export_mode = ExportMode::FULL_DUMP;
 
 static bool ck_is_tile_blocking(int tile) {
-    fallout::Object* blocker = fallout::_obj_blocking_at(nullptr, tile, f_types::map_elevation(fallout::gElevation));
-    return blocker != nullptr && ck::utils::types::object_type(blocker) != fallout::OBJ_TYPE_CRITTER;
+  fallout::Object* blocker =
+      fallout::_obj_blocking_at(nullptr, tile, f_types::map_elevation(fallout::gElevation));
+  return blocker != nullptr && ck::utils::types::object_type(blocker) != fallout::OBJ_TYPE_CRITTER;
 }
 
 static HexState ck_hex_state_for_tile(int tile) {
-    return ck_is_tile_blocking(tile) ? HexState::BLOCKER : HexState::WALKABLE;
+  return ck_is_tile_blocking(tile) ? HexState::BLOCKER : HexState::WALKABLE;
 }
 
 static void mode_main_export() {
-    std::vector<ckDebugHex*> selected_hexes = ck_debug_overlay_selected_hexes();
+    std::vector<ckDebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
     if (selected_hexes.empty()) {
         logger.info("no hexes selected!");
@@ -156,7 +152,7 @@ static void mode_main_paint() {
 
     if (currentMouseTile == -1) return;
 
-    ckDebugHex* hex = ck_debug_overlay_find_hex(currentMouseTile);
+    ckDebugHex* hex = ck::debug::overlay::get_hex(currentMouseTile);
 
     if (isSelectPressed) {
         if (hex == nullptr) {
@@ -200,7 +196,7 @@ static void mode_main_dude_scan() {
             int tile = fallout::tileGetTileInDirection(dude->tile, static_cast<fallout::Rotation>(direction), distance);
 
             if (!hexGridTileIsValid(tile)) continue;
-            if (ck_debug_overlay_find_hex(tile) != nullptr) continue;
+            if (ck::debug::overlay::get_hex(tile) != nullptr) continue;
 
             ck_debug_overlay_add_hex(tile, ck_hex_state_for_tile(tile));
         }
@@ -233,7 +229,7 @@ static void mode_main_clear_selected() {
 }
 
 static void mode_main_toggle_hidden_in_rect() {
-	std::vector<ckDebugHex*> selected_hexes = ck_debug_overlay_selected_hexes();
+	std::vector<ckDebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
 	std::vector<int> selected_tiles;
 	for (auto* hex : selected_hexes) selected_tiles.push_back(hex->tile);
@@ -284,7 +280,7 @@ static void ck_toggle_camera_square() {
 }
 
 static void remove_selected_objects() {
-	std::vector<ckDebugHex*> selected_hexes = ck_debug_overlay_selected_hexes();
+	std::vector<ckDebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
 	std::vector<int> selected_tiles;
 	for (auto* hex : selected_hexes) ck::object::destroy_at(hex->tile);
@@ -301,44 +297,44 @@ static void ck_teleport_to_tile() {
 }
 
 static void mode_main() {
-    mode_main_paint(); // uses shift+w (select) shift+x(clear)
-    mode_main_dude_scan();
+  mode_main_paint(); // uses shift+w (select) shift+x(clear)
+  mode_main_dude_scan();
 
-    int pressed_key = ck::input::just_pressed_key();
-    switch (pressed_key) {
-        case CK_KEY_E: {
-                           if (ck::input::shift()) mode_main_export();
-                           if (ck::input::alt()) change_export_mode();
-                           break;
-                       }
-        case CK_KEY_U: {
-                           if (ck::input::shift()) mode_main_clear_all();
-                           break;
-                       }
-        case CK_KEY_V: {
-                           if (ck::input::shift()) mode_main_toggle_hidden_in_rect();
-                           break;
-                       }
-        case CK_KEY_C: {
-                           if (ck::input::alt()) ck_toggle_camera_square();
-                           break;
-                       }
-        case CK_KEY_D: {
-                           if (ck::input::ctrl()) remove_selected_objects();
-                           break;
-                       }
-        case CK_KEY_T: {
-                           if (ck::input::alt()) ck_teleport_to_tile();
-                           if (ck::input::ctrl()) mode_main_teleport_to_map();
-                           break;
-                       }
-        case CK_KEY_S: {
-                           if (ck::input::alt()) _scan_enabled = !_scan_enabled;
-                           break;
-                       }
-    }
+  int pressed_key = ck::input::just_pressed_key();
+  switch (pressed_key) {
+  case CK_KEY_E: {
+    if (ck::input::shift()) mode_main_export();
+    if (ck::input::alt()) change_export_mode();
+    break;
+  }
+  case CK_KEY_U: {
+    if (ck::input::shift()) mode_main_clear_all();
+    break;
+  }
+  case CK_KEY_V: {
+    if (ck::input::shift()) mode_main_toggle_hidden_in_rect();
+    break;
+  }
+  case CK_KEY_C: {
+    if (ck::input::alt()) ck_toggle_camera_square();
+    break;
+  }
+  case CK_KEY_D: {
+    if (ck::input::ctrl()) remove_selected_objects();
+    break;
+  }
+  case CK_KEY_T: {
+    if (ck::input::alt()) ck_teleport_to_tile();
+    if (ck::input::ctrl()) mode_main_teleport_to_map();
+    break;
+  }
+  case CK_KEY_S: {
+    if (ck::input::alt()) _scan_enabled = !_scan_enabled;
+    break;
+  }
+  }
 
-    ck::input::update(); // key just pressed
+  ck::input::update(); // key just pressed
 }
 
 static void mode_palette() {
@@ -355,7 +351,7 @@ static void mode_palette() {
 	if (currentMouseTile == last_tile) return;
 	last_tile = currentMouseTile;
 
-	ckDebugHex* hex = ck_debug_overlay_find_hex(currentMouseTile);
+	ckDebugHex* hex = ck::debug::overlay::get_hex(currentMouseTile);
 	const bool holding_shift = ck::input::shift();
 
 	if (hex != nullptr) {
@@ -370,18 +366,6 @@ static void mode_palette() {
 		current_color++;
 	}
 }
-
-// const char* get_scenery_frm_name(int fid) {
-//     if (FID_TYPE(fid) != fallout::OBJ_TYPE_SCENERY) {
-//         return "NOT_SCENERY";
-//     }
-//
-//     int artId = fid & 0x0000FFFF;
-//
-//     const char* name = fallout::artGetFileName(fallout::OBJ_TYPE_SCENERY, artId);
-//
-//     return (name != nullptr) ? name : "UNKNOWN_FRM";
-// }
 
 namespace ck::debug {
 
@@ -425,8 +409,7 @@ namespace overlay {
   }
 
   void render(fallout::Rect* rect) {
-    if (!_enabled || gpu::enabled())
-      return;
+    if (!_enabled || gpu::enabled()) return;
 
     draw_hexes(rect);
     mode_main();

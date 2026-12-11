@@ -83,24 +83,24 @@ void ck_debug_overlay_clear_hexes_by_state(HexState state) {
     }
 }
 
-ckDebugHex* ck_debug_overlay_find_hex(int tile) {
-    auto it = hexes.find(tile);
-    if (it != hexes.end()) return &(it->second);
-    return nullptr;
-}
-
-std::vector<ckDebugHex*> ck_debug_overlay_selected_hexes() {
-    std::vector<ckDebugHex*> result;
-    for (auto& [tile, hex] : hexes)
-        if (hex.state == HexState::SELECTED || hex.state == HexState::TRANSITION) result.push_back(&hex);
-    return result;
-}
-
-const std::map<int, ckDebugHex>& ck_debug_overlay_get_all_hexes() {
-    return hexes;
-}
-
 namespace ck::debug::overlay {
+const std::map<int, ckDebugHex>& all_hexes() {
+  return hexes;
+}
+
+std::vector<ckDebugHex*> selected_hexes() {
+  std::vector<ckDebugHex*> result;
+  for (auto& [tile, hex] : hexes)
+    if (hex.state == HexState::SELECTED || hex.state == HexState::TRANSITION) result.push_back(&hex);
+
+  return result;
+}
+
+ckDebugHex* get_hex(int tile) {
+  auto it = hexes.find(tile);
+  if (it != hexes.end()) return &(it->second);
+  return nullptr;
+}
 
 void clear_hexes() {
   hexes.clear();
