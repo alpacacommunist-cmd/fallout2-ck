@@ -1,10 +1,9 @@
 #include "system/rendering.h"
 
-#include "map/ck_map.h"
-#include "map/ck_map_batch.h"
+#include "engine/maps.h"
 #include "engine/objects.h"
 #include "runtime/mods.h"
-#include "system/rendering.h"
+#include "map/ck_map_batch.h"
 
 #include <algorithm>
 
@@ -24,8 +23,8 @@ void ck_map_batch_roof_tiles(const CkFFITile *tiles, int count) {
 
     gRoofTiles.reserve(gRoofTiles.size() + count);
 
-    for (int i = 0; i < count; ++i) {
-        const auto &src = tiles[i];
+    for (int index = 0; index < count; ++index) {
+        const auto &src = tiles[index];
 
         CkTileInstance instance;
         instance.tile = src.tile;

@@ -14,6 +14,7 @@ set(CORE_SOURCES
     engine/scripts.cc
     engine/objects.cc
     engine/items.cc
+    engine/maps.cc
 
     game/common.cc
 
@@ -59,7 +60,6 @@ set(CORE_SOURCES
 
     ck_area/ck_area.cc
     game_time/ck_game_time.cc
-    map/ck_map.cc
     map/ck_map_batch.cc
     map/ck_map_camera_borders.cc
     object/critter/ck_critter.cc

@@ -1,43 +1,36 @@
 #include "system/rendering.h"
 
-#include "map/ck_map.h"
-#include "map/ck_map_camera_borders.h"
+#include "engine/maps.h"
 #include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
 #include "game/common.h"
-
-namespace fallout {
-	int squareTileFromTile(int tile);
-
-	extern int* gMapLocalVars;
-	extern int  gMapLocalVarsLength;
-}
+#include "map/ck_map_camera_borders.h"
 
 #include "log.h"
 static constexpr logging::Context logger{"ck_config_maps.cc"};
 
-namespace ck::map {
-    bool map_has_camera_borders(int map_index) {
-        return ck::map::borders::has_borders_for_map(map_index);
-    }
+namespace fallout {
+int squareTileFromTile(int tile);
 
-    bool map_is_camera_position_allowed(int tile) {
-        return ck::map::borders::is_camera_position_allowed(tile);
-    }
-}
+extern int* gMapLocalVars;
+extern int gMapLocalVarsLength;
+} // namespace fallout
 
+namespace {
 static int square_tile_data_for_tile(int tile, int elevation) {
-    if (!ck::game::common::hex_grid_tile_is_valid(tile) || elevation < 0 || elevation > 2) return -1;
+  if (!ck::game::common::hex_grid_tile_is_valid(tile) || elevation < 0 || elevation > 2) return -1;
 
-    int square_tile = fallout::squareTileFromTile(tile);
-    if (!ck::game::common::square_grid_tile_is_valid(square_tile)) return -1;
+  int square_tile = fallout::squareTileFromTile(tile);
+  if (!ck::game::common::square_grid_tile_is_valid(square_tile)) return -1;
 
-    return ck::game::common::square(elevation, square_tile);
+  return ck::game::common::square(elevation, square_tile);
 }
+} // namespace
 
+namespace ck::map {
 // ref: [static void op_get_tile_fid(Program* program)]
-int ck_map_get_floor_fid(int tile, int elevation) {
+int floor_fid_at_tile(int tile, int elevation) {
     int square_data = square_tile_data_for_tile(tile, elevation);
     int floor_index = square_data & 0x3FFF;
 
@@ -45,13 +38,23 @@ int ck_map_get_floor_fid(int tile, int elevation) {
 }
 
 // ref: [static void op_get_tile_fid(Program* program)]
-int ck_map_get_roof_fid(int tile, int elevation) {
+int roof_fid_at_tile(int tile, int elevation) {
     int square_data = square_tile_data_for_tile(tile, elevation);
     int roof_index = (square_data >> 16) & 0x3FFF;
 
     if (roof_index == 0) return -1;
     return 0x04000000 | roof_index; // just the fid
 }
+
+bool map_has_camera_borders(int map_index) {
+  return ck::map::borders::has_borders_for_map(map_index);
+}
+
+bool map_is_camera_position_allowed(int tile) {
+  return ck::map::borders::is_camera_position_allowed(tile);
+}
+} // namespace ck::map
+
 
 void ck_map_add_scenery(int fid, int tile) {
     ck_rendering_add_scenery(fid, tile, CkRenderLayer::Floor, 0);

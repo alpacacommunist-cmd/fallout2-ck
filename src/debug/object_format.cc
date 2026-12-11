@@ -1,3 +1,4 @@
+#include "engine/maps.h"
 #include "debug/object_format.h"
 #include "utils/fallout/types/proto.h"
 #include "fallout2-ce/obj_types.h"
@@ -6,17 +7,17 @@
 static constexpr logging::Context logger{"ck_debug_object_format.cc"};
 
 namespace fallout {
-    struct Object;
-	extern int gElevation;
-	int critterGetStat(Object* critter, int stat);
+struct Object;
+extern int gElevation;
+int critterGetStat(Object* critter, int stat);
 
-	bool isExitGridAt(int tile, MapElevation elevation);
-	int tileGetHexGridWidth();
+bool isExitGridAt(int tile, MapElevation elevation);
+int tileGetHexGridWidth();
 
-	Object* objectFindFirstAtLocation(MapElevation elevation, int tile);
-	char* objectGetName(Object* obj);
-	Object* objectFindNextAtLocation();
-}
+Object* objectFindFirstAtLocation(MapElevation elevation, int tile);
+char* objectGetName(Object* obj);
+Object* objectFindNextAtLocation();
+} // namespace fallout
 
 namespace ck::debug {
 	void export_full_dump(const std::vector<DebugHex*>& hexes) {
@@ -24,25 +25,25 @@ namespace ck::debug {
 
 		for (DebugHex* hex : hexes) {
 			int tile = hex->tile;
-			int tileX = grid_width - 1 - tile % grid_width;
-			int tileY = tile / grid_width;
+			int x = grid_width - 1 - tile % grid_width;
+			int y = tile / grid_width;
 
-			logger.raw("SELECTED tile={} ({}, {}), floor fid: {}, roof fid: {}", tile, tileX, tileY,
-                    ck_map_get_floor_fid(tile, fallout::gElevation), ck_map_get_roof_fid(tile, fallout::gElevation)
-                   );
+      logger.raw("SELECTED tile={} ({}, {}), floor fid: {}, roof fid: {}", tile, x, y,
+                 map::floor_fid_at_tile(tile, fallout::gElevation),
+                 map::roof_fid_at_tile(tile, fallout::gElevation));
 
-			if (fallout::isExitGridAt(tile, fallout::MapElevation(fallout::gElevation))) {
+      if (fallout::isExitGridAt(tile, fallout::MapElevation(fallout::gElevation))) {
 				logger.warning("EXIT GRID ON TILE");
 			}
 
 			fallout::Object* object = fallout::objectFindFirstAtLocation(fallout::MapElevation(fallout::gElevation), tile);
-			int objIndex = 0;
+			int object_index = 0;
 
 			while (object != nullptr) {
 				int object_type = ck::utils::fallout::types::proto::type(object->pid);
 
 				logger.raw("[OBJ #{} Name: {}, ID: {} | Type: {}, PID: {}, FID: {}, SID: {}, script_index: {}, Flags: {:#x}",
-						objIndex, fallout::objectGetName(object), object->id, object_type, object->pid, object->fid, object->sid,
+						object_index, fallout::objectGetName(object), object->id, object_type, object->pid, object->fid, object->sid,
 						object->scriptIndex, static_cast<unsigned int>(object->flags));
 
 				std::string data_debug = ck::debug::format_object_data(object, object_type);
@@ -53,15 +54,15 @@ namespace ck::debug {
 		}
 	}
 
-    void export_lua_tiles(const std::vector<DebugHex*>& hexes) {
-        logger.raw("tiles = {{");
-        for (DebugHex* hex : hexes) {
-            if (hex->state == HexState::SELECTED) {
-                logger.raw("  {{ tile = {} }},", hex->tile);
-            }
-        }
-        logger.raw("}}");
+  void export_lua_tiles(const std::vector<DebugHex*>& hexes) {
+    logger.raw("tiles = {{");
+    for (DebugHex* hex : hexes) {
+      if (hex->state == HexState::SELECTED) {
+        logger.raw("  {{ tile = {} }},", hex->tile);
+      }
     }
+    logger.raw("}}");
+  }
 
     std::string format_object_data(fallout::Object* obj, int obj_type) {
         if (obj == nullptr) return "  data: NULL";

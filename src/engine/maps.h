@@ -5,14 +5,13 @@
 #include "ck_api.h"
 
 namespace ck::map {
-	int current_map_id();
+int current_map_id();
 
-	bool map_has_camera_borders(int map_index);
-	bool map_is_camera_position_allowed(int tile);
-}
-
-int ck_map_get_floor_fid(int tile, int elevation);
-int ck_map_get_roof_fid(int tile, int elevation);
+bool map_has_camera_borders(int map_index);
+bool map_is_camera_position_allowed(int tile);
+int floor_fid_at_tile(int tile, int elevation);
+int roof_fid_at_tile(int tile, int elevation);
+} // namespace ck::map
 
 void ck_map_add_scenery(int fid, int tile);
 void ck_map_add_tile(int fid, int tile);
