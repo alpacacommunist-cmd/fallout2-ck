@@ -2,11 +2,20 @@
 
 namespace fallout {
   struct Object;
+
+  enum CombatState : unsigned int {
+    COMBAT_STATE_OUT_COMBAT = 0x00,
+    COMBAT_STATE_IN_COMBAT = 0x01,
+    COMBAT_STATE_PLAYER_TURN = 0x02,
+    COMBAT_STATE_EXIT_REQUESTED = 0x08,
+  };
+
+  extern CombatState gCombatState;
 }
 
 // Common functions
 namespace ck::game::common {
-    unsigned int current_combat_state();
+    fallout::CombatState combat_state();
     bool in_combat();
 
     int current_elevation();

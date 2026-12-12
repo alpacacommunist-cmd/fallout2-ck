@@ -21,6 +21,7 @@ ffi.cdef[[
   // proto.cc (utils/fallout/types/proto)
   typedef struct ck_CritterProto ck_CritterProto;
   typedef struct fallout_Script fallout_Script;
+  typedef unsigned int fallout_CombatState;
 
   // --- System & Bootstrap ---
   bool ck_system_add_mod(const char* mod_id);
@@ -40,10 +41,11 @@ ffi.cdef[[
   void ck_load_game_slot(int slot);
 
   // --- Common ---
-  bool ck_game_is_loading();
-  int  ck_loading_map_id();
-  int  ck_current_map_id();
-  int  ck_current_elevation();
+  fallout_CombatState combat_state();
+  bool game_is_loading();
+  int loading_map_id();
+  int current_map_id();
+  int current_elevation();
 
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
@@ -52,8 +54,8 @@ ffi.cdef[[
   size_t ck_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size); size_t strlen(const char* s);
 
   // --- Misc ---
-  void ck_monitor_print_message(const char* message);
-  void ck_sound_play_sfx(const char* name);
+  void monitor_print_message(const char* message);
+  void sound_play_sfx(const char* name);
 
 
   // --- Proto ---
@@ -83,7 +85,7 @@ ffi.cdef[[
   void ck_state_save(const char* path);
 
   // --- Combat & Actions ---
-  bool ck_in_combat();
+  bool in_combat();
 
   // Registry
   void ck_registry_clear();
@@ -158,7 +160,7 @@ ffi.cdef[[
   char* ck_object_get_description(fallout_Object* object);
   int ck_object_get_type(fallout_Object* object);
   bool ck_object_has_custom_prototype(fallout_Object* object);
-  bool ck_object_float_msg(fallout_Object* object, const char* text, int msg_type);
+  bool object_float_msg(fallout_Object* object, const char* text, int msg_type);
 
   const char* ck_registry_object_get_mod_id(fallout_Object* object);
   const char* ck_registry_object_get_lua_tag(fallout_Object* object);

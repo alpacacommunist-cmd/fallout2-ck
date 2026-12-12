@@ -102,7 +102,7 @@ local function _handle_registration(func_name, tag, params, autotag_fallback)
   end
 
   -- sets defaults
-  params.elevation    = params.elevation or ffi.C.ck_current_elevation()
+  params.elevation    = params.elevation or ffi.C.current_elevation()
   params.script_index = params.script_index or -1
   params.team         = params.team or -1
   params.respawn      = params.respawn or nil

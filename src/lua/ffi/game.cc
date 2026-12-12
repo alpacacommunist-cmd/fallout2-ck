@@ -1,36 +1,39 @@
-#include "game/common.h"
 #include "lua/ffi/game.h"
 
 using namespace ck::game;
 
-bool ck_object_float_msg(fallout::Object* object, const char* text, int msg_type) {
+bool object_float_msg(fallout::Object* object, const char* text, int msg_type) {
   return common::object_float_msg(object, text, msg_type);
 }
 
-void ck_monitor_print_message(const char* message) {
+void monitor_print_message(const char* message) {
   common::print_monitor_message(message);
 }
 
-void ck_sound_play_sfx(const char* name) {
+void sound_play_sfx(const char* name) {
   if (name != nullptr) common::play_sfx(name);
 }
 
-bool ck_in_combat() {
+bool in_combat() {
   return common::in_combat();
 }
 
-bool ck_game_is_loading() {
+bool game_is_loading() {
   return common::game_is_loading();
 }
 
-int ck_loading_map_id() {
+int loading_map_id() {
   return common::loading_map_id();
 }
 
-int ck_current_map_id() {
+fallout::CombatState combat_state() {
+  return common::combat_state();
+}
+
+int current_map_id() {
   return common::current_map_id();
 }
 
-int ck_current_elevation() {
+int current_elevation() {
   return common::current_elevation();
 }

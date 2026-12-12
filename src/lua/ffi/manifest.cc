@@ -27,8 +27,8 @@ namespace ck::ffi {
             (void*)&ck_testing_get_current_suite,
             // ...
 
-            // gameplay.h
-            (void*)&ck_monitor_print_message,
+            // game.h
+            (void*)&monitor_print_message,
             // ...
 
             // ck_proto_registry.h
@@ -45,7 +45,7 @@ namespace ck::ffi {
             (void*)ck_proto_first_exit_grid_pid,
             (void*)&ck_inventory_count,
             (void*)&player_stat,
-            (void*)&ck_object_float_msg,
+            (void*)&object_float_msg,
             (void*)&ck_get_perks_metadata,
             (void*)&ck_get_skills_metadata,
             (void*)&ck_map_batch_tiles,

@@ -30,6 +30,30 @@ local log = ck.log.new('ck/init.lua')
 -- #region COMMON {{{
 local common = ck.common
 
+function common.unpack_flags(raw, flag_map)
+  local res = { raw = raw }
+
+  for name, mask in pairs(flag_map) do
+    if mask == 0 then
+      res[name] = (raw == 0)
+    else
+      res[name] = (bit.band(raw, mask) == mask)
+    end
+  end
+
+  return res
+end
+
+function common.readonly_table(t)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, k, v)
+      error(string.format("Attempt to modify read-only constant '%s'", tostring(k)), 2)
+    end,
+    __metatable = false,
+  })
+end
+
 common.rotation_names = {
   [-1] = "invalid",
   [0]  = "ne",
@@ -224,20 +248,11 @@ function common.null_object()
 end
 
 function common.in_combat()
-  return ffi.C.ck_in_combat()
+  return ffi.C.in_combat()
 end
 
 function common.combat_state()
-end
-
-function common.readonly_table(t)
-  return setmetatable({}, {
-    __index = t,
-    __newindex = function(_, k, v)
-      error(string.format("Attempt to modify read-only constant '%s'", tostring(k)), 2)
-    end,
-    __metatable = false,
-  })
+  return common.unpack_flags(ffi.C.combat_state(), common.combat_state_names)
 end
 -- endregion }}}
 

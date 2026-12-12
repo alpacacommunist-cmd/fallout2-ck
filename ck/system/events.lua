@@ -158,13 +158,13 @@ end
 -- Updates state.db (inventory/hp/tile etc)
 -- aka on_before_map_load. Called before map_enter
 function events.map_exit()
-  ck.map_enter_through_game_load = ffi.C.ck_game_is_loading()
+  ck.map_enter_through_game_load = ffi.C.game_is_loading()
 
   if not ck.map_enter_through_game_load then
     state.sync_save()
   end
 
-  ck.map_id = ffi.C.ck_loading_map_id()
+  ck.map_id = ffi.C.loading_map_id()
 
   events.clear_registries()
 end

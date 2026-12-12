@@ -17,7 +17,7 @@ function sfx.play(sound_name)
 
   file_name = string.upper(file_name)
 
-  ffi.C.ck_sound_play_sfx(file_name)
+  ffi.C.sound_play_sfx(file_name)
 end
 
 return sfx

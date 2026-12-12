@@ -157,7 +157,7 @@ function Object:restore()
 end
 
 function Object:float_message(text, type)
-  return ffi.C.ck_object_float_msg(self.raw, text, type)
+  return ffi.C.object_float_msg(self.raw, text, type)
 end
 
 function Object:tile()

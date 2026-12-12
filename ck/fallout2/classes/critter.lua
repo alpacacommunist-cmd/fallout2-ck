@@ -250,7 +250,7 @@ function Critter:disable_proc(proc_id)
 end
 
 function Critter:_handle_map_update(current_ticks)
-  if ffi.C.ck_in_combat() then return end
+  if ck.common.in_combat() then return end
 
   -- 1: handle object's on:('map_update')
   if self.handlers['map_update'] then self.handlers['map_update'](self) end
