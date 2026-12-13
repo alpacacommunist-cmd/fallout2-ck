@@ -4,7 +4,7 @@
 #include "fallout2-ce/experimental/hw_sdl/gpu.h"
 #include "fallout2-ce/experimental/hw_sdl/objects.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_registry_deleted.cc"};
 
 namespace ck_object = ck::utils::fallout::types::object;

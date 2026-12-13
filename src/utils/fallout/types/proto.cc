@@ -2,7 +2,7 @@
 #include "fallout2-ce/proto_types.h"
 #include <cstring>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"types/proto.cc"};
 
 namespace fallout {

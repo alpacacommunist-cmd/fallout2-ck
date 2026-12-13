@@ -10,7 +10,7 @@
 #include "system/rendering.h"
 #include "runtime/mods.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_rendering.cc"};
 
 std::vector<CkSceneryInstance> gScenery;

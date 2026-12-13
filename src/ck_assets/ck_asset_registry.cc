@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <string>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_asset_registry.cc"};
 
 namespace ck::assets {

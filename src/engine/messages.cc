@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <algorithm>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_messages.cc"};
 
 namespace ck::messages {

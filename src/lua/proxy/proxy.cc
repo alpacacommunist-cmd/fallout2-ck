@@ -3,7 +3,7 @@
 #include <lua.hpp>
 #include <array>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"lua/proxy/proxy.cc"};
 
 lua_State* gLuaState = nullptr;

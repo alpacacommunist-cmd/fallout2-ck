@@ -3,7 +3,7 @@
 #include "utils/fallout/types/proto.h"
 #include "fallout2-ce/obj_types.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_debug_object_format.cc"};
 
 namespace fallout {

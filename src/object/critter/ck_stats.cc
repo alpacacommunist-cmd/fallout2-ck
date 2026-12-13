@@ -3,7 +3,7 @@
 
 #include "fallout2-ce/stat_defs.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_stats.cc"};
 
 namespace fallout {

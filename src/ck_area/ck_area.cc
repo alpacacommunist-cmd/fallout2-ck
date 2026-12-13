@@ -11,7 +11,7 @@
 
 #include "fallout2-ce/map.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_area.cc"};
 
 namespace ck {

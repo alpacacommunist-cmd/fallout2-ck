@@ -8,7 +8,7 @@
 
 #include "fallout2-ce/settings.h"
 
-#include "log.h"
+#include "utils/log.h"
 static logging::Context logger{"ck_init.cc", logging::Source::Native};
 
 namespace ck::proxy::detail {

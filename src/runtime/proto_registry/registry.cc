@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <memory>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_proto_registry.cc"};
 
 namespace ck::proto::registry {

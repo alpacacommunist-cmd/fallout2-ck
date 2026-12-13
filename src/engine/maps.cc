@@ -6,7 +6,7 @@
 #include "game/common.h"
 #include "map/ck_map_camera_borders.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_config_maps.cc"};
 
 namespace fallout {

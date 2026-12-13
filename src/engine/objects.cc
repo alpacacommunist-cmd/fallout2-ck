@@ -7,7 +7,7 @@
 
 #include "fallout2-ce/object.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_object.cc.cc"};
 
 

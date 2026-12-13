@@ -5,7 +5,7 @@
 #include "fallout2-ce/random.h"
 #include "fallout2-ce/proto.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_skills.cc"};
 
 static const char* g_skill_names[] = {

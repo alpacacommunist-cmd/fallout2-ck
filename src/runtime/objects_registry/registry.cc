@@ -2,7 +2,7 @@
 #include "object/critter/ck_critter.h"
 #include "runtime/objects_registry/registry.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_registry.cc"};
 
 namespace ck::registry {

@@ -15,7 +15,7 @@
 
 #include <cstring>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_critter.cc"};
 
 namespace ck::stats {

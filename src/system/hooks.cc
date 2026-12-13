@@ -13,7 +13,7 @@
 
 #include "fallout2-ce/settings.h"
 
-#include "log.h"
+#include "utils/log.h"
 static logging::Context logger{"system/hooks/system.cc", logging::Source::Native};
 
 namespace ck_object = ck::utils::fallout::types::object;

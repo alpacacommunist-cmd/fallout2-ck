@@ -11,7 +11,7 @@
 
 #include "fallout2-ce/obj_types.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_item_proto.cc"};
 
 namespace fallout {

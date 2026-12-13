@@ -8,7 +8,7 @@
 
 static picojson::value g_game_state;
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_state.cc"};
 
 static void dump_json_to_log(const picojson::value& val, int indent = 0) {

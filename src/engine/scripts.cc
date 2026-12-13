@@ -6,7 +6,7 @@
 
 #include "engine/scripts.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_script.cc"};
 
 namespace fallout {

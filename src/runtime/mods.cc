@@ -7,7 +7,7 @@
 #include "runtime/proto_registry/registry.h"
 #include "game/common.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"src/ck_mods/ck_mods.cc"};
 
 // LUA calls

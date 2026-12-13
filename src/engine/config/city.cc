@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <unordered_set>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_config_city.cc"};
 
 namespace ck::config::city {

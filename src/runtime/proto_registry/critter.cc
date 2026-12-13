@@ -4,7 +4,7 @@
 #include "engine/messages.h"
 #include "runtime/proto_registry/registry.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_critter_proto.cc"};
 
 namespace fallout {

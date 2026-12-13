@@ -2,7 +2,7 @@
 #include "utils/fallout/types/object.h"
 #include "runtime/mods.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_registry_created.cc"};
 
 namespace ck_object = ck::utils::fallout::types::object;

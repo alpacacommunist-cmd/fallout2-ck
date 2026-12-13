@@ -4,7 +4,7 @@
 
 #include "fallout2-ce/item.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_item.cc"};
 
 namespace fallout {

@@ -6,7 +6,7 @@
 #include "fallout2-ce/art.h"
 #include "fallout2-ce/svga.h"
 
-#include "log.h"
+#include "utils/log.h"
 static logging::Context logger{"debug/ck_ui.cc", logging::Source::Native};
 
 namespace fallout {

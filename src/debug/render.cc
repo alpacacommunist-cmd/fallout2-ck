@@ -6,7 +6,7 @@
 #include "fallout2-ce/tile.h"
 #include "fallout2-ce/art.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
 
 namespace {

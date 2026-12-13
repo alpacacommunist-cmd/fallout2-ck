@@ -8,7 +8,7 @@
 
 #include "fallout2-ce/proto_types.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"geometry/landscape.cc"};
 
 namespace f_types = ck::utils::types;

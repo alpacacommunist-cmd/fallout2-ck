@@ -6,7 +6,7 @@
 #include "fallout2-ce/obj_types.h"
 #include "fallout2-ce/scripts.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"src/utils/ck_ids.cc"};
 
 namespace ck_proto = ck::utils::fallout::types::proto;

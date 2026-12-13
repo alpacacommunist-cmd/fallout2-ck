@@ -6,7 +6,7 @@
 #include <algorithm>
 #include "picojson.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_lua_proxy_state.cc"};
 
 extern lua_State* gLuaState;

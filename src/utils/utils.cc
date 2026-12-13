@@ -6,7 +6,7 @@
 
 #include <fallout2-ce/platform_compat.h>
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"src/utils/utils.cc"};
 
 namespace ck::utils {

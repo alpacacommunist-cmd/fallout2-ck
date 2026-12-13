@@ -14,7 +14,7 @@
 #include "fallout2-ce/dbox.h"
 #include "fallout2-ce/experimental/hw_sdl/gpu.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_debug_overlay.cc"};
 
 namespace ck::game::common {

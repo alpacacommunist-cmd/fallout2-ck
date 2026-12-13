@@ -6,7 +6,7 @@
 
 #include "fallout2-ce/config.h"
 
-#include "log.h"
+#include "utils/log.h"
 static constexpr logging::Context logger{"ck_config_maps.cc"};
 
 namespace ck::config::maps {
