@@ -48,20 +48,20 @@ void ck_rendering_add_tile(int fid, int tile);
 void ck_rendering_add_tile_roof(int fid, int tile, int roof_block_id);
 
 namespace ck::rendering {
-    void update_roof_visibility();
-    void register_tile_gpu(CkTileInstance &inst, bool isRoof);
-    void register_scenery_gpu(CkSceneryInstance &inst, bool isRoof);
+void update_roof_visibility();
+void register_tile_gpu(CkTileInstance& inst, bool isRoof);
+void register_scenery_gpu(CkSceneryInstance& inst, bool isRoof);
 
-    void clear_for_mod(const char* mod_id);
+void clear_for_mod(const char* mod_id);
 
-    void refresh();
-    void clear();
+void refresh();
+void clear();
 
-    void floor(fallout::Rect* rect);
-    void roof(fallout::Rect* rect);
-}
+void floor(fallout::Rect* rect);
+void roof(fallout::Rect* rect);
+} // namespace ck::rendering
 
-CK_API void ck_rendering_clear();
-CK_API void ck_rendering_refresh();
+CK_API void rendering_clear();
+CK_API void rendering_refresh();
 
 #endif

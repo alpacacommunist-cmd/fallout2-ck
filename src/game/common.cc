@@ -3,6 +3,7 @@
 #include "utils/fallout/types.h"
 #include "system/encoding.h"
 #include "game/common.h"
+#include "engine/maps.h"
 
 #include "fallout2-ce/geometry.h"
 #include "fallout2-ce/map_defs.h"
@@ -20,9 +21,7 @@ namespace fallout {
   // tile.cc
   void tileWindowRefreshRect(Rect* rect, MapElevation elevation);
 
-  extern int gElevation;
   // map.cc
-  Map mapGetCurrentMap();
   struct TileData { int field_0[SQUARE_GRID_SIZE]; };
   extern TileData* _square[ELEVATION_COUNT];
 }
@@ -36,12 +35,12 @@ bool in_combat() {
   return (combat_state() & fallout::COMBAT_STATE_IN_COMBAT) != 0;
 }
 
-int current_elevation() {
-  return fallout::gElevation;
+int current_map_id() {
+  return ck::map::id();
 }
 
-int current_map_id() {
-  return static_cast<int>(fallout::mapGetCurrentMap());
+int current_elevation() {
+  return fallout::gElevation;
 }
 
 bool game_is_loading() {

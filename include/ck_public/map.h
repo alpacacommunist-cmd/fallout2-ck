@@ -4,8 +4,8 @@
 namespace ck::map {
 	void on_map_enter();
 	void on_before_map_load();
-	bool map_has_camera_borders(int map_index);
-	bool map_is_camera_position_allowed(int tile);
+	bool has_camera_borders(int map_index);
+	bool camera_position_allowed(int tile);
 }
 
 #endif

@@ -1,5 +1,4 @@
 #include "system/rendering.h"
-
 #include "engine/maps.h"
 #include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
@@ -12,6 +11,7 @@ static constexpr logging::Context logger{"ck_config_maps.cc"};
 
 namespace fallout {
 int squareTileFromTile(int tile);
+Map mapGetCurrentMap();
 
 extern int* gMapLocalVars;
 extern int gMapLocalVarsLength;
@@ -29,29 +29,47 @@ static int square_tile_data_for_tile(int tile, int elevation) {
 } // namespace
 
 namespace ck::map {
+fallout::Map id() {
+  return fallout::mapGetCurrentMap();
+}
+
+int elevation() {
+  return fallout::gElevation;
+}
+
 // ref: [static void op_get_tile_fid(Program* program)]
 int floor_fid_at_tile(int tile, int elevation) {
-    int square_data = square_tile_data_for_tile(tile, elevation);
-    int floor_index = square_data & 0x3FFF;
+  int square_data = square_tile_data_for_tile(tile, elevation);
+  int floor_index = square_data & 0x3FFF;
 
-    return 0x04000000 | floor_index;
+  return 0x04000000 | floor_index;
 }
 
 // ref: [static void op_get_tile_fid(Program* program)]
 int roof_fid_at_tile(int tile, int elevation) {
-    int square_data = square_tile_data_for_tile(tile, elevation);
-    int roof_index = (square_data >> 16) & 0x3FFF;
+  int square_data = square_tile_data_for_tile(tile, elevation);
+  int roof_index = (square_data >> 16) & 0x3FFF;
 
-    if (roof_index == 0) return -1;
-    return 0x04000000 | roof_index; // just the fid
+  if (roof_index == 0) return -1;
+  return 0x04000000 | roof_index; // just the fid
 }
 
-bool map_has_camera_borders(int map_index) {
+bool has_camera_borders(int map_index) {
   return ck::map::borders::has_borders_for_map(map_index);
 }
 
-bool map_is_camera_position_allowed(int tile) {
+bool camera_position_allowed(int tile) {
   return ck::map::borders::is_camera_position_allowed(tile);
+}
+
+int mvar(int index) {
+  if (fallout::gMapLocalVars == nullptr || index < 0 || index >= fallout::gMapLocalVarsLength) return 0;
+  return fallout::gMapLocalVars[index];
+}
+
+void set_mvar(int index, int value) {
+  if (fallout::gMapLocalVars == nullptr || index < 0 || index >= fallout::gMapLocalVarsLength) return;
+  fallout::gMapLocalVars[index] = value;
 }
 } // namespace ck::map
 
@@ -93,14 +111,12 @@ int ck_map_create_blocker_at(int tile) {
     return object_id;
 }
 
-int ck_map_get_mvar(int index) {
-    if (fallout::gMapLocalVars == nullptr || index < 0 || index >= fallout::gMapLocalVarsLength) return 0;
-    return fallout::gMapLocalVars[index];
+int map_get_mvar(int index) {
+  return ck::map::mvar(index);
 }
 
-void ck_map_set_mvar(int index, int value) {
-    if (fallout::gMapLocalVars == nullptr || index < 0 || index >= fallout::gMapLocalVarsLength) return;
-    fallout::gMapLocalVars[index] = value;
+void map_set_mvar(int index, int value) {
+  ck::map::set_mvar(index, value);
 }
 
 bool ck_tile_is_blocked(int tile, int elevation) { return ck_object_blocking(tile, elevation); }

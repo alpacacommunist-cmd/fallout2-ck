@@ -13,10 +13,10 @@ local map  = {
 
 map.tools.init(map)
 
-map.get_var           = ffi.C.ck_map_get_mvar
-map.set_var           = ffi.C.ck_map_set_mvar
+map.get_var           = ffi.C.map_get_mvar
+map.set_var           = ffi.C.map_set_mvar
 map.get_id            = ffi.C.current_map_id
-map.rendering_refresh = ffi.C.ck_rendering_refresh
+map.rendering_refresh = ffi.C.rendering_refresh
 
 map.physics = {
   create_blocker = ffi.C.ck_map_create_blocker_at,

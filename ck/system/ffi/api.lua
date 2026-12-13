@@ -207,8 +207,8 @@ ffi.cdef[[
   bool ck_get_inventory_item(fallout_Object* object, int index, int* out_pid, int* out_qty);
 
   // --- Rendering ---
-  void ck_rendering_clear();
-  void ck_rendering_refresh();
+  void rendering_clear();
+  void rendering_refresh();
 
   // --- Assets ---
   int ck_assets_register_path(const char* path);
@@ -249,8 +249,8 @@ ffi.cdef[[
   bool ck_config_is_map_savable(int index);
 
   // --- Map ---
-  int  ck_map_get_mvar(int index);
-  void ck_map_set_mvar(int index, int value);
+  int  map_get_mvar(int index);
+  void map_set_mvar(int index, int value);
 
   // --- remove object ---
   void ck_object_remove_at(int tile);
