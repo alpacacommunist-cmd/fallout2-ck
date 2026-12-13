@@ -3,7 +3,6 @@
 #include "debug/object_format.h"
 
 #include "system/input/input.h"
-#include "utils/fallout/types.h"
 
 #include "geometry/geometry.h"
 #include "geometry/landscape.h"
@@ -69,8 +68,8 @@ static ExportMode _export_mode = ExportMode::FULL_DUMP;
 
 static bool ck_is_tile_blocking(int tile) {
   fallout::Object* blocker =
-      fallout::_obj_blocking_at(nullptr, tile, f_types::map_elevation(fallout::gElevation));
-  return blocker != nullptr && ck::utils::types::object_type(blocker) != fallout::OBJ_TYPE_CRITTER;
+      fallout::_obj_blocking_at(nullptr, tile, ck::map::elevation());
+  return blocker != nullptr && ck::object::type(blocker) != fallout::OBJ_TYPE_CRITTER;
 }
 
 static HexState ck_hex_state_for_tile(int tile) {
@@ -195,7 +194,7 @@ static void mode_main_dude_scan() {
         for (int distance = 1; distance <= radius; distance++) {
             int tile = fallout::tileGetTileInDirection(dude->tile, static_cast<fallout::Rotation>(direction), distance);
 
-            if (!hexGridTileIsValid(tile)) continue;
+            if (!fallout::hexGridTileIsValid(tile)) continue;
             if (ck::debug::overlay::get_hex(tile) != nullptr) continue;
 
             ck_debug_overlay_add_hex(tile, ck_hex_state_for_tile(tile));
@@ -292,7 +291,7 @@ static void ck_teleport_to_tile() {
 	fallout::mouseGetPosition(&mouseX, &mouseY);
 	int currentMouseTile = fallout::tileFromScreenXY(mouseX, mouseY, fallout::gElevation);
 
-	objectSetLocation(fallout::gDude, currentMouseTile, f_types::map_elevation(fallout::gDude->elevation), nullptr);
+	objectSetLocation(fallout::gDude, currentMouseTile, ck::map::elevation(), nullptr);
 	_needs_refresh = true;
 }
 

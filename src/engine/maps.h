@@ -2,17 +2,33 @@
 #ifndef CK_MAP_H
 #define CK_MAP_H
 
+#include "fallout2-ce/map_defs.h"
 #include "ck_api.h"
 
 namespace fallout {
-  enum Map : int;
-}
+enum Map : int;
+enum MapElevation : int;
+
+struct TileData {
+  int field_0[SQUARE_GRID_SIZE];
+};
+
+extern TileData* _square[ELEVATION_COUNT];
+extern MapElevation gElevation;
+
+extern int* gMapLocalVars;
+extern int gMapLocalVarsLength;
+} // namespace fallout
 
 namespace ck::map {
 // Current map id
 fallout::Map id();
+// int -> fallout::Map
+fallout::Map id(int id);
 // Current elevation
-int elevation();
+fallout::MapElevation elevation();
+// int -> fallout::MapElevation
+fallout::MapElevation elevation(int elevation);
 
 int floor_fid_at_tile(int tile, int elevation);
 int roof_fid_at_tile(int tile, int elevation);

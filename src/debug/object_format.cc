@@ -1,22 +1,17 @@
-#include "engine/maps.h"
+#include "engine/objects.h"
 #include "debug/object_format.h"
 #include "utils/fallout/types/proto.h"
-#include "fallout2-ce/obj_types.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_debug_object_format.cc"};
 
 namespace fallout {
 struct Object;
-extern int gElevation;
 int critterGetStat(Object* critter, int stat);
 
 bool isExitGridAt(int tile, MapElevation elevation);
 int tileGetHexGridWidth();
 
-Object* objectFindFirstAtLocation(MapElevation elevation, int tile);
-char* objectGetName(Object* obj);
-Object* objectFindNextAtLocation();
 } // namespace fallout
 
 namespace ck::debug {

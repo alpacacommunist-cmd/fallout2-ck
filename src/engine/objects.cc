@@ -10,95 +10,111 @@
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_object.cc.cc"};
 
-
 static fallout::Object* ck_object_blocker_at(int tile, int elevation) {
 	return fallout::_obj_blocking_at(nullptr, tile, ck::utils::types::map_elevation(elevation));
 }
 
 namespace ck::object {
-    // hides objects
-	void remove_at(int tile) {
-		std::vector<fallout::Object*> to_delete;
-		fallout::Object* object = fallout::objectFindFirstAtLocation(fallout::MapElevation(fallout::gElevation), tile);
-
-		if (object == nullptr) return;
-
-		while (fallout::objectIsSavable(object)) {
-			fallout::Object* next_object = fallout::objectFindNextAtLocation();
-			to_delete.push_back(object); object = next_object;
-		}
-
-		for (fallout::Object* object : to_delete) ck::registry::deleted::add(object);
-	}
-
-    // actual physical destroy
-	void destroy_at(int tile) {
-		std::vector<fallout::Object*> to_destroy;
-		fallout::Object* object = fallout::objectFindFirstAtLocation(fallout::MapElevation(fallout::gElevation), tile);
-
-		if (object == nullptr) return;
-
-		while (fallout::objectIsSavable(object)) {
-			fallout::Object* next_object = fallout::objectFindNextAtLocation();
-			to_destroy.push_back(object); object = next_object;
-		}
-
-		for (fallout::Object* object : to_destroy) fallout::objectDestroy(object, nullptr);
-	}
-
-	int find_at(int tile, fallout::Object** buffer, int max_count) {
-		int count = 0;
-
-        fallout::MapElevation elevation = ck::utils::types::map_elevation(fallout::gElevation);
-        fallout::Object* object = fallout::objectFindFirstAtLocation(elevation, tile);
-
-        while (object != nullptr && count < max_count) {
-            buffer[count] = object;
-
-            count++;
-            object = fallout::objectFindNextAtLocation();
-        }
-
-        return count;
-	}
-
-	int find_by_pid(int pid, fallout::Object** buffer, int max_count) {
-		int count = 0;
-        fallout::MapElevation elevation = ck::utils::types::map_elevation(fallout::gElevation);
-
-		fallout::Object* object = fallout::objectFindFirstAtElevation(elevation);
-		while (object != nullptr && count < max_count) {
-			if (object->pid == pid) {
-                buffer[count] = object;
-				count++;
-			}
-
-			object = fallout::objectFindNextAtElevation();
-		}
-
-		return count;
-	}
-
-    fallout::Object* find_id_at(int tile, int elevation, int id) {
-        fallout::Object* object = fallout::objectFindFirstAtLocation(utils::types::map_elevation(elevation), tile);
-
-        while (object != nullptr) {
-            if (object->id == id) return object;
-
-            object = fallout::objectFindNextAtLocation();
-        }
-
-        return nullptr;
-    }
-
-    int type(int pid) {
-        return static_cast<int>(fallout::ProtoId(pid).objectType());
-    }
-
-    int type(fallout::Object* object) {
-        return static_cast<int>(fallout::ProtoId(object->pid).objectType());
-    }
+fallout::Rotation rotation(fallout::Object* object) {
+  return object->rotation;
 }
+
+fallout::Rotation rotation(int rotation) {
+  return static_cast<fallout::Rotation>(rotation);
+}
+
+// hides objects
+void remove_at(int tile) {
+  std::vector<fallout::Object*> to_delete;
+  fallout::Object* object =
+      fallout::objectFindFirstAtLocation(fallout::MapElevation(fallout::gElevation), tile);
+
+  if (object == nullptr) return;
+
+  while (fallout::objectIsSavable(object)) {
+    fallout::Object* next_object = fallout::objectFindNextAtLocation();
+    to_delete.push_back(object);
+
+    object = next_object;
+  }
+
+  for (fallout::Object* object : to_delete) {
+    ck::registry::deleted::add(object);
+  }
+}
+
+// actual physical destroy
+void destroy_at(int tile) {
+  std::vector<fallout::Object*> to_destroy;
+  fallout::Object* object = fallout::objectFindFirstAtLocation(ck::map::elevation(), tile);
+
+  if (object == nullptr) return;
+
+  while (fallout::objectIsSavable(object)) {
+    fallout::Object* next_object = fallout::objectFindNextAtLocation();
+    to_destroy.push_back(object);
+
+    object = next_object;
+  }
+
+  for (fallout::Object* object : to_destroy) {
+    fallout::objectDestroy(object, nullptr);
+  }
+}
+
+int find_at(int tile, fallout::Object** buffer, int max_count) {
+  int count = 0;
+
+  fallout::MapElevation elevation = ck::map::elevation();
+  fallout::Object* object = fallout::objectFindFirstAtLocation(elevation, tile);
+
+  while (object != nullptr && count < max_count) {
+    buffer[count] = object;
+
+    count++;
+    object = fallout::objectFindNextAtLocation();
+  }
+
+  return count;
+}
+
+int find_by_pid(int pid, fallout::Object** buffer, int max_count) {
+  int count = 0;
+  fallout::MapElevation elevation = ck::map::elevation();
+
+  fallout::Object* object = fallout::objectFindFirstAtElevation(elevation);
+  while (object != nullptr && count < max_count) {
+    if (object->pid == pid) {
+      buffer[count] = object;
+      count++;
+    }
+
+    object = fallout::objectFindNextAtElevation();
+  }
+
+  return count;
+}
+
+fallout::Object* find_id_at(int tile, int elevation, int id) {
+  fallout::Object* object = fallout::objectFindFirstAtLocation(ck::map::elevation(elevation), tile);
+
+  while (object != nullptr) {
+    if (object->id == id) return object;
+
+    object = fallout::objectFindNextAtLocation();
+  }
+
+  return nullptr;
+}
+
+int type(int pid) {
+  return static_cast<int>(fallout::ProtoId(pid).objectType());
+}
+
+int type(fallout::Object* object) {
+  return static_cast<int>(fallout::ProtoId(object->pid).objectType());
+}
+} // namespace ck::object
 
 bool ck_object_blocking(int tile, int elevation) {
 	fallout::Object* blocker = ck_object_blocker_at(tile, elevation);
@@ -107,38 +123,38 @@ bool ck_object_blocking(int tile, int elevation) {
 }
 
 fallout::Object* ck_object_create(int pid, int tile, int elevation, bool search_free_tile) {
-	if (ck_object_blocking(tile, elevation) && !search_free_tile) return nullptr;
+  if (ck_object_blocking(tile, elevation) && !search_free_tile) return nullptr;
 
-	fallout::Object* object = nullptr;
-	if (fallout::objectCreateWithProtoId(&object, fallout::ProtoId(pid)) == 0) {
-        object->flags |= fallout::ObjectFlags::OBJECT_NO_SAVE;
+  fallout::Object* object = nullptr;
+  if (fallout::objectCreateWithProtoId(&object, fallout::ProtoId(pid)) == 0) {
+    object->flags |= fallout::ObjectFlags::OBJECT_NO_SAVE;
 
-        if (ck::object::type(pid) == 1 && ck::proto::registry::has_pid(pid) > 0) {
-            logger.debug("Object created with custom prototype flag. PID: {}", pid);
-        }
-	}
-
-    if (ck_object_blocking(tile, elevation)) {
-        const int radius = 3;
-
-        for (int direction = 0; direction < 6; direction++) {
-            for (int distance = 1; distance <= radius; distance++) {
-                int new_tile = fallout::tileGetTileInDirection(tile, static_cast<fallout::Rotation>(direction), distance);
-
-                if (!hexGridTileIsValid(new_tile)) continue;
-                if (ck_object_blocking(new_tile, elevation)) continue;
-
-                tile = new_tile;
-            }
-        }
+    if (ck::object::type(pid) == 1 && ck::proto::registry::has_pid(pid) > 0) {
+      logger.debug("Object created with custom prototype flag. PID: {}", pid);
     }
+  }
 
-    if (object) {
-        fallout::objectSetLocation(object, tile, ck::utils::types::map_elevation(elevation), nullptr);
-        return object;
+  if (ck_object_blocking(tile, elevation)) {
+    const int radius = 3;
+
+    for (int direction = 0; direction < 6; direction++) {
+      for (int distance = 1; distance <= radius; distance++) {
+        int new_tile = fallout::tileGetTileInDirection(tile, ck::object::rotation(direction), distance);
+
+        if (!ck::object::hex_grid_tile_is_valid(new_tile)) continue;
+        if (ck_object_blocking(new_tile, elevation)) continue;
+
+        tile = new_tile;
+      }
     }
+  }
 
-	return nullptr;
+  if (object) {
+    fallout::objectSetLocation(object, tile, ck::utils::types::map_elevation(elevation), nullptr);
+    return object;
+  }
+
+  return nullptr;
 }
 
 // FFI

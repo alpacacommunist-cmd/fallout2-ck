@@ -12,9 +12,6 @@ static constexpr logging::Context logger{"ck_config_maps.cc"};
 namespace fallout {
 int squareTileFromTile(int tile);
 Map mapGetCurrentMap();
-
-extern int* gMapLocalVars;
-extern int gMapLocalVarsLength;
 } // namespace fallout
 
 namespace {
@@ -33,8 +30,16 @@ fallout::Map id() {
   return fallout::mapGetCurrentMap();
 }
 
-int elevation() {
+fallout::Map id(int id) {
+  return static_cast<fallout::Map>(id);
+}
+
+fallout::MapElevation elevation() {
   return fallout::gElevation;
+}
+
+fallout::MapElevation elevation(int elevation) {
+  return static_cast<fallout::MapElevation>(elevation);
 }
 
 // ref: [static void op_get_tile_fid(Program* program)]
@@ -104,7 +109,7 @@ int ck_map_register_object(int pid, int tile) {
 }
 
 int ck_map_create_blocker_at(int tile) {
-    fallout::Object* object = ck_object_create(BLOCKER_PID, tile);
+    fallout::Object* object = ck_object_create(ck::object::blocker_pid, tile);
     if (object == nullptr) return -1;
 
     int object_id = ck::registry::created::add(object, nullptr, ck::mods::current_mod_id());

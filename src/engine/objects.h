@@ -3,39 +3,47 @@
 #define CK_OBJECT_H
 
 #include "ck_api.h"
+#include "engine/maps.h"
+
+#include "fallout2-ce/obj_types.h"
 
 namespace fallout {
-#define HEX_GRID_WIDTH (200)
-#define HEX_GRID_HEIGHT (200)
-#define HEX_GRID_SIZE (HEX_GRID_WIDTH * HEX_GRID_HEIGHT)
-	struct Object;
-    enum Rotation : int;
+enum Rotation : int;
+extern Object* gEgg;
+extern Object* gDude;
 
-	extern int gElevation;
+Object* objectFindFirstAtLocation(fallout::MapElevation elevation, int tile);
+Object* objectFindNextAtLocation();
+char* objectGetName(Object* obj);
+int tileGetTileInDirection(int tile, Rotation rotation, int distance);
+} // namespace fallout
 
-	char* objectGetName(Object* obj);
-    int tileGetTileInDirection(int tile, Rotation rotation, int distance);
-}
-
-inline bool hexGridTileIsValid(int tile) {
-	return tile >= 0 && tile < HEX_GRID_SIZE;
-}
-
-const int BLOCKER_PID=0x2000158;  // dummy collision object
-const int BLOCKER_FID=0x02000015;
-struct LuaMeta;
 
 namespace ck::object {
-	void remove_at(int tile);
-	void destroy_at(int tile);
+constexpr int blocker_pid=0x2000158;  // dummy collision object
+constexpr int blocker_fid=0x02000015;
 
-	int find_at(int tile, fallout::Object** buffer, int max_count);
-	int find_by_pid(int pid, fallout::Object** buffer, int max_count);
-    fallout::Object* find_id_at(int tile, int elevation, int id);
+inline constexpr int hex_grid_width = 200;
+inline constexpr int hex_grid_height = 200;
+inline constexpr int hex_grid_size = hex_grid_width * hex_grid_height;
 
-    int type(int pid);
-    int type(fallout::Object* object);
+inline bool hex_grid_tile_is_valid(int tile) {
+  return tile >= 0 && tile < hex_grid_size;
 }
+
+fallout::Rotation rotation(fallout::Object* object);
+fallout::Rotation rotation(int rotation);
+
+void remove_at(int tile);
+void destroy_at(int tile);
+
+int find_at(int tile, fallout::Object** buffer, int max_count);
+int find_by_pid(int pid, fallout::Object** buffer, int max_count);
+fallout::Object* find_id_at(int tile, int elevation, int id);
+
+int type(int pid);
+int type(fallout::Object* object);
+} // namespace ck::object
 
 bool ck_object_blocking(int tile, int elevation = fallout::gElevation);
 

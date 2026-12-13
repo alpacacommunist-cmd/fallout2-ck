@@ -11,7 +11,6 @@ namespace fallout {
   };
 
   extern CombatState gCombatState;
-  extern int gElevation;
 }
 
 // Common functions

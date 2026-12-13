@@ -1,34 +1,17 @@
-#include "utils/fallout/types.h"
-
 #include "engine/objects.h"
-#include "runtime/objects_registry/registry.h"
 #include "geometry/geometry.h"
 #include "geometry/landscape.h"
 #include "runtime/mods.h"
+#include "runtime/objects_registry/registry.h"
 
 #include "fallout2-ce/proto_types.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"geometry/landscape.cc"};
 
-namespace f_types = ck::utils::types;
-namespace fallout {
-    struct Object;
-    extern Object* gEgg;
-    extern Object* gDude;
-
-	extern int gElevation;
-
-	int tileGetRotationTo(int tile1, int tile2);
-	int tileGetTileInDirection(int tile, int rotation, int distance);
-
-	Object* objectFindFirstAtLocation(fallout::MapElevation elevation, int tile);
-	Object* objectFindNextAtLocation();
-}
-
 void ck_landscape_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
     rect.for_each_tile([visible](int tile) {
-        fallout::Object* object = fallout::objectFindFirstAtLocation(f_types::map_elevation(fallout::gElevation), tile);
+        fallout::Object* object = fallout::objectFindFirstAtLocation(ck::map::elevation(), tile);
 
         while (object != nullptr) {
             fallout::Object* next_object = fallout::objectFindNextAtLocation();
@@ -53,7 +36,7 @@ void ck_landscape_destroy_exit_grid_in_rect(int left, int right, int top, int bo
     if (!rect.is_valid()) return;
 
     rect.for_each_tile([](int tile) {
-        fallout::Object* obj = fallout::objectFindFirstAtLocation(f_types::map_elevation(fallout::gElevation), tile);
+        fallout::Object* obj = fallout::objectFindFirstAtLocation(ck::map::elevation(), tile);
         while (obj != nullptr) {
             fallout::Object* next_obj = fallout::objectFindNextAtLocation();
 

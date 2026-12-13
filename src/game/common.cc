@@ -9,7 +9,6 @@
 #include "fallout2-ce/map_defs.h"
 #include "fallout2-ce/text_object.h"
 
-namespace f_types = ck::utils::types;
 namespace fallout {
   // loadsave.cc
   bool _isLoadingGame();
@@ -20,10 +19,6 @@ namespace fallout {
   int soundPlayFile(const char* name);
   // tile.cc
   void tileWindowRefreshRect(Rect* rect, MapElevation elevation);
-
-  // map.cc
-  struct TileData { int field_0[SQUARE_GRID_SIZE]; };
-  extern TileData* _square[ELEVATION_COUNT];
 }
 
 namespace ck::game::common {
@@ -40,7 +35,7 @@ int current_map_id() {
 }
 
 int current_elevation() {
-  return fallout::gElevation;
+  return ck::map::elevation();
 }
 
 bool game_is_loading() {
@@ -75,8 +70,7 @@ void print_monitor_message(const char* message) {
 }
 
 bool object_float_msg(fallout::Object* object, const char* text, int msg_type) {
-  if (!object) return false;
-  if (object->elevation != fallout::gElevation) return false;
+  if (!object || object->elevation != map::elevation()) return false;
 
   int color = fallout::_colorTable[32747], background_color = fallout::_colorTable[0], font = 101;
 
@@ -108,7 +102,7 @@ bool object_float_msg(fallout::Object* object, const char* text, int msg_type) {
 
   if (fallout::textObjectAdd(object, safe_text_ptr, font, static_cast<fallout::Color>(color),
                              static_cast<fallout::Color>(background_color), &rect) != -1) {
-    fallout::tileWindowRefreshRect(&rect, f_types::map_elevation(object->elevation));
+    fallout::tileWindowRefreshRect(&rect, map::elevation(object->elevation));
 
     return true;
   }
