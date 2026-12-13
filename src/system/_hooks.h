@@ -2,12 +2,12 @@
 #define CK_HOOKS_PRIVATE_H
 
 namespace fallout {
-    struct Object;
-    struct Script;
+struct Object;
+struct Script;
 
-	bool _combat_reload_map();
-    void mapEdgeFree();
-}
+bool _combat_reload_map();
+void mapEdgeFree();
+} // namespace fallout
 
 namespace ck::config {
     bool apply_worldmap_patches();

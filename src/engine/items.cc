@@ -1,5 +1,4 @@
 #include "utils.h"
-#include "utils/fallout/types.h"
 #include "engine/items.h"
 
 #include "fallout2-ce/item.h"
@@ -52,7 +51,7 @@ namespace ck::items {
             return false;
         }
 
-        fallout::objectSetLocation(new_item, 0, f_types::map_elevation(fallout::gElevation), nullptr);
+        fallout::objectSetLocation(new_item, 0, ck::map::elevation(fallout::gElevation), nullptr);
 
         if (fallout::itemAdd(container, new_item, count) != 0) {
             fallout::objectDestroy(new_item, nullptr);

@@ -3,9 +3,9 @@
 
 #include <cstdint>
 #include "ck_api.h"
-#include "utils/fallout/types/proto.h"
+#include "engine/protos.h"
 
-using Proto = ck::utils::fallout::types::Proto;
+using Proto = ck::proto::Proto;
 
 namespace fallout {
     struct Object;
@@ -44,7 +44,7 @@ namespace ck::proto::registry {
         Restore
     };
 
-    using TypesCallback = void(*)(const utils::fallout::types::Proto& proto, void* user_data);
+    using TypesCallback = void(*)(const Proto& proto, void* user_data);
     void for_each_item(TypesCallback callback, void* user_data);
     void for_each_critter(TypesCallback callback, void* user_data);
 

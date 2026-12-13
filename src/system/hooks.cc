@@ -3,20 +3,18 @@
 #include "system/init.h"
 #include "debug/overlay.h"
 #include "lua/proxy/proxy.h"
-#include "utils/fallout/types/object.h"
 
 #include "lua/proto_cache/cache.h"
 
 #include "runtime/objects_registry/registry.h"
 #include "runtime/proto_registry/registry.h"
 #include "engine/scripts.h"
+#include "engine/objects.h"
 
 #include "fallout2-ce/settings.h"
 
 #include "utils/log.h"
 static logging::Context logger{"system/hooks/system.cc", logging::Source::Native};
-
-namespace ck_object = ck::utils::fallout::types::object;
 
 // LUA calls
 namespace ck::proxy::detail {
@@ -200,7 +198,7 @@ namespace ck::hooks::gameplay {
     // Checks whether items are identical
     // items.cc: static bool _item_identical
     bool items_identical_check(fallout::Object* item1, fallout::Object* item2) {
-        return ck_object::pid(item1) == ck_object::pid(item2);
+        return ck::object::pid(item1) == ck::object::pid(item2);
     }
 } // namespace ck::hooks::gameplay
 

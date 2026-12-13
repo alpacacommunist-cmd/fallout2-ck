@@ -33,6 +33,14 @@ inline bool hex_grid_tile_is_valid(int tile) {
 
 fallout::Rotation rotation(fallout::Object* object);
 fallout::Rotation rotation(int rotation);
+int tile(fallout::Object* object);
+int pid(fallout::Object* object);
+int sid(fallout::Object* object);
+int id(fallout::Object* object);
+int script_index(fallout::Object* object);
+
+void set_hidden(fallout::Object* object);
+void unset_hidden(fallout::Object* object);
 
 void remove_at(int tile);
 void destroy_at(int tile);

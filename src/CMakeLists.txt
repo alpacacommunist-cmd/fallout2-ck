@@ -13,16 +13,13 @@ set(CORE_SOURCES
     engine/messages.cc
     engine/scripts.cc
     engine/objects.cc
+    engine/protos.cc
     engine/items.cc
     engine/maps.cc
 
     game/common.cc
 
     # Utils
-    utils/fallout/types.cc
-    utils/fallout/types/proto.cc
-    utils/fallout/types/object.cc
-
     utils/utils.cc
     utils/log.cc
     utils/ck_ids.cc

@@ -1,15 +1,13 @@
 #include <algorithm>
 
 #include "ck_ids.h"
-#include "utils/fallout/types/proto.h"
+#include "engine/protos.h"
 
 #include "fallout2-ce/obj_types.h"
 #include "fallout2-ce/scripts.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"src/utils/ck_ids.cc"};
-
-namespace ck_proto = ck::utils::fallout::types::proto;
 
 namespace ck::ids {
     static_assert(static_cast<int>(ObjectType::ITEM) == fallout::OBJ_TYPE_ITEM, "ITEM mismatch!");
@@ -20,7 +18,7 @@ namespace ck::ids {
     static_assert(static_cast<int>(ObjectType::MISC) == fallout::OBJ_TYPE_MISC, "MISC mismatch!");
 
     int object_type(int pid) {
-        return ck_proto::type(pid);
+        return ck::proto::type(pid);
     }
 
     int object_type(fallout::Object* object) {
@@ -28,15 +26,15 @@ namespace ck::ids {
     }
 
     bool is_item(fallout::Object *object) {
-        return ck_proto::type(object->pid) == static_cast<int>(ObjectType::ITEM);
+        return ck::proto::type(object->pid) == static_cast<int>(ObjectType::ITEM);
     }
 
     bool is_critter(fallout::Object *object) {
-        return ck_proto::type(object->pid) == static_cast<int>(ObjectType::CRITTER);
+        return ck::proto::type(object->pid) == static_cast<int>(ObjectType::CRITTER);
     }
 
     bool is_scenery(fallout::Object *object) {
-        return ck_proto::type(object->pid) == static_cast<int>(ObjectType::SCENERY);
+        return ck::proto::type(object->pid) == static_cast<int>(ObjectType::SCENERY);
     }
 
     int script_type_for_object_type(int object_type) {
@@ -53,7 +51,7 @@ namespace ck::ids {
 
     int script_type_for_object(fallout::Object *object) {
         if (!object) return fallout::SCRIPT_TYPE_SYSTEM;
-        return script_type_for_object_type(ck_proto::type(object->pid));
+        return script_type_for_object_type(ck::proto::type(object->pid));
     }
 
     namespace {
@@ -144,7 +142,7 @@ namespace ck::ids {
     }
 
     int make_packed_pid(int pid, int object_type) {
-        return ck_proto::packed_pid(pid, object_type);
+        return ck::proto::packed_pid(pid, object_type);
     }
 
     bool is_ck_frm(int fid) {

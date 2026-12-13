@@ -1,6 +1,5 @@
 #include "engine/objects.h"
 #include "debug/object_format.h"
-#include "utils/fallout/types/proto.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_debug_object_format.cc"};
@@ -35,7 +34,7 @@ namespace ck::debug {
 			int object_index = 0;
 
 			while (object != nullptr) {
-				int object_type = ck::utils::fallout::types::proto::type(object->pid);
+				int object_type = ck::object::type(object->pid);
 
 				logger.raw("[OBJ #{} Name: {}, ID: {} | Type: {}, PID: {}, FID: {}, SID: {}, script_index: {}, Flags: {:#x}",
 						object_index, fallout::objectGetName(object), object->id, object_type, object->pid, object->fid, object->sid,

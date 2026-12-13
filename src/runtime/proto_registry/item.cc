@@ -21,8 +21,6 @@ namespace fallout {
 }
 
 namespace ck::proto::registry::item {
-    using namespace ck::utils::fallout;
-
     namespace {
         // item's mod-defined custom pid is temporarily stored in object's `id`
         // field and is recovered back to pid on game load
@@ -85,7 +83,7 @@ namespace ck::proto::registry::item {
             // (quick ref map)
             // key is a composite mod_id:lua_tag string
             std::unordered_map<std::string, int> composite_tag_to_current_pid;
-            auto callback = [](const types::Proto& item_proto, void* user_data) {
+            auto callback = [](const Proto& item_proto, void* user_data) {
                 auto* map = static_cast<std::unordered_map<std::string, int>*>(user_data);
 
                 std::string key = composite_key(item_proto.mod_id, item_proto.lua_tag.data());

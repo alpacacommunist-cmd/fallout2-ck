@@ -1,6 +1,5 @@
 #include "utils.h"
 #include "ck_ids.h"
-#include "utils/fallout/types.h"
 #include "engine/objects.h"
 #include "runtime/objects_registry/registry.h"
 #include "runtime/proto_registry/registry.h"
@@ -11,7 +10,7 @@
 static constexpr logging::Context logger{"ck_object.cc.cc"};
 
 static fallout::Object* ck_object_blocker_at(int tile, int elevation) {
-	return fallout::_obj_blocking_at(nullptr, tile, ck::utils::types::map_elevation(elevation));
+	return fallout::_obj_blocking_at(nullptr, tile, ck::map::elevation(elevation));
 }
 
 namespace ck::object {
@@ -21,6 +20,34 @@ fallout::Rotation rotation(fallout::Object* object) {
 
 fallout::Rotation rotation(int rotation) {
   return static_cast<fallout::Rotation>(rotation);
+}
+
+int tile(fallout::Object* object) {
+  return object->tile;
+}
+
+int pid(fallout::Object* object) {
+  return object->pid;
+}
+
+int sid(fallout::Object* object) {
+  return object->sid;
+}
+
+int id(fallout::Object* object) {
+  return object->pid;
+}
+
+int script_index(fallout::Object* object) {
+  return object->scriptIndex;
+}
+
+void set_hidden(fallout::Object* object) {
+  object->flags |= ::fallout::OBJECT_HIDDEN;
+}
+
+void unset_hidden(fallout::Object* object) {
+  object->flags &= ~::fallout::OBJECT_HIDDEN;
 }
 
 // hides objects
@@ -150,7 +177,7 @@ fallout::Object* ck_object_create(int pid, int tile, int elevation, bool search_
   }
 
   if (object) {
-    fallout::objectSetLocation(object, tile, ck::utils::types::map_elevation(elevation), nullptr);
+    fallout::objectSetLocation(object, tile, ck::map::elevation(elevation), nullptr);
     return object;
   }
 

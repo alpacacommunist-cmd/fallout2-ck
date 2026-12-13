@@ -9,8 +9,6 @@
 static constexpr logging::Context logger{"ck_proto_registry.cc"};
 
 namespace ck::proto::registry {
-    using namespace ck::utils::fallout;
-
     namespace {
         std::vector<std::unique_ptr<Proto>> protos; // fallout proto ptr + meta
     }
@@ -59,13 +57,13 @@ namespace ck::proto::registry {
 
     Proto* build_generic_prototype(int source_pid, const char* lua_tag) {
         const char* mod_id = ck::mods::current_mod_id();
-        int object_type = types::proto::type(source_pid);
+        int object_type = proto::type(source_pid);
 
         int assigned_pid = ck::ids::next_proto_id(mod_id, object_type);
         if (assigned_pid == -1) return nullptr;
 
         auto proto = std::make_unique<Proto>();
-        if (types::proto::allocate(source_pid, assigned_pid, *proto) != 0) return nullptr;
+        if (proto::allocate(source_pid, assigned_pid, *proto) != 0) return nullptr;
 
         if (lua_tag) proto->lua_tag = std::string(lua_tag);
         proto->mod_id = mod_id;

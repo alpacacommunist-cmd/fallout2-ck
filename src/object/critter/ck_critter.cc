@@ -1,4 +1,3 @@
-#include "utils/fallout/types.h"
 #include "ck_ids.h"
 #include "utils.h"
 
@@ -181,12 +180,12 @@ int ck_take_out_weapon(fallout::Object* critter) {
 
 int ck_critter_anim_move_to(fallout::Object* critter, int tile, int elevation, int delay) {
     CK_ENSURE_VALID_OBJECT(critter);
-	return fallout::animationRegisterMoveToTile(critter, tile, ck::utils::types::map_elevation(elevation), -1, delay);
+	return fallout::animationRegisterMoveToTile(critter, tile, ck::map::elevation(elevation), -1, delay);
 }
 
 int ck_critter_anim_run_to(fallout::Object* critter, int tile, int elevation, int delay) {
     CK_ENSURE_VALID_OBJECT(critter);
-    return fallout::animationRegisterRunToTile(critter, tile, ck::utils::types::map_elevation(elevation), -1, delay);
+    return fallout::animationRegisterRunToTile(critter, tile, ck::map::elevation(elevation), -1, delay);
 }
 
 int ck_critter_anim_face_to(fallout::Object* critter, int tile) {

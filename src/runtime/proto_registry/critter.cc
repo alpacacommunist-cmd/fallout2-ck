@@ -12,8 +12,6 @@ namespace fallout {
 }
 
 namespace ck::proto::registry::critter {
-    using namespace ck::utils::fallout;
-
     int allocate(int source_pid, const CritterProtoFFI &ffi_data) {
         Proto* proto = registry::build_generic_prototype(source_pid, ffi_data.lua_tag);
         if (!proto) return -1;

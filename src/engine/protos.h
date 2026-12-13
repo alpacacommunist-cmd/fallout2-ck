@@ -1,8 +1,9 @@
-#ifndef CK_TYPES_PROTO_H
-#define CK_TYPES_PROTO_H
+#pragma once
 
 #include <cstdint>
-namespace ck::utils::fallout::types {
+#include <cstring>
+
+namespace ck::proto {
     struct ItemView;
     struct CritterView;
 
@@ -75,11 +76,8 @@ namespace ck::utils::fallout::types {
         int set_base_stat(int stat_id, int value);
     };
 
-    namespace proto {
-        int type(int pid);
-        int packed_pid(int pid, int object_type);
-        int allocate(int source_pid, int assigned_pid, Proto& proto);
-    } // namespace proto
-}
+    int type(int pid);
+    int packed_pid(int pid, int object_type);
+    int allocate(int source_pid, int assigned_pid, Proto& proto);
+} // namespace proto
 
-#endif

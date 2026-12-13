@@ -1,13 +1,11 @@
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
-#include "utils/fallout/types/object.h"
+#include "engine/objects.h"
 #include "fallout2-ce/experimental/hw_sdl/gpu.h"
 #include "fallout2-ce/experimental/hw_sdl/objects.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_registry_deleted.cc"};
-
-namespace ck_object = ck::utils::fallout::types::object;
 
 namespace ck::registry::deleted {
     void add(fallout::Object* object) {
@@ -16,16 +14,16 @@ namespace ck::registry::deleted {
         const RegistryEntry* existing_entry = ck::registry::get(object);
         if (existing_entry != nullptr) return;
 
-		const char* mod_id = ck::mods::current_mod_id();
-		if (mod_id == nullptr) mod_id = ck::mods::system_mod_id();
+        const char* mod_id = ck::mods::current_mod_id();
+        if (mod_id == nullptr) mod_id = ck::mods::system_mod_id();
 
-        ck_object::set_hidden(object);
+        ck::object::set_hidden(object);
         RegistryEntry entry { .object = object, .mod_id = mod_id, .status = Status::Deleted };
 
         g_object_registry[object] = std::move(entry);
 
         if (fallout::hwSdl::gpu::enabled()) {
-            fallout::hwSdl::objects::invalidateTileObjects(ck_object::tile(object));
+            fallout::hwSdl::objects::invalidateTileObjects(ck::object::tile(object));
         }
     }
 
@@ -34,11 +32,11 @@ namespace ck::registry::deleted {
 
         const RegistryEntry* existing_entry = ck::registry::get(object);
         if (existing_entry != nullptr && existing_entry->status == Status::Deleted) {
-            ck_object::unset_hidden(object);
+            ck::object::unset_hidden(object);
             g_object_registry.erase(object);
 
             if (fallout::hwSdl::gpu::enabled()) {
-                fallout::hwSdl::objects::invalidateTileObjects(ck_object::tile(object));
+                fallout::hwSdl::objects::invalidateTileObjects(ck::object::tile(object));
             }
 
             logger.debug("Restored object visibility, erased from registry ({})", existing_entry->mod_id);
@@ -53,7 +51,7 @@ namespace ck::registry::deleted {
 
             if (entry.is_deleted() && entry.mod_id == mod_id) {
                 if (entry.object != nullptr) {
-                    ck_object::unset_hidden(entry.object);
+                    ck::object::unset_hidden(entry.object);
                     restored_count++;
                 }
 
@@ -73,7 +71,7 @@ namespace ck::registry::deleted {
 
         for (const auto &[object, entry] : g_object_registry) {
             if (entry.is_deleted() && entry.object != nullptr) {
-                ck_object::unset_hidden(entry.object);
+                ck::object::unset_hidden(entry.object);
                 logger.debug("restored hidden object for mod: {}", entry.mod_id);
                 restored_count++;
             }
@@ -87,7 +85,7 @@ namespace ck::registry::deleted {
 
         for (const auto &[object, entry] : g_object_registry) {
             if (entry.is_deleted() && entry.object != nullptr) {
-                ck_object::set_hidden(entry.object);
+                ck::object::set_hidden(entry.object);
                 hidden_count++;
             }
         }
