@@ -10,15 +10,15 @@ namespace fallout {
 }
 
 // Common
-CK_API void monitor_print_message(const char *message);
-CK_API void sound_play_sfx(const char *name);
-CK_API bool object_float_msg(fallout::Object *object, const char *text, int msg_type = 1);
-CK_API bool in_combat();
+CK_API bool game_float_message(fallout::Object *object, const char *text, int msg_type = 1);
+CK_API void game_print_message(const char *message);
+CK_API void game_play_sfx(const char *name);
+CK_API bool game_in_combat();
 CK_API bool game_is_loading();
-CK_API fallout::CombatState combat_state();
-CK_API int loading_map_id();
-CK_API int current_map_id();
-CK_API int current_elevation();
+CK_API fallout::CombatState game_combat_state();
+CK_API int game_loading_map_id();
+CK_API int game_map_id();
+CK_API int game_elevation();
 
 // Time
 CK_API int game_year();

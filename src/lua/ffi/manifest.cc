@@ -27,7 +27,7 @@ void init_ffi_manifest() {
       // ...
 
       // ffi/game.h
-      (void*)&monitor_print_message,
+      (void*)&game_print_message,
       // ...
 
       // ck_proto_registry.h
@@ -42,7 +42,6 @@ void init_ffi_manifest() {
       (void*)ck_proto_first_exit_grid_pid,
       (void*)&ck_inventory_count,
       (void*)&player_stat,
-      (void*)&object_float_msg,
       (void*)&ck_get_perks_metadata,
       (void*)&ck_get_skills_metadata,
       (void*)&ck_map_batch_tiles,

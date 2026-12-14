@@ -4,19 +4,19 @@
 using namespace ck::game;
 
 // Common
-bool object_float_msg(fallout::Object* object, const char* text, int msg_type) {
+bool game_float_message(fallout::Object* object, const char* text, int msg_type) {
   return common::object_float_msg(object, text, msg_type);
 }
 
-void monitor_print_message(const char* message) {
+void game_print_message(const char* message) {
   common::print_monitor_message(message);
 }
 
-void sound_play_sfx(const char* name) {
+void game_play_sfx(const char* name) {
   if (name != nullptr) common::play_sfx(name);
 }
 
-bool in_combat() {
+bool game_in_combat() {
   return common::in_combat();
 }
 
@@ -24,19 +24,19 @@ bool game_is_loading() {
   return common::game_is_loading();
 }
 
-int loading_map_id() {
+int game_loading_map_id() {
   return common::loading_map_id();
 }
 
-fallout::CombatState combat_state() {
+fallout::CombatState game_combat_state() {
   return common::combat_state();
 }
 
-int current_map_id() {
+int game_map_id() {
   return common::current_map_id();
 }
 
-int current_elevation() {
+int game_elevation() {
   return common::current_elevation();
 }
 

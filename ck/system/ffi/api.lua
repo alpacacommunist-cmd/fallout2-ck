@@ -31,7 +31,6 @@ ffi.cdef[[
   bool system_reloading_mods();
   void system_clear_resources_for_mod(const char* mod_id);
   const char* system_mod_id();
-  bool game_is_loading();
 
   void system_log(int level, int source, int style, const char* context, const char* message); // logger
   void system_load_game_slot(int slot);
@@ -39,6 +38,7 @@ ffi.cdef[[
   // --- Rendering ---
   void system_rendering_clear();
   void system_rendering_refresh();
+
   // --- Tests ---
   const char* testing_get_current_suite();
   void testing_set_current_suite(const char* name);
@@ -51,10 +51,17 @@ ffi.cdef[[
   int game_time();
 
   // --- Common ---
-  fallout_CombatState combat_state();
-  int loading_map_id();
-  int current_map_id();
-  int current_elevation();
+  bool game_float_message(fallout_Object* object, const char* text, int msg_type);
+  void game_print_message(const char* message);
+  void game_play_sfx(const char* name);
+
+  bool game_in_combat();
+  fallout_CombatState game_combat_state();
+
+  bool game_is_loading();
+  int game_loading_map_id();
+  int game_map_id();
+  int game_elevation();
 
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
@@ -62,9 +69,6 @@ ffi.cdef[[
   // --- Encoding ---
   size_t ck_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size); size_t strlen(const char* s);
 
-  // --- Misc ---
-  void monitor_print_message(const char* message);
-  void sound_play_sfx(const char* name);
 
 
   // --- Proto ---
@@ -93,8 +97,6 @@ ffi.cdef[[
   bool ck_state_load(const char* path);
   void ck_state_save(const char* path);
 
-  // --- Combat & Actions ---
-  bool in_combat();
 
   // Registry
   void ck_registry_clear();
@@ -169,7 +171,6 @@ ffi.cdef[[
   char* ck_object_get_description(fallout_Object* object);
   int ck_object_get_type(fallout_Object* object);
   bool ck_object_has_custom_prototype(fallout_Object* object);
-  bool object_float_msg(fallout_Object* object, const char* text, int msg_type);
 
   const char* ck_registry_object_get_mod_id(fallout_Object* object);
   const char* ck_registry_object_get_lua_tag(fallout_Object* object);

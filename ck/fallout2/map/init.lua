@@ -15,7 +15,7 @@ map.tools.init(map)
 
 map.get_var           = ffi.C.map_get_mvar
 map.set_var           = ffi.C.map_set_mvar
-map.get_id            = ffi.C.current_map_id
+map.get_id            = ffi.C.game_map_id
 map.rendering_refresh = ffi.C.system_rendering_refresh
 
 map.physics = {
@@ -125,7 +125,7 @@ function map.find_by_pid(tile, max_count)
 end
 
 function map.elevation()
-  return ffi.C.current_elevation()
+  return ffi.C.game_elevation()
 end
 
 return map

@@ -248,11 +248,11 @@ function common.null_object()
 end
 
 function common.in_combat()
-  return ffi.C.in_combat()
+  return ffi.C.game_in_combat()
 end
 
 function common.combat_state()
-  return common.unpack_flags(ffi.C.combat_state(), common.combat_state_names)
+  return common.unpack_flags(ffi.C.game_combat_state(), common.combat_state_names)
 end
 -- endregion }}}
 
