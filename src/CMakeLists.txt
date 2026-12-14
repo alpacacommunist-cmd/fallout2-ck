@@ -102,7 +102,7 @@ target_precompile_headers(fallout2-ck PRIVATE
 	<format>
 	<unordered_map>
 	"${CMAKE_CURRENT_SOURCE_DIR}/../src/utils/log.h"
-	"${CMAKE_CURRENT_SOURCE_DIR}/../include/utils.h"
+	"${CMAKE_CURRENT_SOURCE_DIR}/../src/utils/utils.h"
 )
 
 target_compile_features(fallout2-ck PRIVATE cxx_std_20)

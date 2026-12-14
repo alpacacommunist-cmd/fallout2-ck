@@ -1,4 +1,4 @@
-#include "utils.h"
+#include "utils/utils.h"
 #include "object/critter/ck_stats.h"
 
 #include "fallout2-ce/stat_defs.h"

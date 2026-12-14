@@ -1,4 +1,4 @@
-#include "utils.h"
+#include "utils/utils.h"
 #include "engine/items.h"
 
 #include "fallout2-ce/item.h"

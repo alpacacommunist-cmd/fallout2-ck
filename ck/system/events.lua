@@ -164,7 +164,7 @@ function events.map_exit()
     state.sync_save()
   end
 
-  ck.map_id = ffi.C.loading_map_id()
+  ck.map_id = ffi.C.game_loading_map_id()
 
   events.clear_registries()
 end
