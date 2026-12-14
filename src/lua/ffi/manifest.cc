@@ -3,7 +3,6 @@
 #include "lua/ffi/game.h"
 #include "lua/proto_cache/ffi.h"
 #include "runtime/proto_registry/registry.h"
-#include "game_time/ck_game_time.h"
 
 // TODO: move to headers
 extern "C" {
@@ -36,8 +35,6 @@ void init_ffi_manifest() {
       (void*)&ck_critter_allocate_prototype,
       // ...
 
-      // ck_game_time.h
-      (void*)ck_game_time_get_year,
       // ...
       // TODO:: move to headers
       (void*)&ck_assets_register_path,

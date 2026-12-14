@@ -33,7 +33,7 @@ timers.registry = ck.registries.timers
 timers.categories = ck.registries.timer_categories
 
 -- current ticks
-timers.current_ticks = function() return game_time.get_time() end
+timers.current_ticks = function() return game_time.time() end
 
 -- mod_id + "_timer_" + count
 timers.generate_timer_id = function(mod_id)
@@ -103,7 +103,7 @@ end
 -- (last exec times are written to state db in state.sync_save)
 timers.register = function(tag, timer_type, ticks, callback, events_list)
   local mod_id = ck.mods.current()
-  local current_time = game_time.get_time()
+  local current_time = game_time.time()
 
   ticks = ticks or 0
   timer_type = timers.timer_types[timer_type] or timers.timer_types.one_time
@@ -193,7 +193,7 @@ timers.check_timers = function(collection, ticks, mod_id)
       end
 
       -- updates exec time (created_at)
-      if timer.timer_type == "periodic" then timer.created_at = game_time.get_time() end
+      if timer.timer_type == "periodic" then timer.created_at = game_time.time() end
     end
   end
 

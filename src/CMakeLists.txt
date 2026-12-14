@@ -18,6 +18,7 @@ set(CORE_SOURCES
     engine/maps.cc
 
     game/common.cc
+    game/time.cc
 
     # Utils
     utils/utils.cc
@@ -56,7 +57,6 @@ set(CORE_SOURCES
     ck_knowledge/ck_knowledge.cc
 
     ck_area/ck_area.cc
-    game_time/ck_game_time.cc
     map/ck_map_batch.cc
     map/ck_map_camera_borders.cc
     object/critter/ck_critter.cc

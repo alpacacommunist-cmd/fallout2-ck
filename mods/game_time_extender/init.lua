@@ -32,17 +32,17 @@ entrance_id = locations.expand(0, {
 log.info("new_arroyo_map: " .. tostring(new_map_id))
 
 --
--- events.on('map_enter', function(map_id)
---   if map_id ~= test_caves_id then return end
---
---   if map.get_var(0) == 0 then
---     monitor.print("first time here")
---
---     map.set_var(0, 1)
---   else
---     monitor.print("already was here")
---   end
--- end)
+events.on('map_enter', function(map_id)
+  -- if map_id ~= test_caves_id then return end
+
+  if map.get_var(0) == 0 then
+    monitor.print("first time here")
+
+    map.set_var(0, 1)
+  else
+    monitor.print("already was here")
+  end
+end)
 
 events.on('map_enter', function(map_id)
   if map_id ~= 4 then return end
@@ -53,7 +53,7 @@ events.on('map_enter', function(map_id)
 end)
 
 events.on('onDayPassed', function()
-  local date = game_time.get_date()
+  local date = game_time.date()
 
   monitor.print(
     string.format(
@@ -62,12 +62,12 @@ events.on('onDayPassed', function()
     )
   )
 
-  monitor.print("Total days: " .. game_time.get_total_days())
-  monitor.print("Time of day: " .. game_time.get_time_of_day())
+  monitor.print("Total days: " .. game_time.total_days())
+  monitor.print("Time of day: " .. game_time.time_of_day())
   monitor.print("3 days passed since day 0: " .. tostring(game_time.has_days_passed(3, 0)))
-  monitor.print("Season: " .. game_time.get_season())
+  monitor.print("Season: " .. game_time.season())
   monitor.print("Is it summer yet: " .. tostring(game_time.is_season("summer")))
-  monitor.print("Day of week: " .. game_time.get_day_of_week())
+  monitor.print("Day of week: " .. game_time.day_of_week())
 
   monitor.print("Is it night time: " .. tostring(game_time.is_night()))
   monitor.print("Is it morning time: " .. tostring(game_time.is_morning()))

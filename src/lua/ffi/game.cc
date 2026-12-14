@@ -1,7 +1,9 @@
 #include "lua/ffi/game.h"
+#include "game/time.h"
 
 using namespace ck::game;
 
+// Common
 bool object_float_msg(fallout::Object* object, const char* text, int msg_type) {
   return common::object_float_msg(object, text, msg_type);
 }
@@ -36,4 +38,25 @@ int current_map_id() {
 
 int current_elevation() {
   return common::current_elevation();
+}
+
+// Time
+int game_year() {
+  return ck::game::time::year();
+}
+
+int game_day() {
+  return ck::game::time::day();
+}
+
+int game_month() {
+  return ck::game::time::month();
+}
+
+int game_hour() {
+  return ck::game::time::hour();
+}
+
+int game_time() {
+  return ck::game::time::time();
 }

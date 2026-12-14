@@ -6,22 +6,22 @@ local log   = require('ck.system.log').new('game_time.lua')
 
 local game_time = {}
 
-game_time.get_year  = ffi.C.ck_game_time_get_year
-game_time.get_day   = ffi.C.ck_game_time_get_day
-game_time.get_month = ffi.C.ck_game_time_get_month
-game_time.get_hour  = ffi.C.ck_game_time_get_hour
+game_time.year  = ffi.C.game_year
+game_time.day   = ffi.C.game_day
+game_time.month = ffi.C.game_month
+game_time.hour  = ffi.C.game_hour
 
-function game_time.get_date()
+function game_time.date()
   return {
-    day   = game_time.get_day(),
-    month = game_time.get_month(),
-    year  = game_time.get_year(),
-    hour  = game_time.get_hour()
+    day   = game_time.day(),
+    month = game_time.month(),
+    year  = game_time.year(),
+    hour  = game_time.hour()
   }
 end
 
-function game_time.get_time()
-  return ffi.C.ck_game_time_get_time()
+function game_time.time()
+  return ffi.C.game_time()
 end
 
 -- time to ticks helper
@@ -45,15 +45,15 @@ game_time.in_ticks = {
 }
 
 game_time.from_now = function(ticks)
-  return game_time.get_time() + ticks
+  return game_time.time() + ticks
 end
 
-game_time.get_total_days = function()
-  return math.floor(game_time.get_time() / (10 * 60 * 60 * 24))
+game_time.total_days = function()
+  return math.floor(game_time.time() / (10 * 60 * 60 * 24))
 end
 
-game_time.get_time_of_day = function()
-  local hour = game_time.get_hour()
+game_time.time_of_day = function()
+  local hour = game_time.hour()
 
   if hour >= 6 and hour < 12 then return 'morning' end
   if hour >= 12 and hour < 18 then return 'day' end
@@ -62,17 +62,17 @@ game_time.get_time_of_day = function()
   return 'night'
 end
 
-function game_time.is_morning() return game_time.get_time_of_day() == 'morning' end
-function game_time.is_day()     return game_time.get_time_of_day() == 'day' end
-function game_time.is_evening() return game_time.get_time_of_day() == 'evening' end
-function game_time.is_night()   return game_time.get_time_of_day() == 'night' end
+function game_time.is_morning() return game_time.time_of_day() == 'morning' end
+function game_time.is_day()     return game_time.time_of_day() == 'day' end
+function game_time.is_evening() return game_time.time_of_day() == 'evening' end
+function game_time.is_night()   return game_time.time_of_day() == 'night' end
 
 game_time.has_days_passed = function(days, since_day)
-  return game_time.get_total_days() - since_day >= days
+  return game_time.total_days() - since_day >= days
 end
 
-game_time.get_season = function()
-  local month = game_time.get_month()
+game_time.season = function()
+  local month = game_time.month()
 
   if month >= 3 and month <= 5 then return 'spring' end
   if month >= 6 and month <= 8 then return 'summer' end
@@ -82,11 +82,11 @@ game_time.get_season = function()
 end
 
 game_time.is_season = function(season)
-  return game_time.get_season() == season
+  return game_time.season() == season
 end
 
-game_time.get_day_of_week = function()
-  local total_days = game_time.get_total_days()
+game_time.day_of_week = function()
+  local total_days = game_time.total_days()
 
   local days = {
     'saturday',

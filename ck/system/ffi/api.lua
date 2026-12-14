@@ -43,6 +43,13 @@ ffi.cdef[[
   const char* testing_get_current_suite();
   void testing_set_current_suite(const char* name);
 
+  // --- Time ---
+  int game_year();
+  int game_day();
+  int game_month();
+  int game_hour();
+  int game_time();
+
   // --- Common ---
   fallout_CombatState combat_state();
   int loading_map_id();
@@ -224,12 +231,6 @@ ffi.cdef[[
   void ck_dialog_exit();
   void ck_dialog_close_ui();
 
-  // --- Game-time ---
-  int ck_game_time_get_year();
-  int ck_game_time_get_day();
-  int ck_game_time_get_month();
-  int ck_game_time_get_hour();
-  int ck_game_time_get_time();
 
   // --- Locations ---
 
