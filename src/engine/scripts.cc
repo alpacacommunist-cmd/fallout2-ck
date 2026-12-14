@@ -1,16 +1,13 @@
 #include "ck_ids.h"
-#include "system/encoding.h"
-
-#include "fallout2-ce/game_dialog.h"
-#include "fallout2-ce/scripts.h"
 
 #include "engine/scripts.h"
+#include "fallout2-ce/scripts.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_script.cc"};
 
 namespace fallout {
-    int objectSetScriptFromProto(Object* object, int* sidPtr);
+int objectSetScriptFromProto(Object* object, int* sidPtr);
 }
 
 namespace ck::script {
@@ -40,17 +37,6 @@ namespace ck::script {
     static_assert(static_cast<int>(Proc::COMBAT_IS_STARTING) == fallout::SCRIPT_PROC_COMBAT_IS_STARTING);
     static_assert(static_cast<int>(Proc::COMBAT_IS_OVER) == fallout::SCRIPT_PROC_COMBAT_IS_OVER);
     static_assert(static_cast<int>(Proc::COUNT) == fallout::SCRIPT_PROC_COUNT, "Proc count mismatch!");
-
-	static int last_dialog_choice = -1;
-
-	static fallout::Program gDummyProgram;
-    fallout::Program* program_get_dummy() {
-		return &gDummyProgram;
-	}
-
-    void set_last_dialog_choice(int option_index) {
-        last_dialog_choice = option_index;
-    }
 
     bool proc_enabled(fallout::Script* script, int proc) {
         return script->procs[proc] != fallout::SCRIPT_PROC_NO_PROC;
@@ -165,39 +151,9 @@ namespace ck::script {
             script->flags |= fallout::SCRIPT_FLAG_NO_SAVE;
         }
     }
-
-	int dialog_init_ui() {
-		return fallout::_gdialogInitFromScript(fallout::HeadFrmId(), fallout::HeadFidget(0));
-	}
-
-	void dialog_set_reply(const char* text) {
-		std::string converted = utf8_to_cp1251(std::string_view(text));
-		fallout::gameDialogSetTextReply(program_get_dummy(), -4, converted.c_str());
-	}
-
-	void dialog_add_option(const char* text, int reaction) {
-		std::string converted = utf8_to_cp1251(std::string_view(text));
-		// proc=0 — no int procedures
-		fallout::gameDialogAddTextOptionWithProc(-4, converted.c_str(), 0, reaction);
-	}
-
-	int dialog_go() {
-		fallout::_gdialogGo();
-		return last_dialog_choice;
-	}
-
-	void dialog_exit() { fallout::gameDialogExit(); }
-	void dialog_close_ui() { fallout::_gdialogExitFromScript(); }
 } // namespace ck
 
 // ffi
-bool ck_dialog_init_ui() { return ck::script::dialog_init_ui() != -1; }
-void ck_dialog_set_reply(const char* text) { ck::script::dialog_set_reply(text); }
-void ck_dialog_add_option(const char* text, int reaction) { ck::script::dialog_add_option(text, reaction); }
-int ck_dialog_go() { return ck::script::dialog_go(); }
-void ck_dialog_exit() { ck::script::dialog_exit(); }
-void ck_dialog_close_ui() { ck::script::dialog_close_ui(); }
-
 void ck_script_enable_proc_for_object(fallout::Object* object, int proc) {
     CK_ENSURE_VALID_OBJECT(object);
     ck::script::enable_proc_for_object(object, proc);

@@ -185,7 +185,7 @@ namespace ck::hooks::gameplay {
     // sets last dialog choice (used for controlling dialogs)
     // game_dialog.cc: int _gdProcessChoice(int optionIndex)
     void last_dialog_choice(int option_index) {
-        ck::script::set_last_dialog_choice(option_index);
+        ck::game::dialogs::last_choice_index(option_index);
     }
 
     // Separate hook for destroying objects to help clearing out ptrs

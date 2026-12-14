@@ -50,6 +50,14 @@ ffi.cdef[[
   int game_hour();
   int game_time();
 
+  // --- Dialogs ---
+  bool game_dialogs_init_ui();
+  void game_dialogs_set_reply(const char* text);
+  void game_dialogs_add_option(const char* text, int reaction);
+  int  game_dialogs_go();
+  void game_dialogs_exit();
+  void game_dialogs_close_ui();
+
   // --- Common ---
   bool game_float_message(fallout_Object* object, const char* text, int msg_type);
   void game_print_message(const char* message);
@@ -62,6 +70,8 @@ ffi.cdef[[
   int game_loading_map_id();
   int game_map_id();
   int game_elevation();
+
+
 
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
@@ -220,17 +230,8 @@ ffi.cdef[[
   // --- Assets ---
   int ck_assets_register_path(const char* path);
   int ck_ids_art_id_from_fid(int fid);
-
-  // --- IDS ---
   int ck_ids_make_ck_fid(int custom_frm_id, int art_type);
 
-  // --- Dialogue ---
-  bool ck_dialog_init_ui();
-  void ck_dialog_set_reply(const char* text);
-  void ck_dialog_add_option(const char* text, int reaction);
-  int  ck_dialog_go();
-  void ck_dialog_exit();
-  void ck_dialog_close_ui();
 
 
   // --- Locations ---

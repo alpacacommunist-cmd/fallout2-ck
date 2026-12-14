@@ -23,26 +23,26 @@ function dialog.register(id, fn_or_nodes)
 end
 
 function dialog.add_option(text, reaction)
-  ffi.C.ck_dialog_add_option(text, reaction or dialog.reactions.neutral)
+  ffi.C.game_dialogs_add_option(text, reaction or dialog.reactions.neutral)
 end
 
 function dialog.exit()
-  ffi.C.ck_dialog_exit()
-  ffi.C.ck_dialog_close_ui()
+  ffi.C.game_dialogs_exit()
+  ffi.C.game_dialogs_close_ui()
 end
 
 function dialog.is_registered(lua_id) return dialog.registry[lua_id] ~= nil end
 
 function dialog.say(text)
-  ffi.C.ck_dialog_set_reply(text)
-  ffi.C.ck_dialog_add_option("[Continue]")
-  ffi.C.ck_dialog_go()
+  ffi.C.game_dialogs_set_reply(text)
+  ffi.C.game_dialogs_add_option("[Continue]")
+  ffi.C.game_dialogs_go()
 end
 
 function dialog.ask(text, options)
-  ffi.C.ck_dialog_set_reply(text)
+  ffi.C.game_dialogs_set_reply(text)
 
-  for _, opt in ipairs(options) do ffi.C.ck_dialog_add_option(opt) end
+  for _, opt in ipairs(options) do ffi.C.game_dialogs_add_option(opt) end
 
   local choice = dialog.go()
   return choice + 1  -- 1-based
@@ -67,7 +67,7 @@ Context.new = function(lua_id)
 end
 
 function Context:reply(text)
-  ffi.C.ck_dialog_set_reply(text)
+  ffi.C.game_dialogs_set_reply(text)
 
   for option = 1, #self.current_options do self.current_options[option] = nil end
 end
@@ -103,7 +103,7 @@ local function run_node_dialog(lua_id, nodes)
     if not context.active then break end
     if #context.current_options == 0 then break end
 
-    local chosen_index = ffi.C.ck_dialog_go()
+    local chosen_index = ffi.C.game_dialogs_go()
 
     local chosen_lua_index = chosen_index + 1
     local next_node = context.current_options[chosen_lua_index]
@@ -125,7 +125,7 @@ function dialog.start(lua_id)
     return
   end
 
-  if not ffi.C.ck_dialog_init_ui() then
+  if not ffi.C.game_dialogs_init_ui() then
     log.error("Failed to init dialog UI for npc: " .. tostring(lua_id))
     return
   end

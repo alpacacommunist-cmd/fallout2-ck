@@ -1,5 +1,6 @@
 #include "lua/ffi/game.h"
 #include "game/time.h"
+#include "game/dialogs.h"
 
 using namespace ck::game;
 
@@ -59,4 +60,29 @@ int game_hour() {
 
 int game_time() {
   return ck::game::time::time();
+}
+
+// Dialogs
+bool game_dialogs_init_ui() {
+  return ck::game::dialogs::init_ui() != -1;
+}
+
+void game_dialogs_set_reply(const char* text) {
+  ck::game::dialogs::set_reply(text);
+}
+
+void game_dialogs_add_option(const char* text, int reaction) {
+  ck::game::dialogs::add_option(text, reaction);
+}
+
+int game_dialogs_go() {
+  return ck::game::dialogs::go();
+}
+
+void game_dialogs_exit() {
+  ck::game::dialogs::exit();
+}
+
+void game_dialogs_close_ui() {
+  ck::game::dialogs::close_ui();
 }

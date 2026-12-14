@@ -34,6 +34,11 @@ namespace ck::game::common {
     int current_map_id();
 }
 
+namespace ck::game::dialogs {
+void last_choice_index(int option_index);
+int last_choice_index();
+} // namespace ck::game::dialogs
+
 namespace ck::critter {
     bool kill(fallout::Object* object);
 }

@@ -27,3 +27,10 @@ CK_API int game_month();
 CK_API int game_hour();
 CK_API int game_time();
 
+// Dialogs
+CK_API bool game_dialogs_init_ui();
+CK_API void game_dialogs_set_reply(const char* text);
+CK_API void game_dialogs_add_option(const char* text, int reaction);
+CK_API int game_dialogs_go();
+CK_API void game_dialogs_exit();
+CK_API void game_dialogs_close_ui();

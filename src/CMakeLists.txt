@@ -19,13 +19,12 @@ set(CORE_SOURCES
 
     game/common.cc
     game/time.cc
+    game/dialogs.cc
 
-    # Utils
     utils/utils.cc
     utils/log.cc
     utils/ck_ids.cc
 
-    # LUA
     lua/ffi/validator.cc
     lua/ffi/tests.cc
     lua/ffi/system.cc
