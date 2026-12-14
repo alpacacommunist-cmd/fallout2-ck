@@ -272,7 +272,7 @@ function mods.set_context(mod_id)
   mods._previous_context = mods._current_context
   mods._current_context = mod_id
 
-  ffi.C.ck_system_set_mod_context(mod_id)
+  ffi.C.system_set_mod_context(mod_id)
 end
 
 function mods.set_previous_context()

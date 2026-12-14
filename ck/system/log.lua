@@ -37,7 +37,7 @@ function LoggerClass:__call(fmt, ...)
     message = tostring(fmt or "")
   end
 
-  ffi.C.ck_system_log(level, logger.source.lua, self.style, self.context, message)
+  ffi.C.system_log(level, logger.source.lua, self.style, self.context, message)
 end
 
 for name, style in pairs(logger.style) do

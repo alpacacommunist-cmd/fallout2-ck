@@ -24,25 +24,24 @@ ffi.cdef[[
   typedef unsigned int fallout_CombatState;
 
   // --- System & Bootstrap ---
-  bool ck_system_add_mod(const char* mod_id);
-  bool ck_system_drop_mod(const char* mod_id);
-  bool ck_system_set_mod_context(const char* mod_id);
-  const char* ck_system_current_mod_id();
-  bool ck_system_reloading_mods();
-  void ck_system_clear_resources_for_mod(const char* mod_id);
-  // -- logger
-  void ck_system_log(int level, int source, int style, const char* context, const char* message);
-  // -- default system mod_id
-  const char* ck_system_mod_id();
+  bool system_add_mod(const char* mod_id);
+  bool system_drop_mod(const char* mod_id);
+  bool system_set_mod_context(const char* mod_id);
+  const char* system_current_mod_id();
+  bool system_reloading_mods();
+  void system_clear_resources_for_mod(const char* mod_id);
+  const char* system_mod_id();
+  bool game_is_loading();
+
+  void system_log(int level, int source, int style, const char* context, const char* message); // logger
+  void system_load_game_slot(int slot);
 
   // --- Tests ---
   const char* ck_testing_get_current_suite();
   void ck_testing_set_current_suite(const char* name);
-  void ck_load_game_slot(int slot);
 
   // --- Common ---
   fallout_CombatState combat_state();
-  bool game_is_loading();
   int loading_map_id();
   int current_map_id();
   int current_elevation();

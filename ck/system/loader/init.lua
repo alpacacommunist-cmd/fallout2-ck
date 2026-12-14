@@ -30,7 +30,7 @@ loader.handlers = {
     -- inits mod data tables
     ck.registries.init_mod(mod_id)
     -- register mod in backend (to allow setting mod context (current_mod_id))
-    ffi.C.ck_system_add_mod(mod_id)
+    ffi.C.system_add_mod(mod_id)
 
     local function run_mod_init()
       return mod_env.require(mod_data.keys.init)
@@ -39,7 +39,7 @@ loader.handlers = {
 
     if not success then
       ck.registries.clear_mod(mod_id)
-      ffi.C.ck_system_drop_mod(mod_id)
+      ffi.C.system_drop_mod(mod_id)
 
       return false
     end
@@ -110,13 +110,13 @@ function loader.reload_mods()
       -- object registry pointers
       -- camera borders
       -- renering queues
-      ffi.C.ck_system_clear_resources_for_mod(mod_id)
+      ffi.C.system_clear_resources_for_mod(mod_id)
 
       -- clears lua registries
       ck.registries.clear_mod(mod_id)
 
       -- removes mod from g_active_mods (dispatcher.cc)
-      ffi.C.ck_system_drop_mod(mod_id)
+      ffi.C.system_drop_mod(mod_id)
     end
 
     -- unloads mod packages (clears mod_env.packages)

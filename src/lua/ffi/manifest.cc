@@ -20,7 +20,7 @@ namespace ck::ffi {
     void init_ffi_manifest() {
         static void* const volatile force_linker[] = {
             // system.h
-            (void*)&ck_system_add_mod,
+            (void*)&system_add_mod,
             // ...
 
             // tests.h

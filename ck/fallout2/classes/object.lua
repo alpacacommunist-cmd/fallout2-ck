@@ -104,7 +104,7 @@ Object.default_handlers = {
   end,
 
   destroy = function(self, fixed_param)
-    if ffi.C.ck_system_reloading_mods() then return false end
+    if ffi.C.system_reloading_mods() then return false end
 
     log.info('Object destroyed: ' .. tostring(self.id))
 
