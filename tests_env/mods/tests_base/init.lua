@@ -18,7 +18,7 @@ local function wait_and_run(seconds, callback)
   _timer.target_time = tests.clock() + (seconds or 1.0)
   _timer.active = true
 
-  log.info(string.format("Automation: Scheduled task in %.1f seconds...", seconds))
+  log.info("Automation: Scheduled task in %.1f seconds...", seconds)
 end
 
 -- runs every 2 seconds though
@@ -50,16 +50,16 @@ events.on('map_enter', function(map_id)
     local klint = klint_raw:bind()
     assert_ok(klint ~= nil, "Failed to bind Klint to Lua object class!")
 
-    local text_visible = klint:float_message('[Automated tests] klint id: ' .. tostring(klint:id()), 1)
+    local text_visible = klint:float_message('[Automated tests] klint id: ' .. tostring(klint.id), 1)
     assert_ok(text_visible == true, "float_message returns false")
 
     klint:on('talk', function(self)
-      self:float_message('[Automated tests] klint id: ' .. tostring(self:id()), 1)
+      self:float_message('[Automated tests] klint id: ' .. tostring(self.id), 1)
     end)
 
     log.info("TEST 'base' passed!")
 
-    wait_and_run(2.0, function()
+    wait_and_run(1.0, function()
       log.info("Automation: Delay finished, switching to 'combat' suite...")
 
       tests.set_suite('combat')

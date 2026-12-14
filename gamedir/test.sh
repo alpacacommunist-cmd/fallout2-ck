@@ -1,6 +1,6 @@
 #!/bin/bash
 
-MODE="debug"
+MODE="release"
 if [ "$1" = "release" ] || [ "$1" = "debug" ]; then
     MODE="$1"
     shift
@@ -26,7 +26,7 @@ if [ $SLOT_INDEX -eq -1 ]; then
 fi
 
 if [ "$MODE" = "release" ]; then
-    BUILD_DIR="../build-release"
+    BUILD_DIR="../build-dev"
     echo "🚀 [TEST] Running on RELEASE binary..."
 else
     BUILD_DIR="../build-debug"

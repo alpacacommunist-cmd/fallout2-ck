@@ -61,7 +61,4 @@ void floor(fallout::Rect* rect);
 void roof(fallout::Rect* rect);
 } // namespace ck::rendering
 
-CK_API void rendering_clear();
-CK_API void rendering_refresh();
-
 #endif

@@ -36,9 +36,12 @@ ffi.cdef[[
   void system_log(int level, int source, int style, const char* context, const char* message); // logger
   void system_load_game_slot(int slot);
 
+  // --- Rendering ---
+  void system_rendering_clear();
+  void system_rendering_refresh();
   // --- Tests ---
-  const char* ck_testing_get_current_suite();
-  void ck_testing_set_current_suite(const char* name);
+  const char* testing_get_current_suite();
+  void testing_set_current_suite(const char* name);
 
   // --- Common ---
   fallout_CombatState combat_state();
@@ -205,9 +208,6 @@ ffi.cdef[[
   int  ck_total_inventory_count(fallout_Object* object);
   bool ck_get_inventory_item(fallout_Object* object, int index, int* out_pid, int* out_qty);
 
-  // --- Rendering ---
-  void rendering_clear();
-  void rendering_refresh();
 
   // --- Assets ---
   int ck_assets_register_path(const char* path);

@@ -4,15 +4,15 @@ local ck = require('ck')
 local tests = {}
 
 function tests.current_suite()
-  return ffi.string(ffi.C.ck_testing_get_current_suite())
+  return ffi.string(ffi.C.testing_get_current_suite())
 end
 
 function tests.set_suite(name)
-  ffi.C.ck_testing_set_current_suite(name)
+  ffi.C.testing_set_current_suite(name)
 end
 
 function tests.load_game_slot(slot)
-  ffi.C.ck_load_game_slot(slot)
+  ffi.C.system_load_game_slot(slot)
 end
 
 function tests.clock()

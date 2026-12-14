@@ -391,7 +391,3 @@ namespace ck::rendering {
     }
 }
 
-// FFI
-void rendering_refresh() { ck::rendering::refresh(); }
-void rendering_clear() { ck::rendering::clear(); }
-
