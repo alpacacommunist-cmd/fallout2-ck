@@ -1,6 +1,7 @@
 #include "lua/ffi/system.h"
 #include "runtime/mods.h"
 #include "system/rendering.h"
+#include "system/encoding.h"
 
 namespace fallout {
 // loadsave.cc
@@ -50,4 +51,8 @@ void system_rendering_clear() {
 void system_log(int level, int source, int style, const char* context, const char* message) {
   logging::detail::render_log(static_cast<logging::Level>(level), static_cast<logging::Source>(source),
                               static_cast<logging::Style>(style), context ? context : "", message ? message : "");
+}
+
+size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size) {
+  return ck::system::encoding::cp1251_to_utf8(in_cp1251, out_utf8, max_size);
 }

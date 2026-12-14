@@ -64,7 +64,7 @@ void play_sfx(const char* name) {
 }
 
 void print_monitor_message(const char* message) {
-  std::string converted = utf8_to_cp1251(std::string_view(message));
+  std::string converted = ck::system::encoding::utf8_to_cp1251(std::string_view(message));
   fallout::displayMonitorAddMessage(converted.c_str());
 }
 
@@ -92,7 +92,7 @@ bool object_float_msg(fallout::Object* object, const char* text, int msg_type) {
   }
 
   fallout::Rect rect;
-  std::string converted = utf8_to_cp1251(std::string_view(text));
+  std::string converted = ck::system::encoding::utf8_to_cp1251(std::string_view(text));
 
   std::vector<char> safe_buffer(converted.size() + 5, '\0');
   std::memcpy(safe_buffer.data(), converted.c_str(), converted.size());

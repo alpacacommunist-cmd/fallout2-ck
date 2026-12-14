@@ -16,3 +16,6 @@ CK_API void system_rendering_refresh();
 
 // Log
 CK_API void system_log(int level, int source, int style, const char* context, const char* message);
+
+// Encoding
+CK_API size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size);

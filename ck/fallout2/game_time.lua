@@ -6,10 +6,10 @@ local log   = require('ck.system.log').new('game_time.lua')
 
 local game_time = {}
 
-game_time.year  = ffi.C.game_year
-game_time.day   = ffi.C.game_day
-game_time.month = ffi.C.game_month
-game_time.hour  = ffi.C.game_hour
+game_time.year  = ffi.C.game_time_year
+game_time.day   = ffi.C.game_time_day
+game_time.month = ffi.C.game_time_month
+game_time.hour  = ffi.C.game_time_hour
 
 function game_time.date()
   return {

@@ -24,7 +24,7 @@ namespace ck::i18n {
             }
         } else if (val.is<std::string>()) {
             std::string raw_utf8 = val.get<std::string>();
-            g_translation_table[prefix] = utf8_to_cp1251(raw_utf8);
+            g_translation_table[prefix] = ck::system::encoding::utf8_to_cp1251(raw_utf8);
         }
     }
 

@@ -1,11 +1,16 @@
 #include "system/common.h"
 
-// Common forward declarations
+#include "fallout2-ce/settings.h"
+
 namespace fallout {
 unsigned char* directDrawGetPalette();
 }
 
 namespace ck::system::common {
+std::string language() {
+  return fallout::settings.system.language;
+}
+
 SDL_Color palette_index_to_sdl(unsigned char index, Uint8 alpha) {
   const unsigned char* pal = fallout::directDrawGetPalette();
   const unsigned char r6 = pal[index * 3 + 0];

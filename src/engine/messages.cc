@@ -39,7 +39,7 @@ namespace ck::messages {
 
 	void add_string(std::string_view msg_file, int msg_id, std::string_view text) {
 		std::string file_key = normalize_path(std::string(msg_file));
-        std::string converted = utf8_to_cp1251(text);
+        std::string converted = ck::system::encoding::utf8_to_cp1251(text);
 		strings[file_key][msg_id] = converted;
 
 		logger.debug("Registered string for {}: [{}] = {}", file_key, msg_id, text);

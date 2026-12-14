@@ -42,19 +42,19 @@ int game_elevation() {
 }
 
 // Time
-int game_year() {
+int game_time_year() {
   return ck::game::time::year();
 }
 
-int game_day() {
+int game_time_day() {
   return ck::game::time::day();
 }
 
-int game_month() {
+int game_time_month() {
   return ck::game::time::month();
 }
 
-int game_hour() {
+int game_time_hour() {
   return ck::game::time::hour();
 }
 

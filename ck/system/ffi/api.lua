@@ -23,6 +23,10 @@ ffi.cdef[[
   typedef struct fallout_Script fallout_Script;
   typedef unsigned int fallout_CombatState;
 
+  // --- Encoding ---
+  size_t strlen(const char* string);
+  size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size);
+
   // --- System & Bootstrap ---
   bool system_add_mod(const char* mod_id);
   bool system_drop_mod(const char* mod_id);
@@ -30,8 +34,8 @@ ffi.cdef[[
   const char* system_current_mod_id();
   bool system_reloading_mods();
   void system_clear_resources_for_mod(const char* mod_id);
-  const char* system_mod_id();
 
+  const char* system_mod_id();
   void system_log(int level, int source, int style, const char* context, const char* message); // logger
   void system_load_game_slot(int slot);
 
@@ -44,10 +48,10 @@ ffi.cdef[[
   void testing_set_current_suite(const char* name);
 
   // --- Time ---
-  int game_year();
-  int game_day();
-  int game_month();
-  int game_hour();
+  int game_time_year();
+  int game_time_day();
+  int game_time_month();
+  int game_time_hour();
   int game_time();
 
   // --- Dialogs ---
@@ -72,14 +76,8 @@ ffi.cdef[[
   int game_elevation();
 
 
-
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
-
-  // --- Encoding ---
-  size_t ck_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size); size_t strlen(const char* s);
-
-
 
   // --- Proto ---
   typedef struct {

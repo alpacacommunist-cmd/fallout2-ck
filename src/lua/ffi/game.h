@@ -21,10 +21,10 @@ CK_API int game_map_id();
 CK_API int game_elevation();
 
 // Time
-CK_API int game_year();
-CK_API int game_day();
-CK_API int game_month();
-CK_API int game_hour();
+CK_API int game_time_year();
+CK_API int game_time_day();
+CK_API int game_time_month();
+CK_API int game_time_hour();
 CK_API int game_time();
 
 // Dialogs

@@ -25,12 +25,12 @@ int init_ui() {
 }
 
 void set_reply(const char* text) {
-  std::string converted = utf8_to_cp1251(std::string_view(text));
+  std::string converted = ck::system::encoding::utf8_to_cp1251(std::string_view(text));
   fallout::gameDialogSetTextReply(dummy_program(), -4, converted.c_str());
 }
 
 void add_option(const char* text, int reaction) {
-  std::string converted = utf8_to_cp1251(std::string_view(text));
+  std::string converted = ck::system::encoding::utf8_to_cp1251(std::string_view(text));
   // proc=0 — no int procedures
   fallout::gameDialogAddTextOptionWithProc(-4, converted.c_str(), 0, reaction);
 }
