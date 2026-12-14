@@ -1,6 +1,5 @@
 #include <cstring>
 
-#include "utils/fallout/types.h"
 #include "system/encoding.h"
 #include "game/common.h"
 #include "engine/maps.h"
