@@ -18,6 +18,28 @@ int type(fallout::Object* object) {
   return static_cast<int>(fallout::ProtoId(object->pid).objectType());
 }
 
+bool is_item(fallout::Object* object) {
+  return type(object->pid) == static_cast<int>(ck::ids::ObjectType::ITEM);
+}
+
+bool is_critter(fallout::Object* object) {
+  return type(object->pid) == static_cast<int>(ck::ids::ObjectType::CRITTER);
+}
+
+bool is_egg(fallout::Object* object) {
+  return object == fallout::gEgg;
+}
+
+void for_each_at(int elevation, int tile, std::function<void(fallout::Object*)> fn) {
+  fallout::Object* object = fallout::objectFindFirstAtLocation(ck::map::elevation(elevation), tile);
+
+  while (object != nullptr) {
+    fallout::Object* next_object = fallout::objectFindNextAtLocation();
+    fn(object);
+    object = next_object;
+  }
+}
+
 fallout::Rotation rotation(fallout::Object* object) {
   return object->rotation;
 }

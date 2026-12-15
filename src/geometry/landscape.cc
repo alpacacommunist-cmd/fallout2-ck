@@ -10,20 +10,17 @@
 static constexpr logging::Context logger{"geometry/landscape.cc"};
 
 void ck_landscape_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
-    rect.for_each_tile([visible](int tile) {
-        fallout::Object* object = fallout::objectFindFirstAtLocation(ck::map::elevation(), tile);
-
-        while (object != nullptr) {
-            fallout::Object* next_object = fallout::objectFindNextAtLocation();
-
-            if (fallout::ProtoId(object->pid).objectType() != fallout::OBJ_TYPE_CRITTER && object != fallout::gEgg) {
-                if (visible) ck::registry::deleted::remove(object);
-                else ck::registry::deleted::add(object);
-            }
-
-            object = next_object;
+  rect.for_each_tile([visible](int tile) {
+    ck::object::for_each_at(ck::map::elevation(), tile, [visible](fallout::Object* object) {
+      if (!ck::object::is_critter(object) && !ck::object::is_egg(object)) {
+        if (visible) {
+          ck::registry::deleted::remove(object);
+        } else {
+          ck::registry::deleted::add(object);
         }
-	});
+      }
+    });
+  });
 }
 
 // FFI

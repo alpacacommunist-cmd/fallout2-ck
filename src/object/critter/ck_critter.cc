@@ -52,6 +52,10 @@ static fallout::Object* create(int pid, int tile, const CritterLuaSpawnParams& p
   fallout::Object* critter = ck::object::create(pid);
 
   if (critter != nullptr) {
+    if (ck::map::tile_is_blocked(tile, ck::map::elevation())) {
+      tile = ck::map::find_free_tile_around(tile, ck::map::elevation());
+    }
+
     if (!ck::object::set_location(critter, tile, ck::map::elevation())) return nullptr;
 
     Proto* proto = ck::proto::registry::get(pid);
@@ -90,35 +94,34 @@ void handle_dead_critter_spawn(int id, int pid, int tile, int elevation = fallou
 } // namespace
 
 namespace ck::critter {
+void assign_script(fallout::Object* critter, int script_index) {
+  // Script index explicitly passed from LUA
+  if (script_index != -1) {
+    ck::script::assign_script_index_to_object(script_index, critter);
+    ck::script::kick_off_map_updates_for_sid(critter->sid);
 
-    void assign_script(fallout::Object* critter, int script_index) {
-        // Script index explicitly passed from LUA
-        if (script_index != -1) {
-            ck::script::assign_script_index_to_object(script_index, critter);
-            ck::script::kick_off_map_updates_for_sid(critter->sid);
+    logger.info("PID {} uses script_index: {} (passed explicitly)", critter->pid, script_index);
+    return;
+  }
 
-            logger.info("PID {} uses script_index: {} (passed explicitly)", critter->pid, script_index);
-            return;
-        }
+  // Critter has PROTOTYPE script
+  if (critter->scriptIndex != -1) {
+    ck::script::assign_proto_script(critter);
+    ck::script::kick_off_map_updates_for_sid(critter->sid);
 
-        // Critter has PROTOTYPE script
-        if (critter->scriptIndex != -1) {
-            ck::script::assign_proto_script(critter);
-            ck::script::kick_off_map_updates_for_sid(critter->sid);
+    logger.info("PID {} uses script_index: {} (proto)", critter->pid, critter->scriptIndex);
+    return;
+  }
 
-            logger.info("PID {} uses script_index: {} (proto)", critter->pid, critter->scriptIndex);
-            return;
-        }
-
-        // Otherwise assign custom script
-        int custom_script_index = ck::ids::next_script_index(ck::mods::current_mod_id(), ck::ids::object_type(critter->pid));
-        if (custom_script_index == -1) {
-            return;
-        } else {
-            ck::script::assign_script_index_to_object(custom_script_index, critter);
-            logger.info("PID {} uses script_index: {} (custom)", critter->pid, critter->scriptIndex);
-        }
-    }
+  // Otherwise assign custom script
+  int custom_script_index = ck::ids::next_script_index(ck::mods::current_mod_id(), ck::ids::object_type(critter->pid));
+  if (custom_script_index == -1) {
+    return;
+  } else {
+    ck::script::assign_script_index_to_object(custom_script_index, critter);
+    logger.info("PID {} uses script_index: {} (custom)", critter->pid, critter->scriptIndex);
+  }
+}
 
     fallout::Object* spawn(int pid, int tile, const CritterLuaSpawnParams& params) {
         fallout::Object* critter = create(pid, tile, params);

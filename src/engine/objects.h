@@ -5,6 +5,8 @@
 #include "ck_api.h"
 #include "engine/maps.h"
 
+#include <functional>
+
 namespace fallout {
 struct Object;
 
@@ -32,6 +34,12 @@ inline bool hex_grid_tile_is_valid(int tile) {
 
 int type(int pid);
 int type(fallout::Object* object);
+
+void for_each_at(int elevation, int tile, std::function<void(fallout::Object*)> fn);
+
+bool is_item(fallout::Object* object);
+bool is_critter(fallout::Object* object);
+bool is_egg(fallout::Object* object);
 
 fallout::Rotation rotation(fallout::Object* object);
 fallout::Rotation rotation(int rotation);
