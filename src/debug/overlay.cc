@@ -21,13 +21,6 @@ int current_map_id();
 }
 
 namespace fallout {
-enum Rotation : int;
-
-struct Object;
-struct Rect;
-
-extern Object* gDude;
-
 void mouseGetPosition(int* out_x, int* out_y);
 void inputEventQueueReset();
 void keyboardReset();
@@ -237,7 +230,6 @@ static void mode_main_toggle_hidden_in_rect() {
 	if (!rect.is_valid()) return;
 
 	_area_visibility_switch = !_area_visibility_switch;
-
 	ck_landscape_toggle_visibility_in_rect(rect, _area_visibility_switch);
 
 	_needs_refresh = true;
