@@ -1,37 +1,33 @@
 #ifndef CK_RENDERING_H
 #define CK_RENDERING_H
 
-#include "ck_api.h"
-#include "experimental/hw_sdl/overlay_batch.h"
+#include <cstdint>
 #include <vector>
 
 namespace fallout {
-	struct Rect;
+struct Rect;
 }
 
-enum class CkRenderLayer {
-    Floor,
-    Roof
-};
+enum class CkRenderLayer { Floor, Roof };
 
 struct CkSceneryInstance {
-    int tile;
-    int offset_y = 0;
-    int fid = -1;
-    fallout::hwSdl::overlay::OverlaySpriteId gpuId = fallout::hwSdl::overlay::kInvalidSpriteId;
+  int tile;
+  int offset_y = 0;
+  int fid = -1;
+  uint64_t gpu_id = 0;
 
-    const char* mod_id;
+  const char* mod_id;
 };
 
 struct CkTileInstance {
-    int tile;
-    int offset_y = 0;
-    int fid = -1;
-    int roof_block_id = -1;
-    int flags = 0;
-    fallout::hwSdl::overlay::OverlaySpriteId gpuId = fallout::hwSdl::overlay::kInvalidSpriteId;
+  int tile;
+  int offset_y = 0;
+  int fid = -1;
+  int roof_block_id = -1;
+  int flags = 0;
+  uint64_t gpu_id = 0;
 
-    const char* mod_id;
+  const char* mod_id;
 };
 
 extern std::vector<CkSceneryInstance> gScenery;

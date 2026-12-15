@@ -6,12 +6,15 @@
 #include "fallout2-ce/light.h"
 #include "fallout2-ce/tile.h"
 #include "fallout2-ce/experimental/hw_sdl/gpu.h"
+#include "fallout2-ce/experimental/hw_sdl/overlay_batch.h"
 
 #include "system/rendering.h"
 #include "runtime/mods.h"
 
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_rendering.cc"};
+
+using namespace fallout::hwSdl::overlay;
 
 std::vector<CkSceneryInstance> gScenery;
 std::vector<CkSceneryInstance> gRoofScenery;
@@ -20,85 +23,78 @@ std::vector<CkTileInstance> gTiles;
 std::vector<CkTileInstance> gRoofTiles;
 
 namespace {
-    using namespace fallout::hwSdl::overlay;
+OverlayBatchId _floor_batch = kInvalidBatchId;
+OverlayBatchId _roof_batch = kInvalidBatchId;
 
-    OverlayBatchId gFloorOverlayBatch = kInvalidBatchId;
-    OverlayBatchId gRoofOverlayBatch  = kInvalidBatchId;
+OverlayBatchId ensureFloorBatch() {
+  if (_floor_batch == kInvalidBatchId) {
+    _floor_batch = createBatch(RenderStage::PostFloor);
+  }
 
-    OverlayBatchId ensureFloorBatch()
-    {
-        if (gFloorOverlayBatch == kInvalidBatchId) {
-            gFloorOverlayBatch = createBatch(RenderStage::PostFloor);
-        }
-        return gFloorOverlayBatch;
-    }
-
-    OverlayBatchId ensureRoofBatch()
-    {
-        if (gRoofOverlayBatch == kInvalidBatchId) {
-            gRoofOverlayBatch = createBatch(RenderStage::PostRoof);
-        }
-        return gRoofOverlayBatch;
-    }
+  return _floor_batch;
 }
 
+OverlayBatchId ensureRoofBatch() {
+  if (_roof_batch == kInvalidBatchId) {
+    _roof_batch = createBatch(RenderStage::PostRoof);
+  }
+
+  return _roof_batch;
+}
 
 struct CachedArt {
-    fallout::Art* art = nullptr;
-    fallout::CacheEntry* cacheEntry = nullptr;
-    int width = 0;
-    int height = 0;
-    unsigned char* frameData = nullptr;
+  fallout::Art* art = nullptr;
+  fallout::CacheEntry* cacheEntry = nullptr;
+  int width = 0;
+  int height = 0;
+  unsigned char* frameData = nullptr;
 };
 
-// global texture cache
-static std::unordered_map<int, CachedArt> gArtCache;
+std::unordered_map<int, CachedArt> _art_cache;
 
-static const CachedArt* get_or_cache_art(int fid) {
-    auto it = gArtCache.find(fid);
-    if (it != gArtCache.end()) return &(it->second);
+const CachedArt* get_or_cache_art(int fid) {
+  auto it = _art_cache.find(fid);
+  if (it != _art_cache.end()) return &(it->second);
 
-    fallout::CacheEntry* entry = nullptr;
-    fallout::Art* art = fallout::artLock(fallout::FrmId(fid), &entry);
+  fallout::CacheEntry* entry = nullptr;
+  fallout::Art* art = fallout::artLock(fallout::FrmId(fid), &entry);
 
-    if (art == nullptr) return nullptr;
+  if (art == nullptr) return nullptr;
 
-    CachedArt cached;
-    cached.art = art;
-    cached.cacheEntry = entry;
-    cached.width = fallout::artGetWidth(art, 0, static_cast<fallout::Rotation>(0));
-    cached.height = fallout::artGetHeight(art, 0, static_cast<fallout::Rotation>(0));
-    cached.frameData = fallout::artGetFrameData(art, 0, static_cast<fallout::Rotation>(0));
+  CachedArt cached;
+  cached.art = art;
+  cached.cacheEntry = entry;
+  cached.width = fallout::artGetWidth(art, 0, static_cast<fallout::Rotation>(0));
+  cached.height = fallout::artGetHeight(art, 0, static_cast<fallout::Rotation>(0));
+  cached.frameData = fallout::artGetFrameData(art, 0, static_cast<fallout::Rotation>(0));
 
-    gArtCache[fid] = cached;
-    return &gArtCache[fid];
+  _art_cache[fid] = cached;
+  return &_art_cache[fid];
 }
 
-static void blit_sub_buffer(const unsigned char* pixels, int src_width, int dest_x, int dest_y, int width, int height, fallout::Rect* screen_rect) {
-    fallout::Rect artRect;
-    artRect.left   = dest_x;
-    artRect.top    = dest_y;
-    artRect.right  = dest_x + width - 1;
-    artRect.bottom = dest_y + height - 1;
+void blit_sub_buffer(const unsigned char* pixels, int src_width, int dest_x, int dest_y, int width, int height,
+    fallout::Rect* screen_rect) {
+  fallout::Rect artRect;
+  artRect.left = dest_x;
+  artRect.top = dest_y;
+  artRect.right = dest_x + width - 1;
+  artRect.bottom = dest_y + height - 1;
 
-    fallout::Rect intersection;
-    // out of screen
-    if (fallout::rectIntersection(&artRect, screen_rect, &intersection) == -1) return;
+  fallout::Rect intersection;
+  // out of screen
+  if (fallout::rectIntersection(&artRect, screen_rect, &intersection) == -1) return;
 
-    // src buf offset
-    const unsigned char* src = pixels + src_width * (intersection.top - dest_y) + (intersection.left - dest_x);
+  // src buf offset
+  const unsigned char* src = pixels + src_width * (intersection.top - dest_y) + (intersection.left - dest_x);
 
-    int light = fallout::lightGetAmbientIntensity();
+  int light = fallout::lightGetAmbientIntensity();
 
-    fallout::_dark_trans_buf_to_buf(
-        const_cast<unsigned char*>(src),
-        fallout::rectGetWidth(&intersection), fallout::rectGetHeight(&intersection), src_width,
-        fallout::tileGetWindowBuffer(),
-        intersection.left, intersection.top,
-        fallout::tileGetWindowPitch(),
-        light
-    );
+  fallout::_dark_trans_buf_to_buf(const_cast<unsigned char*>(src), fallout::rectGetWidth(&intersection),
+      fallout::rectGetHeight(&intersection), src_width, fallout::tileGetWindowBuffer(),
+      intersection.left, intersection.top, fallout::tileGetWindowPitch(), light);
 }
+} // namespace
+
 
 static inline bool is_tile_visible(int screenX, int screenY, const fallout::Rect* rect, int paddingX, int paddingY) {
     return screenX >= (rect->left - paddingX) && screenX <= (rect->right + paddingX) &&
@@ -106,12 +102,12 @@ static inline bool is_tile_visible(int screenX, int screenY, const fallout::Rect
 }
 
 void ck_rendering_clear_art_cache() {
-    for (auto &[fid, cached] : gArtCache) {
+    for (auto &[fid, cached] : _art_cache) {
         if (cached.cacheEntry) {
             fallout::artUnlock(cached.cacheEntry);
         }
     }
-    gArtCache.clear();
+    _art_cache.clear();
     // ck::assets::clear();
 }
 
@@ -240,6 +236,7 @@ static int ck_rendering_scenery(fallout::Rect* rect, const std::vector<CkScenery
 }
 
 namespace ck::rendering {
+
     void update_roof_visibility() {
         if (fallout::gDude == nullptr || gRoofTiles.empty()) return;
 
@@ -266,11 +263,11 @@ namespace ck::rendering {
                     tile_instance.flags &= ~fallout::ObjectFlags::OBJECT_HIDDEN;
                 }
 
-                if (gpu_active && gRoofOverlayBatch != kInvalidBatchId && tile_instance.gpuId != kInvalidSpriteId) {
+                if (gpu_active && _roof_batch != kInvalidBatchId && tile_instance.gpu_id != kInvalidSpriteId) {
                     OverlaySpriteDesc desc;
-                    if (fallout::hwSdl::overlay::getSprite(gRoofOverlayBatch, tile_instance.gpuId, desc)) {
+                    if (fallout::hwSdl::overlay::getSprite(_roof_batch, tile_instance.gpu_id, desc)) {
                         desc.hidden = should_hide;
-                        fallout::hwSdl::overlay::updateSprite(gRoofOverlayBatch, tile_instance.gpuId, desc);
+                        fallout::hwSdl::overlay::updateSprite(_roof_batch, tile_instance.gpu_id, desc);
                     }
                 }
 
@@ -291,7 +288,7 @@ namespace ck::rendering {
         desc.anchor = AnchorMode::TileTopLeft;
         desc.hidden = (instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
 
-        instance.gpuId = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
+        instance.gpu_id = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
     }
 
     void register_scenery_gpu(CkSceneryInstance &instance, bool isRoof) {
@@ -303,7 +300,7 @@ namespace ck::rendering {
         desc.offsetY = instance.offset_y;
         desc.anchor = AnchorMode::HexBottomCenter;
 
-        instance.gpuId = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
+        instance.gpu_id = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
     }
 
     void clear_for_mod(const char *mod_id) {
@@ -314,19 +311,19 @@ namespace ck::rendering {
             std::erase_if(vec, [mod_id_ptr, batchId](auto &instance) {
                 if (instance.mod_id != mod_id_ptr) return false;
 
-                if (batchId != kInvalidBatchId && instance.gpuId != kInvalidSpriteId) {
-                    fallout::hwSdl::overlay::removeSprite(batchId, instance.gpuId);
-                    instance.gpuId = kInvalidSpriteId;
+                if (batchId != kInvalidBatchId && instance.gpu_id != kInvalidSpriteId) {
+                    fallout::hwSdl::overlay::removeSprite(batchId, instance.gpu_id);
+                    instance.gpu_id = kInvalidSpriteId;
                 }
 
                 return true;
             });
         };
 
-        erase_mod_items(gScenery, gFloorOverlayBatch);
-        erase_mod_items(gTiles, gFloorOverlayBatch);
-        erase_mod_items(gRoofScenery, gRoofOverlayBatch);
-        erase_mod_items(gRoofTiles, gRoofOverlayBatch);
+        erase_mod_items(gScenery, _floor_batch);
+        erase_mod_items(gTiles, _floor_batch);
+        erase_mod_items(gRoofScenery, _roof_batch);
+        erase_mod_items(gRoofTiles, _roof_batch);
 
         refresh();
     }
@@ -350,8 +347,8 @@ namespace ck::rendering {
         clear_vector(gRoofScenery);
         clear_vector(gRoofTiles);
 
-        if (gFloorOverlayBatch != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(gFloorOverlayBatch);
-        if (gRoofOverlayBatch  != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(gRoofOverlayBatch);
+        if (_floor_batch != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(_floor_batch);
+        if (_roof_batch  != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(_roof_batch);
 
 
         ck_rendering_clear_art_cache();
