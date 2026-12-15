@@ -46,7 +46,7 @@ timers.generate_timer_id = function(mod_id)
 end
 
 local function exec_timer_callbacks(mod_id, callbacks)
-  return ck.common.exec_with_mod_context(mod_id, callbacks)
+  return ck.mods.exec_with_context(mod_id, callbacks)
 end
 
 -- removes timer from categories (timers.categories) (flat list)

@@ -38,6 +38,9 @@ bool camera_position_allowed(int tile);
 
 int mvar(int index);
 void set_mvar(int index, int value);
+
+bool tile_is_blocked(int tile, int elevation);
+int find_free_tile_around(int tile, int elevation);
 } // namespace ck::map
 
 void ck_map_add_scenery(int fid, int tile);

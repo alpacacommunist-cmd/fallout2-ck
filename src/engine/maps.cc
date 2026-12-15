@@ -76,8 +76,31 @@ void set_mvar(int index, int value) {
   if (fallout::gMapLocalVars == nullptr || index < 0 || index >= fallout::gMapLocalVarsLength) return;
   fallout::gMapLocalVars[index] = value;
 }
-} // namespace ck::map
 
+bool tile_is_blocked(int tile, int elevation) {
+	fallout::Object* blocker = ck::object::blocker_at(tile, elevation);
+
+	return blocker != nullptr;
+}
+
+int find_free_tile_around(int tile, int elevation) {
+  const int radius = 3;
+
+  int new_tile = -1;
+  for (int direction = 0; direction < 6; direction++) {
+    for (int distance = 1; distance <= radius; distance++) {
+      int _tile = fallout::tileGetTileInDirection(tile, ck::object::rotation(direction), distance);
+
+      if (!ck::object::hex_grid_tile_is_valid(_tile)) continue;
+      if (ck::map::tile_is_blocked(_tile, elevation)) continue;
+
+      new_tile = _tile;
+    }
+  }
+
+  return new_tile;
+}
+} // namespace ck::map
 
 void ck_map_add_scenery(int fid, int tile) {
     ck_rendering_add_scenery(fid, tile, CkRenderLayer::Floor, 0);
@@ -101,16 +124,20 @@ void ck_map_add_tile_fid(int fid, int tile) { ck_map_add_tile(fid, tile); }
 void ck_map_add_roof_tile_fid(int fid, int tile, int roof_block_id ) { ck_map_add_roof_tile(fid, tile, roof_block_id); }
 
 int ck_map_register_object(int pid, int tile) {
-    fallout::Object* object = ck_object_create(pid, tile);
+    fallout::Object* object = ck::object::create(pid);
+
     if (object == nullptr) return -1;
+    if (!ck::object::set_location(object, tile, ck::map::elevation())) return -1;
 
     int object_id = ck::registry::created::add(object, nullptr, ck::mods::current_mod_id());
     return object_id;
 }
 
 int ck_map_create_blocker_at(int tile) {
-    fallout::Object* object = ck_object_create(ck::object::blocker_pid, tile);
+    fallout::Object* object = ck::object::create(ck::object::blocker_pid);
+
     if (object == nullptr) return -1;
+    if (!ck::object::set_location(object, tile, ck::map::elevation())) return -1;
 
     int object_id = ck::registry::created::add(object, nullptr, ck::mods::current_mod_id());
     return object_id;
@@ -124,4 +151,4 @@ void map_set_mvar(int index, int value) {
   ck::map::set_mvar(index, value);
 }
 
-bool ck_tile_is_blocked(int tile, int elevation) { return ck_object_blocking(tile, elevation); }
+bool ck_tile_is_blocked(int tile, int elevation) { return ck::map::tile_is_blocked(tile, elevation); }

@@ -8,7 +8,6 @@
 #include "object/critter/ck_critter.h"
 #include "engine/objects.h"
 #include "engine/scripts.h"
-#include "game/common.h"
 
 #include "fallout2-ce/animation.h"
 
@@ -23,70 +22,74 @@ namespace ck::stats {
 }
 
 namespace fallout {
-    extern Object* gDude;
+enum Hand : int {
+  HAND_LEFT,
+  HAND_RIGHT,
+  HAND_COUNT,
+};
+int inventoryEquipFunc(Object* critter, Object* item, Hand hand, bool animate);
 
-    enum Hand : int { HAND_LEFT, HAND_RIGHT, HAND_COUNT, };
-    int inventoryEquipFunc(Object* critter, Object* item, Hand hand, bool animate);
+void _combat_ai(Object* a1, Object* a2);
+Object* _ai_search_inven_weap(Object* critter, bool checkRequiredActionPoints, Object* defender);
+bool _combatai_want_to_join(Object* a1);
+void _combat_turn_run();
 
-	void _combat_ai(Object* a1, Object* a2);
-    Object* _ai_search_inven_weap(Object* critter, bool checkRequiredActionPoints, Object* defender);
-	bool _combatai_want_to_join(Object* a1);
-    void _combat_turn_run();
+Object* objectFindFirstAtLocation(int elevation, int tile);
+Object* objectFindNextAtLocation();
 
-    Object* objectFindFirstAtLocation(int elevation, int tile);
-    Object* objectFindNextAtLocation();
+WeaponAnimation weaponGetAnimationCode(Object* weapon);
+} // namespace fallout
 
-    WeaponAnimation weaponGetAnimationCode(Object* weapon);
+namespace {
+static fallout::Object* create(int pid, int tile, const CritterLuaSpawnParams& params) {
+  // Check if state json exists for given tag
+  ck::proxy::ObjectState state = ck::proxy::get_object_state(ck::map::id(), params.tag);
+
+  int rotation = params.rotation;
+  if (state.tile != -1) tile = state.tile;
+  if (state.rotation != -1) rotation = state.rotation;
+
+  fallout::Object* critter = ck::object::create(pid);
+
+  if (critter != nullptr) {
+    if (!ck::object::set_location(critter, tile, ck::map::elevation())) return nullptr;
+
+    Proto* proto = ck::proto::registry::get(pid);
+    if (proto) critter->scriptIndex = proto->get_sid();
+
+    fallout::Rotation fallout_rotation = ck::object::rotation(rotation);
+    if (fallout_rotation != fallout::Rotation::ROTATION_INVALID) critter->rotation = fallout_rotation;
+
+    if (state.hp > 0) ck::stats::critter_adjust_hp(critter, state.hp);
+
+    if (state.injuries != 0) {
+      critter->data.critter.combat.results |= static_cast<fallout::Dam>(state.injuries);
+    }
+
+    return critter;
+  }
+
+  return nullptr;
 }
 
+void handle_dead_critter_spawn(int id, int pid, int tile, int elevation = fallout::gElevation) {
+  fallout::Object* corpse = ck::object::find_id_at(tile, elevation, id);
+
+  // Mod specifies custom name/description (for look_at/examine).
+  // Assign allocated pid to cid to enable custom messages (temp workaround)
+  // critter.cc (critterGetName(Object* obj)
+  if (corpse != nullptr) {
+    logger.debug("Critter {} is dead, corpse found (pid is written to object->`cid`)", pid);
+
+    corpse->cid = pid;
+  } else {
+    // TODO: remove from state.db (if respawn)
+    logger.debug("Removing respawning critter from state.db: {} (dead, corpse not found)", pid);
+  }
+}
+} // namespace
+
 namespace ck::critter {
-	static fallout::Object* create(int pid, int tile, const CritterLuaSpawnParams& params) {
-        // std::string tag = params.tag;
-        int map_id = game::common::current_map_id();
-
-        // Check if state json exists for given tag
-		proxy::ObjectState state = proxy::get_object_state(map_id, params.tag);
-
-        int rotation = params.rotation;
-        if (state.tile != -1) tile = state.tile;
-        if (state.rotation != -1) rotation = state.rotation;
-
-		fallout::Object* critter = ck_object_create(pid, tile, fallout::gElevation, true);
-
-		if (critter != nullptr) {
-            Proto* proto = ck::proto::registry::get(pid);
-            if (proto) critter->scriptIndex = proto->get_sid();
-
-            fallout::Rotation fallout_rotation = static_cast<fallout::Rotation>(rotation);
-            if (fallout_rotation != fallout::Rotation::ROTATION_INVALID) critter->rotation = fallout_rotation;
-
-            if (state.hp > 0) ck::stats::critter_adjust_hp(critter, state.hp);
-
-            if (state.injuries != 0) {
-                critter->data.critter.combat.results |= static_cast<fallout::Dam>(state.injuries);
-            }
-
-            return critter;
-        }
-
-		return nullptr;
-	}
-
-    static void handle_dead_critter_spawn(int id, int pid, int tile, int elevation = fallout::gElevation) {
-        fallout::Object* corpse = ck::object::find_id_at(tile, elevation, id);
-
-        // Mod specifies custom name/description (for look_at/examine).
-        // Assign allocated pid to cid to enable custom messages (temp workaround)
-        // critter.cc (critterGetName(Object* obj)
-        if (corpse != nullptr) {
-            logger.debug("Critter {} is dead, corpse found (pid is written to object->`cid`)", pid);
-
-            corpse->cid = pid;
-        } else {
-            // TODO: remove from state.db (if respawn)
-            logger.debug("Removing respawning critter from state.db: {} (dead, corpse not found)", pid);
-        }
-    }
 
     void assign_script(fallout::Object* critter, int script_index) {
         // Script index explicitly passed from LUA
@@ -231,10 +234,11 @@ bool ck_critter_process_turn(fallout::Object* critter) {
 }
 
 bool ck_critter_kill(fallout::Object* object) {
-    if (object == nullptr) return false;
-	return ck::critter::kill(object);
+  if (object == nullptr) return false;
+
+  return ck::critter::kill(object);
 }
 
 void ck_critter_handle_dead_critter_spawn(int id, int pid, int tile) {
-    ck::critter::handle_dead_critter_spawn(id, pid, tile);
+    handle_dead_critter_spawn(id, pid, tile);
 }

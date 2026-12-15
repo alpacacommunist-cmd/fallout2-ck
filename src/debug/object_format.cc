@@ -1,6 +1,8 @@
 #include "engine/objects.h"
 #include "debug/object_format.h"
 
+#include "fallout2-ce/obj_types.h"
+
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_debug_object_format.cc"};
 

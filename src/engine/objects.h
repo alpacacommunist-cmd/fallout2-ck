@@ -5,9 +5,9 @@
 #include "ck_api.h"
 #include "engine/maps.h"
 
-#include "fallout2-ce/obj_types.h"
-
 namespace fallout {
+struct Object;
+
 enum Rotation : int;
 extern Object* gEgg;
 extern Object* gDude;
@@ -17,7 +17,6 @@ Object* objectFindNextAtLocation();
 char* objectGetName(Object* obj);
 int tileGetTileInDirection(int tile, Rotation rotation, int distance);
 } // namespace fallout
-
 
 namespace ck::object {
 constexpr int blocker_pid=0x2000158;  // dummy collision object
@@ -31,16 +30,27 @@ inline bool hex_grid_tile_is_valid(int tile) {
   return tile >= 0 && tile < hex_grid_size;
 }
 
+int type(int pid);
+int type(fallout::Object* object);
+
 fallout::Rotation rotation(fallout::Object* object);
 fallout::Rotation rotation(int rotation);
+
+char* name(fallout::Object* object);
 int tile(fallout::Object* object);
 int pid(fallout::Object* object);
+int fid(fallout::Object* object);
 int sid(fallout::Object* object);
 int id(fallout::Object* object);
 int script_index(fallout::Object* object);
+unsigned int flags(fallout::Object* object);
 
 void set_hidden(fallout::Object* object);
 void unset_hidden(fallout::Object* object);
+
+fallout::Object* blocker_at(int tile, int elevation);
+bool set_location(fallout::Object* object, int tile, int elevation);
+fallout::Object* create(int pid);
 
 void remove_at(int tile);
 void destroy_at(int tile);
@@ -48,20 +58,10 @@ void destroy_at(int tile);
 int find_at(int tile, fallout::Object** buffer, int max_count);
 int find_by_pid(int pid, fallout::Object** buffer, int max_count);
 fallout::Object* find_id_at(int tile, int elevation, int id);
-
-int type(int pid);
-int type(fallout::Object* object);
 } // namespace ck::object
 
-bool ck_object_blocking(int tile, int elevation = fallout::gElevation);
-
-fallout::Object* ck_object_create(int pid, int tile, int elevation = fallout::gElevation, bool search_free_tile = false);
-fallout::Object* ck_object_create_at(int fid, int tile);
-
-void ck_object_remove(fallout::Object* obj);
+void ck_object_remove(fallout::Object* object);
 void ck_object_remove_blocker_at(int tile);
-
-void ck_object_create_blocker_at(int tile);
 
 CK_API void ck_object_remove_at(int tile);
 
