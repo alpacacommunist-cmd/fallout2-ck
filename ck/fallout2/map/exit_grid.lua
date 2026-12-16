@@ -1,25 +1,23 @@
 local ffi = require("ffi")
 local geometry = require('ck.fallout2.map.geometry')
 
-local C = ffi.C
-
 local exit_grid = {}
 
-exit_grid.first_pid = C.ck_proto_first_exit_grid_pid
-exit_grid.last_pid  = C.ck_proto_last_exit_grid_pid
+exit_grid.first_pid = ffi.C.game_exit_grid_pid_first()
+exit_grid.last_pid  = ffi.C.game_exit_grid_pid_last()
 
 exit_grid.styles = {
-    FIRST = exit_grid.first_pid(),
-    LAST  = exit_grid.last_pid(),
+  FIRST = exit_grid.first_pid,
+  LAST  = exit_grid.last_pid,
 
-    STYLE_0 = exit_grid.first_pid() + 0, -- east
-    STYLE_1 = exit_grid.first_pid() + 1, -- west
-    STYLE_2 = exit_grid.first_pid() + 2, -- north
-    STYLE_3 = exit_grid.first_pid() + 3, -- south
-    STYLE_4 = exit_grid.first_pid() + 4,
-    STYLE_5 = exit_grid.first_pid() + 5,
-    STYLE_6 = exit_grid.first_pid() + 6,
-    STYLE_7 = exit_grid.first_pid() + 7,
+  STYLE_0 = exit_grid.first_pid + 0, -- east
+  STYLE_1 = exit_grid.first_pid + 1, -- west
+  STYLE_2 = exit_grid.first_pid + 2, -- north
+  STYLE_3 = exit_grid.first_pid + 3, -- south
+  STYLE_4 = exit_grid.first_pid + 4,
+  STYLE_5 = exit_grid.first_pid + 5,
+  STYLE_6 = exit_grid.first_pid + 6,
+  STYLE_7 = exit_grid.first_pid + 7,
 }
 
 exit_grid.style_shifts = {
@@ -27,9 +25,9 @@ exit_grid.style_shifts = {
     [4] = 0, [5] = 4, [6] = 1, [7] = 3
 }
 
-exit_grid.create_in_rect  = C.ck_landscape_create_exit_grid_in_rect
-exit_grid.create_at_tile  = C.ck_landscape_create_exit_grid_at_tile
-exit_grid.destroy_in_rect = C.ck_landscape_destroy_exit_grid_in_rect
+exit_grid.create_in_rect  = ffi.C.ck_landscape_create_exit_grid_in_rect
+exit_grid.create_at_tile  = ffi.C.ck_landscape_create_exit_grid_at_tile
+exit_grid.destroy_in_rect = ffi.C.ck_landscape_destroy_exit_grid_in_rect
 
 function exit_grid.spawn_in_rect(t1, t2, t3, t4, config)
     -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }

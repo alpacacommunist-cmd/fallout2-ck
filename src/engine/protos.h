@@ -4,80 +4,82 @@
 #include <cstring>
 
 namespace ck::proto {
-    struct ItemView;
-    struct CritterView;
+extern const int exit_grid_pid_first;
+extern const int exit_grid_pid_last;
 
-    struct Proto {
-        ItemView as_item();
-        CritterView as_critter();
+struct ItemView;
+struct CritterView;
 
-        void *fallout_proto_ptr = nullptr;
+struct Proto {
+  ItemView as_item();
+  CritterView as_critter();
 
-        int source_pid = -1;
-        int source_fid = -1;
-        int source_sid = -1;
+  void* fallout_proto_ptr = nullptr;
 
-        int pid = -1;
-        int object_type = -1;
+  int source_pid = -1;
+  int source_fid = -1;
+  int source_sid = -1;
 
-        const char* mod_id;
-        std::string lua_tag;
+  int pid = -1;
+  int object_type = -1;
 
-        Proto() = default;
-        ~Proto();
+  const char* mod_id;
+  std::string lua_tag;
 
-        // Procs
-        std::array<uint8_t, 28> allowed_procs{};
+  Proto() = default;
+  ~Proto();
 
-        void set_allowed_procs(const uint8_t* procs) {
-            bool any = false;
-            for (size_t index = 0; index < allowed_procs.size(); ++index) {
-                allowed_procs[index] = procs[index] ? 1 : 0;
+  // Procs
+  std::array<uint8_t, 28> allowed_procs{};
 
-                if (allowed_procs[index]) any = true;
-            }
+  void set_allowed_procs(const uint8_t* procs) {
+    bool any = false;
+    for (size_t index = 0; index < allowed_procs.size(); ++index) {
+      allowed_procs[index] = procs[index] ? 1 : 0;
 
-            has_custom_procs = any;
-        }
+      if (allowed_procs[index]) any = true;
+    }
 
-        bool is_proc_allowed(int proc) const {
-            if (proc < 0 || proc >= static_cast<int>(allowed_procs.size())) return false;
-            return allowed_procs[proc] != 0;
-        }
+    has_custom_procs = any;
+  }
 
-        bool has_custom_procs = false;
+  bool is_proc_allowed(int proc) const {
+    if (proc < 0 || proc >= static_cast<int>(allowed_procs.size())) return false;
+    return allowed_procs[proc] != 0;
+  }
 
-        // Generic
-        void set_fid(int fid);
-        void set_sid(int sid);
-        int get_sid() const;
-        int get_fid() const;
-        int get_msg_id() const;
-        int packed_pid() const;
-    };
+  bool has_custom_procs = false;
 
-    struct ItemView {
-        Proto &proto;
+  // Generic
+  void set_fid(int fid);
+  void set_sid(int sid);
+  int get_sid() const;
+  int get_fid() const;
+  int get_msg_id() const;
+  int packed_pid() const;
+};
 
-        void set_price(int cost);
-        void set_weight(int weight);
-        void set_inventory_fid(int fid);
-        void set_can_use(bool can_use);
-    };
+struct ItemView {
+  Proto& proto;
 
-    struct CritterView {
-        Proto &proto;
+  void set_price(int cost);
+  void set_weight(int weight);
+  void set_inventory_fid(int fid);
+  void set_can_use(bool can_use);
+};
 
-        void set_team(int team_num);
-        void set_ai(int ai_packet);
-        int get_skill(int skill_id);
-        int set_skill(int skill_id, int value);
-        int get_base_stat(int stat_id);
-        int set_base_stat(int stat_id, int value);
-    };
+struct CritterView {
+  Proto& proto;
 
-    int type(int pid);
-    int packed_pid(int pid, int object_type);
-    int allocate(int source_pid, int assigned_pid, Proto& proto);
-} // namespace proto
+  void set_team(int team_num);
+  void set_ai(int ai_packet);
+  int get_skill(int skill_id);
+  int set_skill(int skill_id, int value);
+  int get_base_stat(int stat_id);
+  int set_base_stat(int stat_id, int value);
+};
 
+int type(int pid);
+int packed_pid(int pid, int object_type);
+int allocate(int source_pid, int assigned_pid, Proto& proto);
+} // namespace ck::proto

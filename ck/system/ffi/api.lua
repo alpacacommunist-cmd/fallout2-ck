@@ -284,8 +284,8 @@ ffi.cdef[[
   void ck_map_batch_clear(const CkFFIClear* tiles, int count);
 
   // --- Exit Grid ---
-  int ck_proto_first_exit_grid_pid();
-  int ck_proto_last_exit_grid_pid();
+  int game_exit_grid_pid_first();
+  int game_exit_grid_pid_last();
 
   typedef struct {
     int target_map;

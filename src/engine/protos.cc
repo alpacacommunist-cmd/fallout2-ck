@@ -29,6 +29,9 @@ int protoGetProto(const ProtoId& protoId, Proto** protoPtr);
 } // namespace fallout
 
 namespace ck::proto {
+const int exit_grid_pid_first = fallout::ProtoId(fallout::MiscProtoTypeId::FirstExitGrid).pid();
+const int exit_grid_pid_last = fallout::ProtoId(fallout::MiscProtoTypeId::LastExitGrid).pid();
+
 [[nodiscard]] static inline ::fallout::ItemProto* as_item(void* ptr) {
   return reinterpret_cast<::fallout::ItemProto*>(ptr);
 }

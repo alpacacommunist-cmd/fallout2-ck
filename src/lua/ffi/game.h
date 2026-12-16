@@ -34,3 +34,7 @@ CK_API void game_dialogs_add_option(const char* text, int reaction);
 CK_API int game_dialogs_go();
 CK_API void game_dialogs_exit();
 CK_API void game_dialogs_close_ui();
+
+// Map Edit
+CK_API int game_exit_grid_pid_first();
+CK_API int game_exit_grid_pid_last();

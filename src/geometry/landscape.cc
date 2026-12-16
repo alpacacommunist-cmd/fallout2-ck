@@ -1,8 +1,10 @@
 #include "engine/objects.h"
+#include "engine/protos.h"
 #include "geometry/geometry.h"
 #include "geometry/landscape.h"
 #include "runtime/mods.h"
 #include "runtime/objects_registry/registry.h"
+#include "game/map_edit.h"
 
 #include "fallout2-ce/proto_types.h"
 
@@ -10,39 +12,27 @@
 static constexpr logging::Context logger{"geometry/landscape.cc"};
 
 void ck_landscape_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
-  rect.for_each_tile([visible](int tile) {
-    ck::object::for_each_at(ck::map::elevation(), tile, [visible](fallout::Object* object) {
-      if (!ck::object::is_critter(object) && !ck::object::is_egg(object)) {
-        if (visible) {
-          ck::registry::deleted::remove(object);
-        } else {
-          ck::registry::deleted::add(object);
-        }
-      }
-    });
-  });
+  ck::map::edit::toggle_visibility_in_rect(rect, visible);
 }
 
 // FFI
-int ck_proto_first_exit_grid_pid()  { return fallout::ProtoId(fallout::MiscProtoTypeId::FirstExitGrid).pid(); }
-int ck_proto_last_exit_grid_pid()   { return fallout::ProtoId(fallout::MiscProtoTypeId::LastExitGrid).pid(); }
 
 void ck_landscape_destroy_exit_grid_in_rect(int left, int right, int top, int bottom) {
-    std::vector<int> tiles = { left, right, top, bottom };
-    HexRect rect = geometry_build_rect_from_points(tiles);
-    if (!rect.is_valid()) return;
+  std::vector<int> tiles = {left, right, top, bottom};
+  HexRect rect = geometry_build_rect_from_points(tiles);
+  if (!rect.is_valid()) return;
 
-    rect.for_each_tile([](int tile) {
-        fallout::Object* obj = fallout::objectFindFirstAtLocation(ck::map::elevation(), tile);
-        while (obj != nullptr) {
-            fallout::Object* next_obj = fallout::objectFindNextAtLocation();
+  rect.for_each_tile([](int tile) {
+    fallout::Object* obj = fallout::objectFindFirstAtLocation(ck::map::elevation(), tile);
+    while (obj != nullptr) {
+      fallout::Object* next_obj = fallout::objectFindNextAtLocation();
 
-            if (obj->pid >= ck_proto_first_exit_grid_pid() && obj->pid <= ck_proto_last_exit_grid_pid()) {
-				ck::registry::deleted::add(obj);
-            }
-            obj = next_obj;
-        }
-    });
+      if (obj->pid >= ck::proto::exit_grid_pid_first && obj->pid <= ck::proto::exit_grid_pid_last) {
+        ck::registry::deleted::add(obj);
+      }
+      obj = next_obj;
+    }
+  });
 }
 
 void ck_landscape_create_exit_grid_in_rect(int t1, int t2, int t3, int t4, int pid, CKExitGridData data) {

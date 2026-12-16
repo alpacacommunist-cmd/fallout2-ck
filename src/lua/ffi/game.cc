@@ -1,6 +1,7 @@
 #include "lua/ffi/game.h"
 #include "game/time.h"
 #include "game/dialogs.h"
+#include "engine/protos.h"
 
 using namespace ck::game;
 
@@ -85,4 +86,13 @@ void game_dialogs_exit() {
 
 void game_dialogs_close_ui() {
   ck::game::dialogs::close_ui();
+}
+
+// Map edit
+int game_exit_grid_pid_first() {
+ return ck::proto::exit_grid_pid_first; 
+}
+
+int game_exit_grid_pid_last() {
+ return ck::proto::exit_grid_pid_first; 
 }

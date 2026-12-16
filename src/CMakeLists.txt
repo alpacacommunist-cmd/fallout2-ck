@@ -20,6 +20,7 @@ set(CORE_SOURCES
     game/common.cc
     game/time.cc
     game/dialogs.cc
+    game/map_edit.cc
 
     utils/utils.cc
     utils/log.cc
