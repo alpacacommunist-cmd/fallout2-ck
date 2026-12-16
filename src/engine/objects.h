@@ -21,15 +21,22 @@ int tileGetTileInDirection(int tile, Rotation rotation, int distance);
 } // namespace fallout
 
 namespace ck::object {
+struct ExitGridParams {
+  int target_tile;
+  int target_map;
+  int target_elevation;
+  int target_rotation;
+};
+
+extern const int exit_grid_pid_first;
+extern const int exit_grid_pid_last;
+
 constexpr int blocker_pid=0x2000158;  // dummy collision object
 constexpr int blocker_fid=0x02000015;
 
 inline constexpr int hex_grid_width = 200;
 inline constexpr int hex_grid_height = 200;
 inline constexpr int hex_grid_size = hex_grid_width * hex_grid_height;
-
-extern const int exit_grid_pid_first;
-extern const int exit_grid_pid_last;
 
 inline bool hex_grid_tile_is_valid(int tile) {
   return tile >= 0 && tile < hex_grid_size;
@@ -45,6 +52,7 @@ bool is_critter(fallout::Object* object);
 bool is_egg(fallout::Object* object);
 bool is_exit_grid(int pid);
 bool is_exit_grid(fallout::Object* object);
+void set_exit_grid_data(fallout::Object* object, const ExitGridParams& params);
 
 fallout::Rotation rotation(fallout::Object* object);
 fallout::Rotation rotation(int rotation);

@@ -5,7 +5,7 @@
 #include <functional>
 
 namespace fallout {
-    int tileGetHexGridWidth();
+int tileGetHexGridWidth();
 }
 
 struct HexRect {

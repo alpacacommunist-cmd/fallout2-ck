@@ -25,14 +25,14 @@ exit_grid.style_shifts = {
     [4] = 0, [5] = 4, [6] = 1, [7] = 3
 }
 
-exit_grid.create_in_rect  = ffi.C.ck_landscape_create_exit_grid_in_rect
-exit_grid.create_at_tile  = ffi.C.ck_landscape_create_exit_grid_at_tile
-exit_grid.destroy_in_rect = ffi.C.ck_landscape_destroy_exit_grid_in_rect
+exit_grid.create_in_rect  = ffi.C.game_create_exit_grid_in_rect
+exit_grid.create_at_tile  = ffi.C.game_create_exit_grid_at_tile
+exit_grid.destroy_in_rect = ffi.C.game_destroy_exit_grid_in_rect
 
 function exit_grid.spawn_in_rect(t1, t2, t3, t4, config)
     -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }
 
-    local grid_data = ffi.new("CKExitGridData")
+    local grid_data = ffi.new("ExitGridParams")
     grid_data.target_map       = config.map
     grid_data.target_tile      = config.tile
     grid_data.target_elevation = config.elevation or 0
@@ -47,7 +47,7 @@ end
 function exit_grid.spawn_at_tile(tile, config)
   -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }
 
-  local grid_data = ffi.new("CKExitGridData")
+  local grid_data = ffi.new("ExitGridParams")
   grid_data.target_map       = config.map
   grid_data.target_tile      = config.tile
   grid_data.target_elevation = config.elevation or 0
@@ -63,7 +63,7 @@ function exit_grid.spawn_in_line(t1, t2, config, thickness)
   -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }
   thickness = thickness or 1
 
-  local grid_data = ffi.new("CKExitGridData")
+  local grid_data = ffi.new("ExitGridParams")
   grid_data.target_map       = config.map
   grid_data.target_tile      = config.tile
   grid_data.target_elevation = config.elevation or 0

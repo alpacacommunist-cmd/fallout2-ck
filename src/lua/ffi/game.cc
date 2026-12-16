@@ -88,14 +88,26 @@ void game_dialogs_close_ui() {
 }
 
 // Map edit
-void game_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
-  ck::map::edit::toggle_visibility_in_rect(rect, visible);
-}
-
 int game_exit_grid_pid_first() {
   return ck::map::edit::exit_grid_pid_first();
 }
 
 int game_exit_grid_pid_last() {
   return ck::map::edit::exit_grid_pid_last();
+}
+
+void game_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
+  ck::map::edit::toggle_visibility_in_rect(rect, visible);
+}
+
+void game_destroy_exit_grid_in_rect(const HexRect& rect) {
+  ck::map::edit::destroy_exit_grid_in_rect(rect);
+}
+
+void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::ExitGridParams& data) {
+  ck::map::edit::create_exit_grid_at_tile(tile, pid, data);
+}
+
+void game_create_exit_grid_in_rect(const HexRect& rect, int pid, const ck::object::ExitGridParams& data) {
+  ck::map::edit::create_exit_grid_in_rect(rect, pid, data);
 }

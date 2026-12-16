@@ -41,6 +41,13 @@ bool is_exit_grid(fallout::Object* object) {
   return is_exit_grid(object->pid);
 }
 
+void set_exit_grid_data(fallout::Object* object, const ExitGridParams& params) {
+  object->data.misc.tile = params.target_tile;
+  object->data.misc.map = static_cast<fallout::Map>(params.target_map);
+  object->data.misc.elevation = static_cast<fallout::MapElevation>(params.target_elevation);
+  object->data.misc.rotation = static_cast<fallout::Rotation>(params.target_rotation);
+}
+
 void for_each_at(int elevation, int tile, std::function<void(fallout::Object*)> fn) {
   fallout::Object* object = fallout::objectFindFirstAtLocation(ck::map::elevation(elevation), tile);
 
