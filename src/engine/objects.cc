@@ -10,6 +10,9 @@
 static constexpr logging::Context logger{"ck_object.cc.cc"};
 
 namespace ck::object {
+const int exit_grid_pid_first = fallout::ProtoId(fallout::MiscProtoTypeId::FirstExitGrid).pid();
+const int exit_grid_pid_last = fallout::ProtoId(fallout::MiscProtoTypeId::LastExitGrid).pid();
+
 int type(int pid) {
   return static_cast<int>(fallout::ProtoId(pid).objectType());
 }
@@ -28,6 +31,14 @@ bool is_critter(fallout::Object* object) {
 
 bool is_egg(fallout::Object* object) {
   return object == fallout::gEgg;
+}
+
+bool is_exit_grid(int pid) {
+  return pid >= exit_grid_pid_first && pid <= exit_grid_pid_last;
+}
+
+bool is_exit_grid(fallout::Object* object) {
+  return is_exit_grid(object->pid);
 }
 
 void for_each_at(int elevation, int tile, std::function<void(fallout::Object*)> fn) {

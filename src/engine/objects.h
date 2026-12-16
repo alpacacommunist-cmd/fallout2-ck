@@ -28,6 +28,9 @@ inline constexpr int hex_grid_width = 200;
 inline constexpr int hex_grid_height = 200;
 inline constexpr int hex_grid_size = hex_grid_width * hex_grid_height;
 
+extern const int exit_grid_pid_first;
+extern const int exit_grid_pid_last;
+
 inline bool hex_grid_tile_is_valid(int tile) {
   return tile >= 0 && tile < hex_grid_size;
 }
@@ -40,6 +43,8 @@ void for_each_at(int elevation, int tile, std::function<void(fallout::Object*)> 
 bool is_item(fallout::Object* object);
 bool is_critter(fallout::Object* object);
 bool is_egg(fallout::Object* object);
+bool is_exit_grid(int pid);
+bool is_exit_grid(fallout::Object* object);
 
 fallout::Rotation rotation(fallout::Object* object);
 fallout::Rotation rotation(int rotation);
@@ -56,8 +61,8 @@ unsigned int flags(fallout::Object* object);
 void set_hidden(fallout::Object* object);
 void unset_hidden(fallout::Object* object);
 
-fallout::Object* blocker_at(int tile, int elevation);
-bool set_location(fallout::Object* object, int tile, int elevation);
+fallout::Object* blocker_at(int tile, int elevation = fallout::gElevation);
+bool set_location(fallout::Object* object, int tile, int elevation= fallout::gElevation);
 fallout::Object* create(int pid);
 
 void remove_at(int tile);

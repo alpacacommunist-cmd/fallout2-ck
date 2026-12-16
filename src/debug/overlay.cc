@@ -4,10 +4,10 @@
 
 #include "system/input/input.h"
 
-#include "geometry/geometry.h"
 #include "geometry/landscape.h"
 #include "engine/objects.h"
 #include "map/ck_map_camera_borders.h"
+#include "game/map_edit.h"
 
 #include "fallout2-ce/game_sound.h"
 #include "fallout2-ce/dbox.h"
@@ -32,11 +32,6 @@ void tileWindowRefresh();
 
 void displayMonitorAddMessage(const char* str);
 
-bool isExitGridAt(int tile, int elevation);
-char* objectGetName(Object* obj);
-Object* _obj_blocking_at(Object* excludeObj, int tile_num, MapElevation elev);
-int objectSetLocation(Object* obj, int tile, MapElevation elevation, Rect* rect);
-
 // svga.cc
 int screenGetWidth();
 int screenGetHeight();
@@ -50,25 +45,27 @@ enum City : int;
 int wmTeleportToArea(City areaIdx);
 } // namespace fallout
 
-static bool _needs_refresh = false;
-static bool _camera_square_drawn = false;
-static bool _area_visibility_switch = true;
-static bool _scan_enabled = false;
+namespace {
+bool _needs_refresh = false;
+bool _camera_square_drawn = false;
+bool _area_visibility_switch = true;
+bool _scan_enabled = false;
 
-// different modes, WIP
 enum class ExportMode { FULL_DUMP, LUA_TILES, COUNT = 2 };
 static ExportMode _export_mode = ExportMode::FULL_DUMP;
 
-static bool ck_is_tile_blocking(int tile) {
-  fallout::Object* blocker =
-      fallout::_obj_blocking_at(nullptr, tile, ck::map::elevation());
-  return blocker != nullptr && ck::object::type(blocker) != fallout::OBJ_TYPE_CRITTER;
+bool is_tile_blocking(int tile) {
+  fallout::Object* blocker = ck::object::blocker_at(tile);
+
+  return blocker != nullptr && !ck::object::is_critter(blocker);
 }
 
-static HexState ck_hex_state_for_tile(int tile) {
-  return ck_is_tile_blocking(tile) ? HexState::BLOCKER : HexState::WALKABLE;
+HexState hex_state_for_tile(int tile) {
+  return is_tile_blocking(tile) ? HexState::BLOCKER : HexState::WALKABLE;
 }
+} // namespace
 
+// different modes, WIP
 static void mode_main_export() {
     std::vector<DebugHex*> selected_hexes = ck::debug::overlay::selected_hexes();
 
@@ -148,7 +145,7 @@ static void mode_main_paint() {
 
     if (isSelectPressed) {
         if (hex == nullptr) {
-            if (ck_is_tile_blocking(currentMouseTile))
+            if (is_tile_blocking(currentMouseTile))
                 ck_debug_overlay_add_hex(currentMouseTile, HexState::TRANSITION);
             else
                 ck_debug_overlay_add_hex(currentMouseTile, HexState::SELECTED);
@@ -165,7 +162,7 @@ static void mode_main_paint() {
     else if (isClearPressed && hex != nullptr) {
         switch (hex->state) {
             case HexState::TRANSITION: hex->switch_to(HexState::BLOCKER); break;
-            case HexState::SELECTED:   hex->switch_to(ck_hex_state_for_tile(hex->tile)); break;
+            case HexState::SELECTED:   hex->switch_to(hex_state_for_tile(hex->tile)); break;
             default: break;
         }
     }
@@ -190,7 +187,7 @@ static void mode_main_dude_scan() {
             if (!fallout::hexGridTileIsValid(tile)) continue;
             if (ck::debug::overlay::get_hex(tile) != nullptr) continue;
 
-            ck_debug_overlay_add_hex(tile, ck_hex_state_for_tile(tile));
+            ck_debug_overlay_add_hex(tile, hex_state_for_tile(tile));
         }
     }
 }
@@ -230,7 +227,7 @@ static void mode_main_toggle_hidden_in_rect() {
 	if (!rect.is_valid()) return;
 
 	_area_visibility_switch = !_area_visibility_switch;
-	ck_landscape_toggle_visibility_in_rect(rect, _area_visibility_switch);
+  ck::map::edit::toggle_visibility_in_rect(rect, _area_visibility_switch);
 
 	_needs_refresh = true;
 }
@@ -279,11 +276,12 @@ static void remove_selected_objects() {
 }
 
 static void ck_teleport_to_tile() {
-	int mouseX, mouseY;
-	fallout::mouseGetPosition(&mouseX, &mouseY);
-	int currentMouseTile = fallout::tileFromScreenXY(mouseX, mouseY, fallout::gElevation);
+	int mouse_x, mouse_y;
+	fallout::mouseGetPosition(&mouse_x, &mouse_y);
 
-	objectSetLocation(fallout::gDude, currentMouseTile, ck::map::elevation(), nullptr);
+	int mouse_tile = fallout::tileFromScreenXY(mouse_x, mouse_y, fallout::gElevation);
+  ck::object::set_location(fallout::gDude, mouse_tile);
+
 	_needs_refresh = true;
 }
 

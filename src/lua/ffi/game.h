@@ -1,12 +1,13 @@
 #pragma once
 
 #include "game/common.h"
+#include "game/map_edit.h"
 
 // GAME category calls
 #include "ck_api.h"
 
 namespace fallout {
-  struct Object;
+struct Object;
 }
 
 // Common
@@ -36,5 +37,6 @@ CK_API void game_dialogs_exit();
 CK_API void game_dialogs_close_ui();
 
 // Map Edit
+CK_API void game_toggle_visibility_in_rect(const HexRect& rect, bool visible);
 CK_API int game_exit_grid_pid_first();
 CK_API int game_exit_grid_pid_last();

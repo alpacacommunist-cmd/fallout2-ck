@@ -4,9 +4,6 @@
 #include <cstring>
 
 namespace ck::proto {
-extern const int exit_grid_pid_first;
-extern const int exit_grid_pid_last;
-
 struct ItemView;
 struct CritterView;
 

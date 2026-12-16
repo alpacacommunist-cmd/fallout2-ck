@@ -1,7 +1,6 @@
 #include "lua/ffi/game.h"
 #include "game/time.h"
 #include "game/dialogs.h"
-#include "engine/protos.h"
 
 using namespace ck::game;
 
@@ -89,10 +88,14 @@ void game_dialogs_close_ui() {
 }
 
 // Map edit
+void game_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
+  ck::map::edit::toggle_visibility_in_rect(rect, visible);
+}
+
 int game_exit_grid_pid_first() {
- return ck::proto::exit_grid_pid_first; 
+  return ck::map::edit::exit_grid_pid_first();
 }
 
 int game_exit_grid_pid_last() {
- return ck::proto::exit_grid_pid_first; 
+  return ck::map::edit::exit_grid_pid_last();
 }

@@ -17,6 +17,14 @@ void hide_object(fallout::Object* object) {
 } // namespace
 
 namespace ck::map::edit {
+const int exit_grid_pid_first() {
+ return ck::object::exit_grid_pid_first; 
+}
+
+const int exit_grid_pid_last() {
+ return ck::object::exit_grid_pid_first; 
+}
+
 void toggle_visibility_in_rect(const HexRect& rect, bool visible) {
   auto action = visible ? &show_object : &hide_object;
 
