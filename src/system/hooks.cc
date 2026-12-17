@@ -1,11 +1,10 @@
-#include "ck_ids.h"
+#include "utils/ck_ids.h"
+
 #include "system/_hooks.h"
 #include "system/init.h"
 #include "debug/overlay.h"
 #include "lua/proxy/proxy.h"
-
 #include "lua/proto_cache/cache.h"
-
 #include "runtime/objects_registry/registry.h"
 #include "runtime/proto_registry/registry.h"
 #include "engine/scripts.h"
@@ -22,8 +21,8 @@ namespace ck::proxy::detail {
     extern int map_exit;
 }
 
-namespace detail {
-    static void clear_runtime_context() {
+namespace {
+    void clear_runtime_context() {
         // Custom proto items PID is temporary, restore it to SOURCE_PID before leaving the map
         // so that map save file holds vanilla data
         if (!ck::game::common::game_is_loading()) {
@@ -44,7 +43,7 @@ namespace detail {
         if (ck::debug::enabled()) ck::debug::overlay::toggle();
     }
 
-    static void init_runtime_context() {
+    void init_runtime_context() {
         // Restore proto items PID (stored in `id`)
         ck::proto::registry::item::sync_custom_items_on_map(ck::proto::registry::SyncMode::Restore);
 
@@ -57,7 +56,7 @@ namespace detail {
     }
 
     // global events bus helper
-    static bool process_global_events(fallout::Script *script, int proc, const ck::registry::RegistryEntry* registry_entry) {
+    bool process_global_events(fallout::Script *script, int proc, const ck::registry::RegistryEntry* registry_entry) {
         auto script_proc = static_cast<ck::script::Proc>(proc);
 
         switch (script_proc) {
@@ -89,20 +88,20 @@ namespace ck::hooks::gameplay {
     void worldmap_open() {
         logger.debug("worldmap_open");
 
-        detail::clear_runtime_context();
+        clear_runtime_context();
     }
 
     // map.cc
     void before_map_load() {
         logger.debug("before_map_load");
 
-        detail::clear_runtime_context();
+        clear_runtime_context();
     }
 
     void map_enter() {
         logger.debug("map_enter");
 
-        detail::init_runtime_context();
+        init_runtime_context();
     }
 
     // script.cc
@@ -149,7 +148,7 @@ namespace ck::hooks::gameplay {
     // scripts.cc: int scriptExecProc(int sid, ScriptProc proc)
     bool proc(fallout::Script* script, int proc) {
         const auto* registry_entry = ck::registry::get(ck::script::owner(script));
-        bool handled = detail::process_global_events(script, proc, registry_entry);
+        bool handled = process_global_events(script, proc, registry_entry);
 
         // Object found in registry and handled proc in a global sequence
         if (handled) return true;

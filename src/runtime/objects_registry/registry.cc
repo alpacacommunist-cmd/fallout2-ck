@@ -1,4 +1,4 @@
-#include "ck_ids.h"
+#include "utils/ck_ids.h"
 #include "object/critter/ck_critter.h"
 #include "runtime/objects_registry/registry.h"
 

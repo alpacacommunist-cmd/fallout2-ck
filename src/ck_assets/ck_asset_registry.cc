@@ -1,4 +1,4 @@
-#include "ck_ids.h"
+#include "utils/ck_ids.h"
 #include "ck_assets/ck_asset_registry.h"
 
 #include <unordered_map>

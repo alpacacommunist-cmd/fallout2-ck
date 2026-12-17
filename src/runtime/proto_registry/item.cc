@@ -1,6 +1,6 @@
 #include "utils/utils.h"
+#include "utils/ck_ids.h"
 
-#include "ck_ids.h"
 #include "lua/proxy/state.h"
 #include "engine/messages.h"
 #include "engine/scripts.h"

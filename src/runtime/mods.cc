@@ -1,7 +1,7 @@
 #include <vector>
 #include <unordered_set>
 
-#include "ck_ids.h"
+#include "utils/ck_ids.h"
 #include "lua/proxy/proxy.h"
 #include "runtime/mods.h"
 #include "runtime/proto_registry/registry.h"

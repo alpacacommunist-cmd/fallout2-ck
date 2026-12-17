@@ -1,4 +1,4 @@
-#include "ck_ids.h"
+#include "utils/ck_ids.h"
 
 #include "engine/scripts.h"
 #include "fallout2-ce/scripts.h"
