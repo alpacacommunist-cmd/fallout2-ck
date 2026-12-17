@@ -25,6 +25,7 @@ set(CORE_SOURCES
     utils/utils.cc
     utils/log.cc
     utils/ck_ids.cc
+    utils/geometry.cc
 
     lua/ffi/validator.cc
     lua/ffi/tests.cc
@@ -48,8 +49,6 @@ set(CORE_SOURCES
     runtime/proto_registry/registry.cc
     runtime/proto_registry/item.cc
     runtime/proto_registry/critter.cc
-
-    geometry/geometry.cc
 
     ck_assets/ck_asset_registry.cc
 

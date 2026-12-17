@@ -1,4 +1,4 @@
-#include "geometry.h"
+#include "utils/geometry.h"
 #include <algorithm>
 
 HexRect geometry_build_rect_from_points(const std::vector<int>& tiles) {
