@@ -55,7 +55,6 @@ set(CORE_SOURCES
     ck_knowledge/ck_knowledge.cc
 
     ck_area/ck_area.cc
-    map/ck_map_batch.cc
     map/ck_map_camera_borders.cc
     object/critter/ck_critter.cc
     object/critter/ck_stats.cc
