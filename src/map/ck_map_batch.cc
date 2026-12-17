@@ -1,21 +1,10 @@
 #include "system/rendering.h"
 
-#include "engine/maps.h"
 #include "engine/objects.h"
 #include "runtime/mods.h"
 #include "map/ck_map_batch.h"
 
 #include <algorithm>
-
-void ck_map_batch_tiles(const CkFFITile* tiles, int count) {
-  const char* mod_id_ptr = ck::mods::current_mod_id();
-  if (count <= 0 || mod_id_ptr == nullptr) return;
-
-  for (int i = 0; i < count; ++i) {
-    const auto& src = tiles[i];
-    ck_rendering_add_tile(src.fid, src.tile);
-  }
-}
 
 void ck_map_batch_roof_tiles(const CkFFITile *tiles, int count) {
     const char* mod_id_ptr = ck::mods::current_mod_id();
@@ -63,16 +52,6 @@ void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count) {
     std::sort(gScenery.begin(), gScenery.end(), [](const CkSceneryInstance &a, const CkSceneryInstance &b) {
         return a.tile < b.tile;
     });
-}
-
-void ck_map_batch_blockers(const CkFFIBlocker* blockers, int count) {
-    const char* mod_id_ptr = ck::mods::current_mod_id();
-    if (count <= 0 || mod_id_ptr == nullptr) return;
-
-    for (int index = 0; index < count; ++index) {
-        const auto& src = blockers[index];
-        if (src.tile != -1) ck_map_create_blocker_at(src.tile);
-    }
 }
 
 void ck_map_batch_clear(const CkFFIClear* tiles, int count) {

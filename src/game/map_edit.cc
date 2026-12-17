@@ -1,3 +1,4 @@
+#include "system/rendering.h"
 #include "game/map_edit.h"
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
@@ -68,4 +69,26 @@ void create_exit_grid_at_tile(int tile, int pid, const object::ExitGridParams& d
 
   ck::object::set_exit_grid_data(object, data);
 }
+
+void batch_tiles(const ck::map::edit::Tile* tiles, int count) {
+  const char* mod_id_ptr = ck::mods::current_mod_id();
+  if (count <= 0 || mod_id_ptr == nullptr || tiles == nullptr) return;
+
+  for (int index = 0; index < count; ++index) {
+    const auto& tile = tiles[index];
+    ck_rendering_add_tile(tile.fid, tile.tile);
+  }
+}
+
+void batch_blockers(const int* tiles, int count) {
+  const char* mod_id_ptr = ck::mods::current_mod_id();
+  if (count <= 0 || mod_id_ptr == nullptr || tiles == nullptr) return;
+
+  for (int index = 0; index < count; ++index) {
+    if (tiles[index] != -1) {
+      ck_map_create_blocker_at(tiles[index]);
+    }
+  }
+}
+
 } // namespace ck::map::edit

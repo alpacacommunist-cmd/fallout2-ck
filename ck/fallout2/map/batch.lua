@@ -9,10 +9,10 @@ function batch.floor.tiles(tiles)
   local count = #tiles
   if count == 0 then return nil end
 
-  local tiles_array = ffi.new("CkFFITile[?]", count)
+  local tiles_array = ffi.new("ck_map_edit_Tile[?]", count)
 
   for index = 1, count do
-    local tile     = tiles[index]
+    local tile = tiles[index]
 
     tiles_array[index - 1].tile = tile.tile
     if type(tile.fid) == "number" then
@@ -22,7 +22,7 @@ function batch.floor.tiles(tiles)
     end
   end
 
-  ffi.C.ck_map_batch_tiles(tiles_array, count)
+  ffi.C.game_batch_tiles(tiles_array, count)
 end
 
 function batch.roof.tiles(tiles)
@@ -65,19 +65,14 @@ function batch.scenery(scenery)
   ffi.C.ck_map_batch_scenery(scenery_array, count)
 end
 
-function batch.blockers(blockers)
-  if blockers == nil then return nil end
+function batch.blockers(tiles)
+  if tiles == nil then return nil end
 
-  local count = #blockers
+  local count = #tiles
   if count == 0 then return end
 
-  local blockers_array = ffi.new("CkFFIBlocker[?]", count)
-
-  for index = 1, count do
-    blockers_array[index - 1].tile = blockers[index]
-  end
-
-  ffi.C.ck_map_batch_blockers(blockers_array, count)
+  local tiles_array = ffi.new("int[?]", count, tiles)
+  ffi.C.game_batch_blockers(tiles_array, count)
 end
 
 function batch.clear(objects)

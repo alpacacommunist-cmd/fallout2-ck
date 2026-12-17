@@ -4,6 +4,13 @@
 #include "engine/objects.h"
 
 namespace ck::map::edit {
+// Received from LUA
+struct Tile {
+  int tile;
+  int fid;
+  int roof_block_id;
+};
+
 const int exit_grid_pid_first();
 const int exit_grid_pid_last();
 
@@ -11,5 +18,9 @@ void toggle_visibility_in_rect(const HexRect& rect, bool visible);
 
 void destroy_exit_grid_in_rect(const HexRect& rect);
 void create_exit_grid_at_tile(int tile, int pid, const object::ExitGridParams& data);
+
+// Custom Tiles/Scenery
+void batch_tiles(const ck::map::edit::Tile* tiles, int count);
+void batch_blockers(const int* tiles, int count);
 }
 
