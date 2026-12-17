@@ -10,8 +10,8 @@
 static constexpr logging::Context logger{"ck_object.cc.cc"};
 
 namespace ck::object {
-const int exit_grid_pid_first = fallout::ProtoId(fallout::MiscProtoTypeId::FirstExitGrid).pid();
-const int exit_grid_pid_last = fallout::ProtoId(fallout::MiscProtoTypeId::LastExitGrid).pid();
+constexpr int exit_grid_pid_first = fallout::ProtoId(fallout::MiscProtoTypeId::FirstExitGrid).pid();
+constexpr int exit_grid_pid_last = fallout::ProtoId(fallout::MiscProtoTypeId::LastExitGrid).pid();
 
 int type(int pid) {
   return static_cast<int>(fallout::ProtoId(pid).objectType());
@@ -33,9 +33,6 @@ bool is_egg(fallout::Object* object) {
   return object == fallout::gEgg;
 }
 
-bool is_exit_grid(int pid) {
-  return pid >= exit_grid_pid_first && pid <= exit_grid_pid_last;
-}
 
 bool is_exit_grid(fallout::Object* object) {
   return is_exit_grid(object->pid);
@@ -104,6 +101,14 @@ void set_hidden(fallout::Object* object) {
 
 void unset_hidden(fallout::Object* object) {
   object->flags &= ~::fallout::OBJECT_HIDDEN;
+}
+
+void show(fallout::Object* object) {
+  fallout::objectShow(object, nullptr);
+}
+
+void hide(fallout::Object* object) {
+  fallout::objectHide(object, nullptr);
 }
 
 fallout::Object* blocker_at(int tile, int elevation) {

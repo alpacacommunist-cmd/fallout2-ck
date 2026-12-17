@@ -294,8 +294,7 @@ ffi.cdef[[
     int target_rotation;
   } ExitGridParams;
 
-  void game_destroy_exit_grid_in_rect(int left, int right, int top, int bottom);
-  void game_create_exit_grid_in_rect(int t1, int t2, int t3, int t4, int pid, ExitGridParams data);
+  void game_destroy_exit_grid_in_rect(int left, int top, int right, int bottom);
   void game_create_exit_grid_at_tile(int tile, int pid, const ExitGridParams* data);
 
   // --- Proto Registry ---

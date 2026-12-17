@@ -50,8 +50,12 @@ void for_each_at(int elevation, int tile, std::function<void(fallout::Object*)> 
 bool is_item(fallout::Object* object);
 bool is_critter(fallout::Object* object);
 bool is_egg(fallout::Object* object);
-bool is_exit_grid(int pid);
+
+inline bool is_exit_grid(int pid) {
+  return pid >= exit_grid_pid_first && pid <= exit_grid_pid_last;
+}
 bool is_exit_grid(fallout::Object* object);
+
 void set_exit_grid_data(fallout::Object* object, const ExitGridParams& params);
 
 fallout::Rotation rotation(fallout::Object* object);
@@ -68,6 +72,9 @@ unsigned int flags(fallout::Object* object);
 
 void set_hidden(fallout::Object* object);
 void unset_hidden(fallout::Object* object);
+
+void show(fallout::Object* object);
+void hide(fallout::Object* object);
 
 fallout::Object* blocker_at(int tile, int elevation = fallout::gElevation);
 bool set_location(fallout::Object* object, int tile, int elevation= fallout::gElevation);

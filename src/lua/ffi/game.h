@@ -39,7 +39,5 @@ CK_API void game_dialogs_close_ui();
 // Map Edit
 CK_API int game_exit_grid_pid_first();
 CK_API int game_exit_grid_pid_last();
-CK_API void game_toggle_visibility_in_rect(const HexRect& rect, bool visible);
-CK_API void game_destroy_exit_grid_in_rect(const HexRect& rect);
-CK_API void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::ExitGridParams& data);
-CK_API void game_create_exit_grid_in_rect(const HexRect& rect, int pid, const ck::object::ExitGridParams& data);
+CK_API void game_destroy_exit_grid_in_rect(int left, int top, int right, int bottom);
+CK_API void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::ExitGridParams* data);

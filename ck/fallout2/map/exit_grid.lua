@@ -25,24 +25,8 @@ exit_grid.style_shifts = {
     [4] = 0, [5] = 4, [6] = 1, [7] = 3
 }
 
-exit_grid.create_in_rect  = ffi.C.game_create_exit_grid_in_rect
 exit_grid.create_at_tile  = ffi.C.game_create_exit_grid_at_tile
 exit_grid.destroy_in_rect = ffi.C.game_destroy_exit_grid_in_rect
-
-function exit_grid.spawn_in_rect(t1, t2, t3, t4, config)
-    -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }
-
-    local grid_data = ffi.new("ExitGridParams")
-    grid_data.target_map       = config.map
-    grid_data.target_tile      = config.tile
-    grid_data.target_elevation = config.elevation or 0
-    grid_data.target_rotation  = config.rotation or 0
-
-    local style_offset = config.style or 0
-    local final_pid    = exit_grid.styles.FIRST + style_offset
-
-    exit_grid.create_in_rect(t1, t2, t3, t4, final_pid, grid_data)
-end
 
 function exit_grid.spawn_at_tile(tile, config)
   -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }

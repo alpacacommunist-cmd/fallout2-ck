@@ -50,7 +50,6 @@ set(CORE_SOURCES
     runtime/proto_registry/critter.cc
 
     geometry/geometry.cc
-    geometry/landscape.cc
 
     ck_assets/ck_asset_registry.cc
 

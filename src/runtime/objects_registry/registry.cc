@@ -8,33 +8,33 @@ static constexpr logging::Context logger{"ck_registry.cc"};
 namespace ck::registry {
     std::unordered_map<fallout::Object*, RegistryEntry> g_object_registry;
 
-    const RegistryEntry *get(fallout::Object *object) {
-        if (object == nullptr) return nullptr;
+    const RegistryEntry* get(fallout::Object* object) {
+      if (object == nullptr) return nullptr;
 
-        auto reg_it = g_object_registry.find(object);
-        if (reg_it == g_object_registry.end()) return nullptr;
+      auto reg_it = g_object_registry.find(object);
+      if (reg_it == g_object_registry.end()) return nullptr;
 
-        return &reg_it->second;
+      return &reg_it->second;
     }
 
     void clear_resources_for_mod(const char* mod_id) {
-        if (mod_id == nullptr) return;
+      if (mod_id == nullptr) return;
 
-		deleted::clear_for_mod(mod_id);
-		modified::clear_for_mod(mod_id);
-		created::clear_for_mod(mod_id);
+      deleted::clear_for_mod(mod_id);
+      modified::clear_for_mod(mod_id);
+      created::clear_for_mod(mod_id);
     }
 
-	void clear_context() {
-        // Restores original object data
-		deleted::unhide();
-		modified::free_script_indexes();
+    void clear_context() {
+      // Restores original object data
+      deleted::unhide();
+      modified::free_script_indexes();
 
-        // Clears [created], [modified], [deleted] registry object pointers
-        ck::registry::clear();
-	}
+      // Clears [created], [modified], [deleted] registry object pointers
+      ck::registry::clear();
+    }
 
-	void clear() {
+  void clear() {
         g_object_registry.clear();
         logger.info("Cleared object registry entirely.");
 	}

@@ -96,18 +96,15 @@ int game_exit_grid_pid_last() {
   return ck::map::edit::exit_grid_pid_last();
 }
 
-void game_toggle_visibility_in_rect(const HexRect& rect, bool visible) {
-  ck::map::edit::toggle_visibility_in_rect(rect, visible);
-}
+void game_destroy_exit_grid_in_rect(int left, int top, int right, int bottom) {
+  const HexRect rect = geometry_build_rect_from_points({ left, top, right, bottom });
 
-void game_destroy_exit_grid_in_rect(const HexRect& rect) {
   ck::map::edit::destroy_exit_grid_in_rect(rect);
 }
 
-void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::ExitGridParams& data) {
-  ck::map::edit::create_exit_grid_at_tile(tile, pid, data);
+void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::ExitGridParams* data) {
+  if (data == nullptr) return;
+
+  ck::map::edit::create_exit_grid_at_tile(tile, pid, *data);
 }
 
-void game_create_exit_grid_in_rect(const HexRect& rect, int pid, const ck::object::ExitGridParams& data) {
-  ck::map::edit::create_exit_grid_in_rect(rect, pid, data);
-}
