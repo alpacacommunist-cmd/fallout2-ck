@@ -96,9 +96,16 @@ ffi.cdef[[
     int roof_block_id;
   } ck_map_edit_Tile;
 
+  typedef struct {
+    int tile;
+    int fid;
+  } ck_map_edit_Scenery;
+
   void game_batch_tiles(const ck_map_edit_Tile* tiles, int count);
+  void game_batch_roof_tiles(const ck_map_edit_Tile* tiles, int count);
   void game_batch_blockers(const int* tiles, int count);
   void game_batch_clear(const int* tiles, int count);
+  void game_batch_scenery(const ck_map_edit_Scenery* scenery, int count);
 
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
@@ -295,15 +302,11 @@ ffi.cdef[[
   void ck_map_set_camera_borders(int map_id, const CkCameraBorders* borders);
 
   // --- Map Batch ---
-  typedef struct { int tile; int fid; int roof_block_id; } CkFFITile;
-  typedef struct { int tile; int fid; } CkFFIScenery;
-  typedef struct { int tile; int fid; } CkFFIBlocker;
-  typedef struct { int tile; } CkFFIClear;
-
-  void ck_map_batch_tiles(const CkFFITile* tiles, int count);
-  void ck_map_batch_roof_tiles(const CkFFITile* tiles, int count);
-
-  void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count);
+  // typedef struct { int tile; int fid; int roof_block_id; } CkFFITile;
+  // typedef struct { int tile; int fid; } CkFFIScenery;
+  //
+  // void ck_map_batch_roof_tiles(const CkFFITile* tiles, int count);
+  // void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count);
 
   // --- Proto Registry ---
   typedef struct {

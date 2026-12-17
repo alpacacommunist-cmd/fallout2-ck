@@ -105,4 +105,46 @@ void batch_clear(std::span<const int> tiles) {
   });
 }
 
+void batch_roof_tiles(std::span<const Tile> tiles) {
+  const char* mod_id_ptr = ck::mods::current_mod_id();
+  if (tiles.empty() || mod_id_ptr == nullptr) return;
+
+  gRoofTiles.reserve(gRoofTiles.size() + tiles.size());
+
+  for (const auto& src : tiles) {
+    CkTileInstance instance;
+    instance.tile = src.tile;
+    instance.fid = src.fid;
+    instance.roof_block_id = src.roof_block_id;
+    instance.flags = 0;
+    instance.mod_id = mod_id_ptr;
+
+    ck::rendering::register_tile_gpu(instance, true);
+    gRoofTiles.push_back(instance);
+  }
+
+  std::sort(gRoofTiles.begin(), gRoofTiles.end(),
+            [](const CkTileInstance& a, const CkTileInstance& b) { return a.tile < b.tile; });
+}
+
+void batch_scenery(std::span<const Scenery> scenery) {
+  const char* mod_id_ptr = ck::mods::current_mod_id();
+  if (scenery.empty() || mod_id_ptr == nullptr) return;
+
+  gScenery.reserve(gScenery.size() + scenery.size());
+
+  for (const auto& src : scenery) {
+    CkSceneryInstance instance;
+    instance.tile = src.tile;
+    instance.fid = src.fid;
+    instance.mod_id = mod_id_ptr;
+
+    ck::rendering::register_scenery_gpu(instance, false);
+    gScenery.push_back(instance);
+  }
+
+  std::sort(gScenery.begin(), gScenery.end(),
+            [](const CkSceneryInstance& a, const CkSceneryInstance& b) { return a.tile < b.tile; });
+}
+
 } // namespace ck::map::edit

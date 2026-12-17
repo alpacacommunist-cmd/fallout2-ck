@@ -113,6 +113,11 @@ void game_batch_tiles(const ck::map::edit::Tile* tiles, int count) {
   ck::map::edit::batch_tiles({ tiles, static_cast<size_t>(count) });
 }
 
+void game_batch_roof_tiles(const ck::map::edit::Tile* tiles, int count) {
+  if (tiles == nullptr || count <= 0) return;
+  ck::map::edit::batch_roof_tiles({ tiles, static_cast<size_t>(count) });
+}
+
 void game_batch_blockers(const int* tiles, int count) {
   if (tiles == nullptr || count <= 0) return;
   ck::map::edit::batch_blockers({ tiles, static_cast<size_t>(count) });
@@ -121,4 +126,9 @@ void game_batch_blockers(const int* tiles, int count) {
 void game_batch_clear(const int* tiles, int count) {
   if (tiles == nullptr || count <= 0) return;
   ck::map::edit::batch_clear({ tiles, static_cast<size_t>(count) });
+}
+
+void game_batch_scenery(const ck::map::edit::Scenery* tiles, int count) {
+  if (tiles == nullptr || count <= 0) return;
+  ck::map::edit::batch_scenery({ tiles, static_cast<size_t>(count) });
 }

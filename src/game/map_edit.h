@@ -11,6 +11,11 @@ struct Tile {
   int roof_block_id;
 };
 
+struct Scenery {
+  int tile;
+  int fid;
+};
+
 const int exit_grid_pid_first();
 const int exit_grid_pid_last();
 
@@ -21,7 +26,9 @@ void create_exit_grid_at_tile(int tile, int pid, const object::ExitGridParams& d
 
 // Custom Tiles/Scenery
 void batch_tiles(std::span<const Tile> tiles);
+void batch_roof_tiles(std::span<const Tile> tiles);
 void batch_blockers(std::span<const int> tiles);
 void batch_clear(std::span<const int> tiles);
+void batch_scenery(std::span<const Scenery> scenery);
 }
 

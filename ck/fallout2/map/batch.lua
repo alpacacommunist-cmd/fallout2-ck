@@ -31,7 +31,7 @@ function batch.roof.tiles(tiles)
   local count = #tiles
   if count == 0 then return nil end
 
-  local tiles_array = ffi.new("CkFFITile[?]", count)
+  local tiles_array = ffi.new("ck_map_edit_Tile[?]", count)
 
   for index = 1, count do
     local tile = tiles[index]
@@ -40,7 +40,7 @@ function batch.roof.tiles(tiles)
     tiles_array[index - 1].roof_block_id = tile.roof_block_id or -1
   end
 
-  ffi.C.ck_map_batch_roof_tiles(tiles_array, count)
+  ffi.C.game_batch_roof_tiles(tiles_array, count)
 end
 
 function batch.scenery(scenery)
@@ -49,10 +49,10 @@ function batch.scenery(scenery)
   local count = #scenery
   if count == 0 then return nil end
 
-  local scenery_array = ffi.new("CkFFIScenery[?]", count)
+  local scenery_array = ffi.new("ck_map_edit_Scenery[?]", count)
 
   for index = 1, count do
-    local scenery     = scenery[index]
+    local scenery = scenery[index]
 
     scenery_array[index - 1].tile = scenery.tile
     if type(scenery.fid) == "number" then
@@ -62,7 +62,7 @@ function batch.scenery(scenery)
     end
   end
 
-  ffi.C.ck_map_batch_scenery(scenery_array, count)
+  ffi.C.game_batch_scenery(scenery_array, count)
 end
 
 function batch.blockers(tiles)
