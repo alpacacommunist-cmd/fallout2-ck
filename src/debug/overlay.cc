@@ -4,7 +4,6 @@
 
 #include "system/input/input.h"
 
-#include "geometry/landscape.h"
 #include "engine/objects.h"
 #include "map/ck_map_camera_borders.h"
 #include "game/map_edit.h"
