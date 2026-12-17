@@ -11,6 +11,7 @@ int ck_inventory_count(...);
 int player_stat(...);
 void ck_get_perks_metadata(...);
 void ck_get_skills_metadata(...);
+void ck_map_batch_scenery(...);
 }
 
 namespace ck::ffi {
@@ -41,6 +42,7 @@ void init_ffi_manifest() {
       (void*)&player_stat,
       (void*)&ck_get_perks_metadata,
       (void*)&ck_get_skills_metadata,
+      (void*)&ck_map_batch_scenery,
   };
   (void)force_linker;
 }

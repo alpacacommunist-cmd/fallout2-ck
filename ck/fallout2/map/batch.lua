@@ -69,25 +69,20 @@ function batch.blockers(tiles)
   if tiles == nil then return nil end
 
   local count = #tiles
-  if count == 0 then return end
+  if count == 0 then return nil end
 
   local tiles_array = ffi.new("int[?]", count, tiles)
   ffi.C.game_batch_blockers(tiles_array, count)
 end
 
-function batch.clear(objects)
-  if objects == nil then return nil end
+function batch.clear(tiles)
+  if tiles == nil then return nil end
 
-  local count = #objects
+  local count = #tiles
   if count == 0 then return nil end
 
-  local objects_array = ffi.new("CkFFIClear[?]", count)
-
-  for index = 1, count do
-    objects_array[index - 1].tile = objects[index]
-  end
-
-  ffi.C.ck_map_batch_clear(objects_array, count)
+  local tiles_array = ffi.new("int[?]", count, tiles)
+  ffi.C.game_batch_clear(tiles_array, count)
 end
 
 return batch

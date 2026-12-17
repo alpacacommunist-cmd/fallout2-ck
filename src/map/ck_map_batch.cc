@@ -1,6 +1,5 @@
 #include "system/rendering.h"
 
-#include "engine/objects.h"
 #include "runtime/mods.h"
 #include "map/ck_map_batch.h"
 
@@ -32,35 +31,23 @@ void ck_map_batch_roof_tiles(const CkFFITile *tiles, int count) {
 }
 
 void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count) {
-    const char* mod_id_ptr = ck::mods::current_mod_id();
-    if (count <= 0 || mod_id_ptr == nullptr) return;
+  const char* mod_id_ptr = ck::mods::current_mod_id();
+  if (count <= 0 || mod_id_ptr == nullptr) return;
 
-    gScenery.reserve(gScenery.size() + count);
+  gScenery.reserve(gScenery.size() + count);
 
-    for (int i = 0; i < count; ++i) {
-        const auto& src = sceneries[i];
+  for (int i = 0; i < count; ++i) {
+    const auto& src = sceneries[i];
 
-        CkSceneryInstance instance;
-        instance.tile = src.tile;
-        instance.fid = src.fid;
-        instance.mod_id = mod_id_ptr;
+    CkSceneryInstance instance;
+    instance.tile = src.tile;
+    instance.fid = src.fid;
+    instance.mod_id = mod_id_ptr;
 
-        ck::rendering::register_scenery_gpu(instance, false);
-        gScenery.push_back(instance);
-    }
+    ck::rendering::register_scenery_gpu(instance, false);
+    gScenery.push_back(instance);
+  }
 
-    std::sort(gScenery.begin(), gScenery.end(), [](const CkSceneryInstance &a, const CkSceneryInstance &b) {
-        return a.tile < b.tile;
-    });
+  std::sort(gScenery.begin(), gScenery.end(),
+            [](const CkSceneryInstance& a, const CkSceneryInstance& b) { return a.tile < b.tile; });
 }
-
-void ck_map_batch_clear(const CkFFIClear* tiles, int count) {
-    const char* mod_id_ptr = ck::mods::current_mod_id();
-    if (count <= 0 || mod_id_ptr == nullptr) return;
-
-    for (int index = 0; index < count; ++index) {
-        const auto& src = tiles[index];
-        if (src.tile != -1) ck::object::remove_at(src.tile);
-    }
-}
-

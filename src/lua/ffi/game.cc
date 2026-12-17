@@ -109,13 +109,16 @@ void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::ExitGrid
 }
 
 void game_batch_tiles(const ck::map::edit::Tile* tiles, int count) {
-  if (tiles == nullptr) return;
-
-  return ck::map::edit::batch_tiles(tiles, count);
+  if (tiles == nullptr || count <= 0) return;
+  ck::map::edit::batch_tiles({ tiles, static_cast<size_t>(count) });
 }
 
 void game_batch_blockers(const int* tiles, int count) {
-  if (tiles == nullptr) return;
+  if (tiles == nullptr || count <= 0) return;
+  ck::map::edit::batch_blockers({ tiles, static_cast<size_t>(count) });
+}
 
-  return ck::map::edit::batch_blockers(tiles, count);
+void game_batch_clear(const int* tiles, int count) {
+  if (tiles == nullptr || count <= 0) return;
+  ck::map::edit::batch_clear({ tiles, static_cast<size_t>(count) });
 }

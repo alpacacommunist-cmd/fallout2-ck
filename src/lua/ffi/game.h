@@ -44,3 +44,4 @@ CK_API void game_create_exit_grid_at_tile(int tile, int pid, const ck::object::E
 
 CK_API void game_batch_tiles(const ck::map::edit::Tile* tiles, int count);
 CK_API void game_batch_blockers(const int* tiles, int count);
+CK_API void game_batch_clear(const int* tiles, int count);

@@ -20,7 +20,8 @@ void destroy_exit_grid_in_rect(const HexRect& rect);
 void create_exit_grid_at_tile(int tile, int pid, const object::ExitGridParams& data);
 
 // Custom Tiles/Scenery
-void batch_tiles(const ck::map::edit::Tile* tiles, int count);
-void batch_blockers(const int* tiles, int count);
+void batch_tiles(std::span<const Tile> tiles);
+void batch_blockers(std::span<const int> tiles);
+void batch_clear(std::span<const int> tiles);
 }
 

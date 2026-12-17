@@ -98,6 +98,7 @@ ffi.cdef[[
 
   void game_batch_tiles(const ck_map_edit_Tile* tiles, int count);
   void game_batch_blockers(const int* tiles, int count);
+  void game_batch_clear(const int* tiles, int count);
 
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
@@ -303,7 +304,6 @@ ffi.cdef[[
   void ck_map_batch_roof_tiles(const CkFFITile* tiles, int count);
 
   void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count);
-  void ck_map_batch_clear(const CkFFIClear* tiles, int count);
 
   // --- Proto Registry ---
   typedef struct {
