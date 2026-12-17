@@ -8,13 +8,13 @@
 #include <algorithm>
 
 void ck_map_batch_tiles(const CkFFITile* tiles, int count) {
-    const char* mod_id_ptr = ck::mods::current_mod_id();
-    if (count <= 0 || mod_id_ptr == nullptr) return;
+  const char* mod_id_ptr = ck::mods::current_mod_id();
+  if (count <= 0 || mod_id_ptr == nullptr) return;
 
-    for (int i = 0; i < count; ++i) {
-        const auto& src = tiles[i];
-        ck_rendering_add_tile(src.fid, src.tile);
-    }
+  for (int i = 0; i < count; ++i) {
+    const auto& src = tiles[i];
+    ck_rendering_add_tile(src.fid, src.tile);
+  }
 }
 
 void ck_map_batch_roof_tiles(const CkFFITile *tiles, int count) {

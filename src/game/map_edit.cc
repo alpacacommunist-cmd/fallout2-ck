@@ -68,14 +68,4 @@ void create_exit_grid_at_tile(int tile, int pid, const object::ExitGridParams& d
 
   ck::object::set_exit_grid_data(object, data);
 }
-
-void create_exit_grid_in_rect(const HexRect& rect, int pid, const object::ExitGridParams& data) {
-  if (!rect.is_valid()) {
-    return;
-  }
-
-  rect.for_each_tile([pid, &data](int tile) {
-    create_exit_grid_at_tile(tile, pid, data);
-  });
-}
 } // namespace ck::map::edit

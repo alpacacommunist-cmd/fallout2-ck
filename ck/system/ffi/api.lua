@@ -75,6 +75,20 @@ ffi.cdef[[
   int game_map_id();
   int game_elevation();
 
+  // --- Exit Grids ---
+  typedef struct {
+    int target_map;
+    int target_tile;
+    int target_elevation;
+    int target_rotation;
+  } ExitGridParams;
+
+  int game_exit_grid_pid_first();
+  int game_exit_grid_pid_last();
+
+  void game_destroy_exit_grid_in_rect(int left, int top, int right, int bottom);
+  void game_create_exit_grid_at_tile(int tile, int pid, const ExitGridParams* data);
+
 
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
@@ -282,20 +296,6 @@ ffi.cdef[[
   void ck_map_batch_scenery(const CkFFIScenery* sceneries, int count);
   void ck_map_batch_blockers(const CkFFIBlocker* blockers, int count);
   void ck_map_batch_clear(const CkFFIClear* tiles, int count);
-
-  // --- Exit Grid ---
-  int game_exit_grid_pid_first();
-  int game_exit_grid_pid_last();
-
-  typedef struct {
-    int target_map;
-    int target_tile;
-    int target_elevation;
-    int target_rotation;
-  } ExitGridParams;
-
-  void game_destroy_exit_grid_in_rect(int left, int top, int right, int bottom);
-  void game_create_exit_grid_at_tile(int tile, int pid, const ExitGridParams* data);
 
   // --- Proto Registry ---
   typedef struct {
