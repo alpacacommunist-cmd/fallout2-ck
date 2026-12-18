@@ -298,7 +298,7 @@ ffi.cdef[[
   void ck_map_add_roof_tile_fid(int fid, int tile, int roof_block_id);
   void ck_map_add_roof_scenery_fid(int fid, int tile, int offset_y);
 
-  typedef struct { int left; int right; int top; int bottom; } CkCameraBorders;
+  typedef struct { int top; int left; int right; int bottom; } CkCameraBorders;
   void ck_map_set_camera_borders(int map_id, const CkCameraBorders* borders);
 
   // --- Map Batch ---

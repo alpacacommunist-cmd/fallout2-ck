@@ -4,19 +4,19 @@
 #include "ck_api.h"
 
 struct CkCameraBorders {
-    int left   = 0;
-    int right  = 0;
-    int top    = 0;
-    int bottom = 0;
+  int top = 0;
+  int left = 0;
+  int right = 0;
+  int bottom = 0;
 };
 
 namespace ck::map::borders {
-    void clear();
-    void clear_for_mod();
+void clear();
+void clear_for_mod();
 
-    bool has_borders_for_map(int map_id);
-    bool is_camera_position_allowed(int tile);
-}
+bool has_borders_for_map(int map_id);
+bool is_camera_position_allowed(int tile);
+} // namespace ck::map::borders
 
 bool ck_map_has_camera_borders(int map_id);
 void ck_map_clear_camera_borders();

@@ -73,9 +73,9 @@ function map.register_borders(map_id, config)
 
   local data = ffi.new("CkCameraBorders")
 
+  data.top    = config.top
   data.left   = config.left
   data.right  = config.right
-  data.top    = config.top
   data.bottom = config.bottom
 
   ffi.C.ck_map_set_camera_borders(map_id, data)
