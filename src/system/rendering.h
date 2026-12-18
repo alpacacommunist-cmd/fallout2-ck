@@ -8,7 +8,10 @@ namespace fallout {
 struct Rect;
 }
 
-struct CkSceneryInstance {
+namespace ck::rendering {
+enum class Layer { Floor, Roof };
+
+struct Scenery {
   int tile;
   int offset_y = 0;
   int fid = -1;
@@ -17,7 +20,7 @@ struct CkSceneryInstance {
   const char* mod_id;
 };
 
-struct CkTileInstance {
+struct Tile {
   int tile;
   int offset_y = 0;
   int fid = -1;
@@ -28,26 +31,30 @@ struct CkTileInstance {
   const char* mod_id;
 };
 
-extern std::vector<CkSceneryInstance> gScenery;
-extern std::vector<CkTileInstance> gTiles;
+extern std::vector<Scenery> scenery;
+extern std::vector<Tile> tiles;
 
-extern std::vector<CkSceneryInstance> gRoofScenery;
-extern std::vector<CkTileInstance> gRoofTiles;
+extern std::vector<Scenery> roof_scenery;
+extern std::vector<Tile> roof_tiles;
 
-const std::vector<CkSceneryInstance>& ck_rendering_get_scenery();
-const std::vector<CkTileInstance>& ck_rendering_get_tiles();
+bool gpu_enabled();
 
+constexpr auto kCompareByTile = [](const auto& a, const auto& b) { return a.tile < b.tile; };
+template <typename T> void insert_sorted_by_tile(std::vector<T>& vector, const T& item) {
+  auto it = std::upper_bound(vector.begin(), vector.end(), item, kCompareByTile);
+  vector.insert(it, item);
+}
 
-namespace ck::rendering {
-enum class Layer { Floor, Roof };
+void sort_tiles(Layer layer);
+void sort_scenery(Layer layer);
 
-void add_scenery(int fid, int tile, Layer layer, int offset_y = 0);
+void add_scenery(int fid, int tile, Layer layer, int offset_y);
 void add_tile(int fid, int tile);
 void add_tile_roof(int fid, int tile, int roof_block_id);
 
 void update_roof_visibility();
-void register_tile_gpu(CkTileInstance& inst, bool isRoof);
-void register_scenery_gpu(CkSceneryInstance& inst, bool isRoof);
+void register_tile_gpu(Tile& inst, bool isRoof);
+void register_scenery_gpu(Scenery& inst, bool isRoof);
 
 void clear_for_mod(const char* mod_id);
 

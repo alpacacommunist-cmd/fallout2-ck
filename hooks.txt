@@ -7,3 +7,6 @@ mouse.cc:
 proto_instance.cc
   int objectSetScriptFromProto(Object* object, int* sidPtr)
 
+object.cc
+  int _obj_move(Object* a1, int a2, int a3, MapElevation elevation, Rect* a5)
+

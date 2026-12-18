@@ -109,10 +109,10 @@ void batch_roof_tiles(std::span<const Tile> tiles) {
   const char* mod_id_ptr = ck::mods::current_mod_id();
   if (tiles.empty() || mod_id_ptr == nullptr) return;
 
-  gRoofTiles.reserve(gRoofTiles.size() + tiles.size());
+  ck::rendering::roof_tiles.reserve(ck::rendering::roof_tiles.size() + tiles.size());
 
   for (const auto& src : tiles) {
-    CkTileInstance instance;
+    ck::rendering::Tile instance;
     instance.tile = src.tile;
     instance.fid = src.fid;
     instance.roof_block_id = src.roof_block_id;
@@ -120,31 +120,28 @@ void batch_roof_tiles(std::span<const Tile> tiles) {
     instance.mod_id = mod_id_ptr;
 
     ck::rendering::register_tile_gpu(instance, true);
-    gRoofTiles.push_back(instance);
+    ck::rendering::roof_tiles.push_back(instance);
   }
 
-  std::sort(gRoofTiles.begin(), gRoofTiles.end(),
-            [](const CkTileInstance& a, const CkTileInstance& b) { return a.tile < b.tile; });
+  ck::rendering::sort_tiles(ck::rendering::Layer::Roof);
 }
 
 void batch_scenery(std::span<const Scenery> scenery) {
   const char* mod_id_ptr = ck::mods::current_mod_id();
   if (scenery.empty() || mod_id_ptr == nullptr) return;
 
-  gScenery.reserve(gScenery.size() + scenery.size());
+  ck::rendering::scenery.reserve(ck::rendering::scenery.size() + scenery.size());
 
   for (const auto& src : scenery) {
-    CkSceneryInstance instance;
+    ck::rendering::Scenery instance;
     instance.tile = src.tile;
     instance.fid = src.fid;
     instance.mod_id = mod_id_ptr;
 
     ck::rendering::register_scenery_gpu(instance, false);
-    gScenery.push_back(instance);
+    ck::rendering::scenery.push_back(instance);
   }
 
-  std::sort(gScenery.begin(), gScenery.end(),
-            [](const CkSceneryInstance& a, const CkSceneryInstance& b) { return a.tile < b.tile; });
+  ck::rendering::sort_tiles(ck::rendering::Layer::Floor);
 }
-
 } // namespace ck::map::edit

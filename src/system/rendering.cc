@@ -16,12 +16,6 @@ static constexpr logging::Context logger{"system/rendering.cc"};
 
 using namespace fallout::hwSdl::overlay;
 
-std::vector<CkSceneryInstance> gScenery;
-std::vector<CkSceneryInstance> gRoofScenery;
-
-std::vector<CkTileInstance> gTiles;
-std::vector<CkTileInstance> gRoofTiles;
-
 namespace {
 OverlayBatchId _floor_batch = kInvalidBatchId;
 OverlayBatchId _roof_batch = kInvalidBatchId;
@@ -119,7 +113,7 @@ static void draw_scenery_art(int fid, int x, int y, fallout::Rect* rect) {
     blit_sub_buffer(cached->frameData, cached->width, x, y, cached->width, cached->height, rect);
 }
 
-static int ck_rendering_tiles(fallout::Rect* rect, const std::vector<CkTileInstance>& tiles, ck::rendering::Layer layer) {
+static int ck_rendering_tiles(fallout::Rect* rect, const std::vector<ck::rendering::Tile>& tiles, ck::rendering::Layer layer) {
     const int TILE_PADDING_X = 80;
     const int TILE_PADDING_Y = 40;
     int visible_count = 0;
@@ -153,7 +147,7 @@ static int ck_rendering_tiles(fallout::Rect* rect, const std::vector<CkTileInsta
     return visible_count;
 }
 
-static int ck_rendering_scenery(fallout::Rect* rect, const std::vector<CkSceneryInstance>& scenery,
+static int ck_rendering_scenery(fallout::Rect* rect, const std::vector<ck::rendering::Scenery>& scenery,
                                 ck::rendering::Layer layer) {
   const int SCENERY_PADDING_X = 240;
   const int SCENERY_PADDING_Y = 240;
@@ -194,65 +188,77 @@ static int ck_rendering_scenery(fallout::Rect* rect, const std::vector<CkScenery
 }
 
 namespace ck::rendering {
+std::vector<Scenery> scenery;
+std::vector<Scenery> roof_scenery;
+
+std::vector<Tile> tiles;
+std::vector<Tile> roof_tiles;
+
+bool gpu_enabled() {
+  return fallout::hwSdl::gpu::enabled();
+}
+
+void sort_tiles(Layer layer) {
+  auto& vector = (layer == Layer::Roof) ? roof_tiles : tiles;
+  std::sort(vector.begin(), vector.end(), kCompareByTile);
+}
+
+void sort_scenery(Layer layer) {
+  auto& vector = (layer == Layer::Roof) ? roof_scenery : scenery;
+  std::sort(vector.begin(), vector.end(), kCompareByTile);
+}
+
 void add_scenery(int fid, int tile, Layer layer, int offset_y) {
   const bool is_roof = (layer == Layer::Roof);
 
-  CkSceneryInstance instance;
+  Scenery instance;
   instance.tile = tile;
   instance.offset_y = offset_y;
   instance.fid = fid;
   instance.mod_id = ck::mods::current_mod_id();
 
-  ck::rendering::register_scenery_gpu(instance, is_roof);
-  auto& target_vector = is_roof ? gRoofScenery : gScenery;
-
-  auto it = std::upper_bound(target_vector.begin(), target_vector.end(), instance,
-                             [](const CkSceneryInstance& a, const CkSceneryInstance& b) { return a.tile < b.tile; });
-
-  target_vector.insert(it, instance);
+  register_scenery_gpu(instance, is_roof);
+  insert_sorted_by_tile(is_roof ? roof_scenery : scenery, instance);
 }
 
 void add_tile(int fid, int tile) {
-  CkTileInstance instance;
+  Tile instance;
   instance.tile = tile;
   instance.fid = fid;
   instance.mod_id = ck::mods::current_mod_id();
 
   ck::rendering::register_tile_gpu(instance, false);
-  gTiles.push_back(instance);
+  tiles.push_back(instance);
 }
 
 void add_tile_roof(int fid, int tile, int roof_block_id) {
-  CkTileInstance instance;
+  Tile instance;
   instance.tile = tile;
   instance.fid = fid;
   instance.roof_block_id = roof_block_id;
   instance.mod_id = ck::mods::current_mod_id();
 
-  ck::rendering::register_tile_gpu(instance, true);
-  auto it = std::upper_bound(gRoofTiles.begin(), gRoofTiles.end(), instance,
-                             [](const CkTileInstance& a, const CkTileInstance& b) { return a.tile < b.tile; });
-
-  gRoofTiles.insert(it, instance);
+  register_tile_gpu(instance, true);
+  insert_sorted_by_tile(roof_tiles, instance);
 }
 
 void update_roof_visibility() {
-  if (fallout::gDude == nullptr || gRoofTiles.empty()) return;
+  if (fallout::gDude == nullptr || roof_tiles.empty()) return;
 
   int player_tile = fallout::gDude->tile;
   int active_roof_block_id = -1;
 
-  auto it = std::lower_bound(gRoofTiles.begin(), gRoofTiles.end(), player_tile,
-                             [](const CkTileInstance& a, int tile_idx) { return a.tile < tile_idx; });
+  auto it = std::lower_bound(roof_tiles.begin(), roof_tiles.end(), player_tile,
+                             [](const Tile& a, int tile_idx) { return a.tile < tile_idx; });
 
-  if (it != gRoofTiles.end() && it->tile == player_tile) {
+  if (it != roof_tiles.end() && it->tile == player_tile) {
     active_roof_block_id = it->roof_block_id;
   }
 
   const bool gpu_active = fallout::hwSdl::gpu::enabled();
   bool state_changed = false;
 
-  for (auto& tile_instance : gRoofTiles) {
+  for (auto& tile_instance : roof_tiles) {
     bool should_hide = (tile_instance.roof_block_id != -1 && tile_instance.roof_block_id == active_roof_block_id);
     bool is_currently_hidden = (tile_instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
 
@@ -280,7 +286,7 @@ void update_roof_visibility() {
   }
 }
 
-void register_tile_gpu(CkTileInstance& instance, bool isRoof) {
+void register_tile_gpu(Tile& instance, bool isRoof) {
   if (!fallout::hwSdl::gpu::enabled()) return;
 
   OverlaySpriteDesc desc;
@@ -293,7 +299,7 @@ void register_tile_gpu(CkTileInstance& instance, bool isRoof) {
   instance.gpu_id = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
 }
 
-void register_scenery_gpu(CkSceneryInstance& instance, bool isRoof) {
+void register_scenery_gpu(Scenery& instance, bool isRoof) {
   if (!fallout::hwSdl::gpu::enabled()) return;
 
   OverlaySpriteDesc desc;
@@ -322,10 +328,10 @@ void clear_for_mod(const char* mod_id) {
     });
   };
 
-  erase_mod_items(gScenery, _floor_batch);
-  erase_mod_items(gTiles, _floor_batch);
-  erase_mod_items(gRoofScenery, _roof_batch);
-  erase_mod_items(gRoofTiles, _roof_batch);
+  erase_mod_items(scenery, _floor_batch);
+  erase_mod_items(tiles, _floor_batch);
+  erase_mod_items(roof_scenery, _roof_batch);
+  erase_mod_items(roof_tiles, _roof_batch);
 
   refresh();
 }
@@ -344,10 +350,10 @@ void clear() {
     vec.shrink_to_fit();
   };
 
-  clear_vector(gScenery);
-  clear_vector(gTiles);
-  clear_vector(gRoofScenery);
-  clear_vector(gRoofTiles);
+  clear_vector(scenery);
+  clear_vector(tiles);
+  clear_vector(roof_scenery);
+  clear_vector(roof_tiles);
 
   if (_floor_batch != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(_floor_batch);
   if (_roof_batch != kInvalidBatchId) fallout::hwSdl::overlay::clearBatch(_roof_batch);
@@ -356,8 +362,8 @@ void clear() {
 }
 
 void floor(fallout::Rect* rect) {
-  int visible_tiles = ck_rendering_tiles(rect, gTiles, Layer::Floor);
-  int visible_scenery = ck_rendering_scenery(rect, gScenery, Layer::Floor);
+  int visible_tiles = ck_rendering_tiles(rect, tiles, Layer::Floor);
+  int visible_scenery = ck_rendering_scenery(rect, scenery, Layer::Floor);
 
   static auto last_log_time = std::chrono::steady_clock::now();
   auto now = std::chrono::steady_clock::now();
@@ -365,16 +371,16 @@ void floor(fallout::Rect* rect) {
   if (now - last_log_time >= std::chrono::seconds(10)) {
     last_log_time = now;
 
-    logger.debug("Culling info [floor]: Tiles: {}/{} | Scenery: {}/{}", visible_tiles, gTiles.size(), visible_scenery,
-                 gScenery.size());
+    logger.debug("Culling info [floor]: Tiles: {}/{} | Scenery: {}/{}", visible_tiles, tiles.size(), visible_scenery,
+                 scenery.size());
   }
 }
 
 void roof(fallout::Rect* rect) {
   update_roof_visibility();
 
-  int visible_tiles = ck_rendering_tiles(rect, gRoofTiles, Layer::Roof);
-  int visible_scenery = ck_rendering_scenery(rect, gRoofScenery, Layer::Roof);
+  int visible_tiles = ck_rendering_tiles(rect, roof_tiles, Layer::Roof);
+  int visible_scenery = ck_rendering_scenery(rect, roof_scenery, Layer::Roof);
 
   static auto last_log_time = std::chrono::steady_clock::now();
   auto now = std::chrono::steady_clock::now();
@@ -382,8 +388,8 @@ void roof(fallout::Rect* rect) {
   if (now - last_log_time >= std::chrono::seconds(10)) {
     last_log_time = now;
 
-    logger.debug("Culling info [roof]: Tiles: {}/{} | Scenery: {}/{}", visible_tiles, gRoofTiles.size(),
-                 visible_scenery, gRoofScenery.size());
+    logger.debug("Culling info [roof]: Tiles: {}/{} | Scenery: {}/{}", visible_tiles, roof_tiles.size(),
+                 visible_scenery, roof_scenery.size());
   }
 }
 } // namespace ck::rendering
