@@ -3,6 +3,7 @@
 #include "debug/object_format.h"
 
 #include "system/input/input.h"
+#include "system/common.h"
 
 #include "engine/objects.h"
 #include "game/map_borders.h"
@@ -28,10 +29,6 @@ int tileFromScreenXY(int x, int y, bool ignoreBounds);
 void tileWindowRefresh();
 
 void displayMonitorAddMessage(const char* str);
-
-// svga.cc
-int screenGetWidth();
-int screenGetHeight();
 
 // map.cc
 bool isoDisable();
@@ -84,46 +81,39 @@ static void mode_main_export() {
 }
 
 static void mode_main_teleport_to_map() {
-    int windowX = (fallout::screenGetWidth() / 2);
-    int windowY = (fallout::screenGetHeight() / 2);
+  int windowX = (ck::system::common::screen_width() / 2);
+  int windowY = (ck::system::common::screen_height() / 2);
 
-    fallout::isoDisable();
+  fallout::isoDisable();
 
-    std::string doneText = "Done";
-    std::string cancelText = "Cancel";
-    std::string title = "Map ID";
+  std::string done = "Done";
+  std::string cancel = "Cancel";
+  std::string title = "Map ID";
 
-    const char* currentDescription = "tst";
+  const char* currentDescription = "tst";
 
-    fallout::keyboardReset();
-    const char* result = fallout::showDescriptionInputDialog(
-        title.data(),
-        currentDescription,
-        29,
-        windowX,
-        windowY,
-        doneText.data(),
-        cancelText.data());
+  fallout::keyboardReset();
+  const char* result = fallout::showDescriptionInputDialog(title.data(), currentDescription, 29, windowX, windowY,
+                                                           done.data(), cancel.data());
 
-    if (result != nullptr) {
-        try {
-            int map_id = std::stoi(result);
+  if (result != nullptr) {
+    try {
+      int map_id = std::stoi(result);
 
-            logger.info("MAP ID: {}", result);
+      logger.info("MAP ID: {}", result);
 
-            fallout::wmTeleportToArea(static_cast<fallout::City>(map_id));
-            _needs_refresh = true;
-        }
-        catch (const std::exception& exc) {
-            logger.error("Invalid map ID format or range");
-        }
+      fallout::wmTeleportToArea(static_cast<fallout::City>(map_id));
+      _needs_refresh = true;
+    } catch (const std::exception& exc) {
+      logger.error("Invalid map ID format or range");
     }
+  }
 
-    // small window
-    // const char* result = fallout::showInputDialog("MAP ID", windowX, windowY, "Done");
+  // small window
+  // const char* result = fallout::showInputDialog("MAP ID", windowX, windowY, "Done");
 
-    fallout::isoEnable();
-    ck::input::reset();
+  fallout::isoEnable();
+  ck::input::reset();
 }
 
 static void mode_main_paint() {

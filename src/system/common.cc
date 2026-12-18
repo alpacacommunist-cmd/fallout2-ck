@@ -4,12 +4,23 @@
 #include "experimental/hw_sdl/gpu.h"
 
 namespace fallout {
+// svga.cc
 unsigned char* directDrawGetPalette();
+int screenGetWidth();
+int screenGetHeight();
 }
 
 namespace ck::system::common {
 bool gpu_enabled() {
   return fallout::hwSdl::gpu::enabled();
+}
+
+int screen_width() {
+  return fallout::screenGetWidth();
+}
+
+int screen_height() {
+  return fallout::screenGetHeight();
 }
 
 std::string language() {
