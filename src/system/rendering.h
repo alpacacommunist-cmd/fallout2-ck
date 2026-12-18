@@ -12,7 +12,7 @@ namespace ck::rendering {
 enum class Layer { Floor, Roof };
 
 struct Scenery {
-  int tile;
+  int tile = -1;
   int offset_y = 0;
   int fid = -1;
   uint64_t gpu_id = 0;
@@ -21,7 +21,7 @@ struct Scenery {
 };
 
 struct Tile {
-  int tile;
+  int tile = -1;
   int offset_y = 0;
   int fid = -1;
   int roof_block_id = -1;
@@ -53,8 +53,8 @@ void add_tile(int fid, int tile);
 void add_tile_roof(int fid, int tile, int roof_block_id);
 
 void update_roof_visibility();
-void register_tile_gpu(Tile& inst, bool isRoof);
-void register_scenery_gpu(Scenery& inst, bool isRoof);
+void register_tile_gpu(Tile& inst, bool is_roof);
+void register_scenery_gpu(Scenery& inst, bool is_roof);
 
 void clear_for_mod(const char* mod_id);
 

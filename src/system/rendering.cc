@@ -258,22 +258,22 @@ void update_roof_visibility() {
   const bool gpu_active = fallout::hwSdl::gpu::enabled();
   bool state_changed = false;
 
-  for (auto& tile_instance : roof_tiles) {
-    bool should_hide = (tile_instance.roof_block_id != -1 && tile_instance.roof_block_id == active_roof_block_id);
-    bool is_currently_hidden = (tile_instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
+  for (auto& tile : roof_tiles) {
+    bool should_hide = (tile.roof_block_id != -1 && tile.roof_block_id == active_roof_block_id);
+    bool is_currently_hidden = (tile.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
 
     if (should_hide != is_currently_hidden) {
       if (should_hide) {
-        tile_instance.flags |= fallout::ObjectFlags::OBJECT_HIDDEN;
+        tile.flags |= fallout::ObjectFlags::OBJECT_HIDDEN;
       } else {
-        tile_instance.flags &= ~fallout::ObjectFlags::OBJECT_HIDDEN;
+        tile.flags &= ~fallout::ObjectFlags::OBJECT_HIDDEN;
       }
 
-      if (gpu_active && _roof_batch != kInvalidBatchId && tile_instance.gpu_id != kInvalidSpriteId) {
+      if (gpu_active && _roof_batch != kInvalidBatchId && tile.gpu_id != kInvalidSpriteId) {
         OverlaySpriteDesc desc;
-        if (fallout::hwSdl::overlay::getSprite(_roof_batch, tile_instance.gpu_id, desc)) {
+        if (fallout::hwSdl::overlay::getSprite(_roof_batch, tile.gpu_id, desc)) {
           desc.hidden = should_hide;
-          fallout::hwSdl::overlay::updateSprite(_roof_batch, tile_instance.gpu_id, desc);
+          fallout::hwSdl::overlay::updateSprite(_roof_batch, tile.gpu_id, desc);
         }
       }
 
@@ -286,20 +286,20 @@ void update_roof_visibility() {
   }
 }
 
-void register_tile_gpu(Tile& instance, bool isRoof) {
+void register_tile_gpu(Tile& instance, bool is_roof) {
   if (!fallout::hwSdl::gpu::enabled()) return;
 
   OverlaySpriteDesc desc;
   desc.fid = instance.fid;
   desc.tile = instance.tile;
-  desc.offsetY = isRoof ? (instance.offset_y - 96) : instance.offset_y;
+  desc.offsetY = is_roof ? (instance.offset_y - 96) : instance.offset_y;
   desc.anchor = AnchorMode::TileTopLeft;
   desc.hidden = (instance.flags & fallout::ObjectFlags::OBJECT_HIDDEN) != 0;
 
-  instance.gpu_id = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
+  instance.gpu_id = addSprite(is_roof ? ensureRoofBatch() : ensureFloorBatch(), desc);
 }
 
-void register_scenery_gpu(Scenery& instance, bool isRoof) {
+void register_scenery_gpu(Scenery& instance, bool is_roof) {
   if (!fallout::hwSdl::gpu::enabled()) return;
 
   OverlaySpriteDesc desc;
@@ -308,7 +308,7 @@ void register_scenery_gpu(Scenery& instance, bool isRoof) {
   desc.offsetY = instance.offset_y;
   desc.anchor = AnchorMode::HexBottomCenter;
 
-  instance.gpu_id = addSprite(isRoof ? ensureRoofBatch() : ensureFloorBatch(), desc);
+  instance.gpu_id = addSprite(is_roof ? ensureRoofBatch() : ensureFloorBatch(), desc);
 }
 
 void clear_for_mod(const char* mod_id) {
