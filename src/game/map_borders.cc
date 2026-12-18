@@ -1,7 +1,7 @@
 #include "game/common.h"
+#include "game/map_borders.h"
 #include "runtime/mods.h"
 #include "engine/objects.h"
-#include "map/ck_map_camera_borders.h"
 
 #include <unordered_map>
 #include <vector>

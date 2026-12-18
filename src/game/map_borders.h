@@ -1,5 +1,4 @@
-#ifndef CK_MAP_CAMERA_BORDERS_H
-#define CK_MAP_CAMERA_BORDERS_H
+#pragma once
 
 #include "ck_api.h"
 
@@ -25,4 +24,3 @@ CkCameraBorders ck_map_get_camera_borders(int map_id);
 
 CK_API void ck_map_set_camera_borders(int map_id, const CkCameraBorders* borders);
 
-#endif // CK_MAP_CAMERA_BORDERS_H

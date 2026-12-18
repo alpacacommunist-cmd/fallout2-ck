@@ -4,10 +4,10 @@
 #include "runtime/objects_registry/registry.h"
 #include "runtime/mods.h"
 #include "game/common.h"
-#include "map/ck_map_camera_borders.h"
+#include "game/map_borders.h"
 
 #include "utils/log.h"
-static constexpr logging::Context logger{"ck_config_maps.cc"};
+static constexpr logging::Context logger{"engine/maps.cc"};
 
 namespace fallout {
 int squareTileFromTile(int tile);

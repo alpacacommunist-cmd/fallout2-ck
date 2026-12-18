@@ -5,7 +5,7 @@
 #include "system/input/input.h"
 
 #include "engine/objects.h"
-#include "map/ck_map_camera_borders.h"
+#include "game/map_borders.h"
 #include "game/map_edit.h"
 
 #include "fallout2-ce/game_sound.h"
@@ -23,8 +23,6 @@ namespace fallout {
 void mouseGetPosition(int* out_x, int* out_y);
 void inputEventQueueReset();
 void keyboardReset();
-
-int tileGetTileInDirection(int tile, Rotation rotation, int distance);
 
 int tileFromScreenXY(int x, int y, bool ignoreBounds);
 void tileWindowRefresh();
