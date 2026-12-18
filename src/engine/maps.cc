@@ -103,17 +103,19 @@ int find_free_tile_around(int tile, int elevation) {
 } // namespace ck::map
 
 void ck_map_add_scenery(int fid, int tile) {
-    ck_rendering_add_scenery(fid, tile, CkRenderLayer::Floor, 0);
+  ck::rendering::add_scenery(fid, tile, ck::rendering::Layer::Floor, 0);
 }
+
 void ck_map_add_tile(int fid, int tile) {
-    ck_rendering_add_tile(fid, tile);
+  ck::rendering::add_tile(fid, tile);
 }
 
 void ck_map_add_roof_scenery(int fid, int tile, int offset_y) {
-    ck_rendering_add_scenery(fid, tile, CkRenderLayer::Roof, offset_y);
+  ck::rendering::add_scenery(fid, tile, ck::rendering::Layer::Roof, offset_y);
 }
+
 void ck_map_add_roof_tile(int fid, int tile, int roof_block_id) {
-    ck_rendering_add_tile_roof(fid, tile, roof_block_id);
+  ck::rendering::add_tile_roof(fid, tile, roof_block_id);
 }
 
 // FFI

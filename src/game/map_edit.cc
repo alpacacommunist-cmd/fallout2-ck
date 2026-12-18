@@ -89,7 +89,7 @@ void batch_tiles(std::span<const Tile> tiles) {
   }
 
   for (const auto& tile : tiles) {
-    ck_rendering_add_tile(tile.fid, tile.tile);
+    ck::rendering::add_tile(tile.fid, tile.tile);
   }
 }
 

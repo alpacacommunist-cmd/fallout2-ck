@@ -8,8 +8,6 @@ namespace fallout {
 struct Rect;
 }
 
-enum class CkRenderLayer { Floor, Roof };
-
 struct CkSceneryInstance {
   int tile;
   int offset_y = 0;
@@ -39,11 +37,14 @@ extern std::vector<CkTileInstance> gRoofTiles;
 const std::vector<CkSceneryInstance>& ck_rendering_get_scenery();
 const std::vector<CkTileInstance>& ck_rendering_get_tiles();
 
-void ck_rendering_add_scenery(int fid, int tile, CkRenderLayer layer, int offset_y = 0);
-void ck_rendering_add_tile(int fid, int tile);
-void ck_rendering_add_tile_roof(int fid, int tile, int roof_block_id);
 
 namespace ck::rendering {
+enum class Layer { Floor, Roof };
+
+void add_scenery(int fid, int tile, Layer layer, int offset_y = 0);
+void add_tile(int fid, int tile);
+void add_tile_roof(int fid, int tile, int roof_block_id);
+
 void update_roof_visibility();
 void register_tile_gpu(CkTileInstance& inst, bool isRoof);
 void register_scenery_gpu(CkSceneryInstance& inst, bool isRoof);

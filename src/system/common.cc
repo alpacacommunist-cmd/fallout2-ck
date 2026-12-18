@@ -1,12 +1,17 @@
 #include "system/common.h"
 
 #include "fallout2-ce/settings.h"
+#include "experimental/hw_sdl/gpu.h"
 
 namespace fallout {
 unsigned char* directDrawGetPalette();
 }
 
 namespace ck::system::common {
+bool gpu_enabled() {
+  return fallout::hwSdl::gpu::enabled();
+}
+
 std::string language() {
   return fallout::settings.system.language;
 }
