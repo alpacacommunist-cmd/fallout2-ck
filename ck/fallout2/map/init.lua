@@ -71,14 +71,7 @@ function map.register_borders(map_id, config)
   assert(config.top,  "top edge hex coordinate is required!")
   assert(config.bottom,  "bottom edge hex coordinate is required!")
 
-  local data = ffi.new("CkCameraBorders")
-
-  data.top    = config.top
-  data.left   = config.left
-  data.right  = config.right
-  data.bottom = config.bottom
-
-  ffi.C.ck_map_set_camera_borders(map_id, data)
+  ffi.C.game_set_map_borders(map_id, config.top, config.left, config.right, config.bottom)
 end
 
 -- Search objects on a map

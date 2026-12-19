@@ -8,6 +8,7 @@
 #include "engine/objects.h"
 #include "game/map_borders.h"
 #include "game/map_edit.h"
+#include "game/map_borders.h"
 
 #include "fallout2-ce/game_sound.h"
 #include "fallout2-ce/dbox.h"
@@ -229,12 +230,10 @@ static void ck_toggle_camera_square() {
 		return;
 	}
 
-	if (!ck_map_has_camera_borders(ck::game::common::current_map_id())) return;
+	if (!ck::map::borders::present(ck::game::common::current_map_id())) return;
 
-	const CkCameraBorders& borders = ck_map_get_camera_borders(ck::game::common::current_map_id());
+	const ck::map::borders::Borders& borders = ck::map::borders::get(ck::game::common::current_map_id());
 
-	// tileX = gridWidth - 1 - tile % gridWidth; -> tile % gridWidth = gridWidth - 1 - tileX;
-	// tileY = tile / gridWidth; -> tile = tileY * gridWidth + (tile % gridWidth);
 	int grid_width = fallout::tileGetHexGridWidth();
 	auto to_tile = [grid_width](int x, int y) {
 		return y * grid_width + (grid_width - 1 - x);

@@ -47,3 +47,5 @@ CK_API void game_batch_roof_tiles(const ck::map::edit::Tile* tiles, int count);
 CK_API void game_batch_blockers(const int* tiles, int count);
 CK_API void game_batch_clear(const int* tiles, int count);
 CK_API void game_batch_scenery(const ck::map::edit::Scenery* tiles, int count);
+// Map Borders
+CK_API void game_set_map_borders(int map_id, int top, int left, int right, int bottom);

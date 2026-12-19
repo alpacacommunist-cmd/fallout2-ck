@@ -16,7 +16,7 @@ void mapEdgeFree();
 
 namespace {
 //  map_id -> coordinates
-std::unordered_map<int, CkCameraBorders> camera_borders;
+std::unordered_map<int, ck::map::borders::Borders> camera_borders;
 
 // mod_id -> map_id
 std::unordered_map<const char*, std::vector<int>> mod_camera_borders;
@@ -62,36 +62,43 @@ bool is_camera_position_allowed(int tile) {
   const auto& bounds = it->second;
   return tile_x >= bounds.left && tile_x <= bounds.right && tile_y >= bounds.top && tile_y <= bounds.bottom;
 }
-} // namespace ck::map::borders
 
-bool ck_map_has_camera_borders(int map_id) {
-  return ck::map::borders::has_borders_for_map(map_id);
-}
-
-void ck_map_set_camera_borders(int map_id, const CkCameraBorders* borders) {
+void set(int map_id, int top, int left, int right, int bottom) {
   const char* mod_id_ptr = ck::mods::current_mod_id();
-  if (!borders || !mod_id_ptr) return;
+  Borders borders;
+  borders.top = top;
+  borders.left = left;
+  borders.right = right;
+  borders.bottom = bottom;
 
-  camera_borders[map_id] = *borders;
+  if (!borders.valid() || !mod_id_ptr) return;
+
+  camera_borders[map_id] = borders;
 
   auto& map_list = mod_camera_borders[mod_id_ptr];
   if (std::find(map_list.begin(), map_list.end(), map_id) == map_list.end()) {
     map_list.push_back(map_id);
   }
 
-  logger.debug("Registered borders for map {} (Mod: {}): L:{}, R:{}, T:{}, B:{}", map_id, mod_id_ptr, borders->left,
-               borders->right, borders->top, borders->bottom);
+  logger.debug("Registered borders for map {} (Mod: {}): T:{}, L:{}, R:{}, B:{}", map_id, mod_id_ptr,
+      borders.top, borders.left, borders.right, borders.bottom);
 }
 
-void ck_map_clear_camera_borders() {
-  ck::map::borders::clear();
-}
-
-CkCameraBorders ck_map_get_camera_borders(int map_id) {
+Borders get(int map_id) {
   auto it = camera_borders.find(map_id);
   if (it != camera_borders.end()) {
     return it->second;
   }
 
-  return CkCameraBorders{};
+  return Borders{};
 }
+
+bool present(int map_id) {
+  return has_borders_for_map(map_id);
+}
+} // namespace ck::map::borders
+
+void ck_map_clear_camera_borders() {
+  ck::map::borders::clear();
+}
+
