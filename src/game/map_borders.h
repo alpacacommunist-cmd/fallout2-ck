@@ -23,5 +23,3 @@ void set(int map_id, int top, int left, int right, int bottom);
 Borders get(int map_id);
 bool present(int map_id);
 } // namespace ck::map::borders
-
-void ck_map_clear_camera_borders();

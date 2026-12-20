@@ -16,16 +16,16 @@ void mapEdgeFree();
 
 namespace {
 //  map_id -> coordinates
-std::unordered_map<int, ck::map::borders::Borders> camera_borders;
+std::unordered_map<int, ck::map::borders::Borders> _borders;
 
 // mod_id -> map_id
-std::unordered_map<const char*, std::vector<int>> mod_camera_borders;
+std::unordered_map<const char*, std::vector<int>> _mod_borders;
 }
 
 namespace ck::map::borders {
 void clear() {
-  camera_borders.clear();
-  mod_camera_borders.clear();
+  _borders.clear();
+  _mod_borders.clear();
 
   logger.info("Camera borders registry cleared.");
 }
@@ -33,26 +33,26 @@ void clear() {
 void clear_for_mod(const char* mod_id) {
   if (mod_id == nullptr) return;
 
-  auto it = mod_camera_borders.find(mod_id);
-  if (it != mod_camera_borders.end()) {
+  auto it = _mod_borders.find(mod_id);
+  if (it != _mod_borders.end()) {
     for (int map_id : it->second) {
-      camera_borders.erase(map_id);
+      _borders.erase(map_id);
     }
 
-    mod_camera_borders.erase(it);
+    _mod_borders.erase(it);
     logger.info("Hot Reload: Cleared custom camera borders for mod '{}'", mod_id);
   }
 }
 
 bool has_borders_for_map(int map_id) {
-  return camera_borders.find(map_id) != camera_borders.end();
+  return _borders.find(map_id) != _borders.end();
 }
 
 bool is_camera_position_allowed(int tile) {
   int map_id = game::common::current_map_id();
 
-  auto it = camera_borders.find(map_id);
-  if (it == camera_borders.end()) {
+  auto it = _borders.find(map_id);
+  if (it == _borders.end()) {
     return true;
   }
 
@@ -73,9 +73,9 @@ void set(int map_id, int top, int left, int right, int bottom) {
 
   if (!borders.valid() || !mod_id_ptr) return;
 
-  camera_borders[map_id] = borders;
+  _borders[map_id] = borders;
 
-  auto& map_list = mod_camera_borders[mod_id_ptr];
+  auto& map_list = _mod_borders[mod_id_ptr];
   if (std::find(map_list.begin(), map_list.end(), map_id) == map_list.end()) {
     map_list.push_back(map_id);
   }
@@ -85,8 +85,8 @@ void set(int map_id, int top, int left, int right, int bottom) {
 }
 
 Borders get(int map_id) {
-  auto it = camera_borders.find(map_id);
-  if (it != camera_borders.end()) {
+  auto it = _borders.find(map_id);
+  if (it != _borders.end()) {
     return it->second;
   }
 
@@ -97,8 +97,4 @@ bool present(int map_id) {
   return has_borders_for_map(map_id);
 }
 } // namespace ck::map::borders
-
-void ck_map_clear_camera_borders() {
-  ck::map::borders::clear();
-}
 

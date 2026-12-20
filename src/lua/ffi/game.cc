@@ -137,3 +137,7 @@ void game_batch_scenery(const ck::map::edit::Scenery* tiles, int count) {
 void game_set_map_borders(int map_id, int top, int left, int right, int bottom) {
   ck::map::borders::set(map_id, top, left, right, bottom);
 }
+
+void game_clear_map_borders() {
+  ck::map::borders::clear();
+}
