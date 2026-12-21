@@ -4,6 +4,7 @@
 
 #include "fallout2-ce/message.h"
 #include "fallout2-ce/proto.h"
+#include "fallout2-ce/art.h"
 
 #include <cstdio>
 #include <format>
@@ -65,7 +66,7 @@ bool CkProtoCache::initialize(const std::string& cachePath) {
 
 	if (!createTables()) return false;
 
-    return buildFromEngine();
+  return buildFromEngine();
 }
 
 bool CkProtoCache::createTables() {
@@ -121,7 +122,7 @@ bool CkProtoCache::buildFromEngine() {
 
     sqlite3_exec(db, "BEGIN TRANSACTION;", nullptr, nullptr, nullptr);
 
-    const char* insertSql = "INSERT OR REPLACE INTO protos (pid, fid, type, sid, name, filename, description) VALUES (?, ?, ?, ?, ?, ?, ?);";
+    const char* insertSql = "INSERT OR REPLACE INTO protos (pid, fid, type, sid, name, filename, art_name, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
     sqlite3_stmt* stmt = nullptr;
 
     if (sqlite3_prepare_v2(db, insertSql, -1, &stmt, nullptr) != SQLITE_OK) {
@@ -147,6 +148,7 @@ bool CkProtoCache::buildFromEngine() {
             int sid = proto->sid;
 
             std::string filenameStr = std::format("{:08d}.pro", id);
+            std::string art_name = fallout::FrmId(proto).filePath();
 
             std::string nameStr = "";
             std::string descStr = "";
@@ -186,7 +188,8 @@ bool CkProtoCache::buildFromEngine() {
 
             sqlite3_bind_text(stmt, 5, nameStr.c_str(), -1, SQLITE_STATIC);
             sqlite3_bind_text(stmt, 6, filenameStr.c_str(), -1, SQLITE_STATIC);
-            sqlite3_bind_text(stmt, 7, descStr.c_str(), -1, SQLITE_STATIC);
+            sqlite3_bind_text(stmt, 7, art_name.c_str(), -1, SQLITE_STATIC);
+            sqlite3_bind_text(stmt, 8, descStr.c_str(), -1, SQLITE_STATIC);
 
             sqlite3_step(stmt);
             sqlite3_reset(stmt);

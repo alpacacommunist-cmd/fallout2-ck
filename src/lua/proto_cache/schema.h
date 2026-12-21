@@ -12,6 +12,7 @@ const char* const CK_PROTO_SCHEMA_SQL =
     "sid INTEGER, "
     "name TEXT, "
     "filename TEXT, "
+    "art_name TEXT, "
     "description TEXT);";
 
 #endif

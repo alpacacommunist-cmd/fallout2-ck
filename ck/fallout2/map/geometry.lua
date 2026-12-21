@@ -3,13 +3,14 @@
 
 local geometry = {}
 
+-- clockwise 0..5
 geometry.AXIS = {
-    NE = 0, -- ne
-    E  = 1, -- east
-    SE = 2, -- se
-    SW = 3, -- sw
-    W  = 4, -- west
-    NW = 5  -- nw
+    NE = 0, -- (top-right, tile - 200)
+    E  = 1, -- right (zig-zag)
+    SE = 2, -- bottom-right zig-zag
+    SW = 3, -- bottom-left (tile + 200)
+    W  = 4, -- left (zig-zag)
+    NW = 5  -- top-left
 }
 
 geometry.SCREEN = {
@@ -43,12 +44,12 @@ function geometry.neighbour(tile, direction)
   local tx = w - 1 - (tile % w)
   local odd = (tx % 2 ~= 0)
 
-  if direction == 0 then return tile - w           end  -- NE
-  if direction == 1 then return odd and (tile - w - 1) or (tile - w) end  -- N
-  if direction == 2 then return odd and (tile - 1) or (tile + 1)     end  -- NW
-  if direction == 3 then return tile + w           end  -- SW
+  if direction == 0 then return tile - w end  -- NE
+  if direction == 1 then return odd and (tile - w - 1) or (tile - w) end  -- E
+  if direction == 2 then return odd and (tile - 1) or (tile + 1) end  -- SE
+  if direction == 3 then return tile + w end  -- SW
   if direction == 4 then return odd and (tile + w) or (tile + w + 1) end  -- S
-  if direction == 5 then return odd and (tile + 1) or (tile - 1)     end  -- SE
+  if direction == 5 then return odd and (tile + 1) or (tile - 1) end  -- SE
   return -1
 end
 

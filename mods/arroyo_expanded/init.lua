@@ -3,7 +3,6 @@ local ffi = require('ffi')
 local ck = require('ck')
 
 local wall_utils = require('ck.libs.test_mod_lib')
-log.info(wall_utils.hello())
 
 local utils = require('ck.system.utils')
 
