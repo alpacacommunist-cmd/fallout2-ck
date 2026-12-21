@@ -9,7 +9,7 @@ local events = require('ck.system.events')
 local log = ck.log.new('loader/init.lua')
 
 local reloadable_mods = {
-  "test_mod_lib",
+  "walls",
   "arroyo_expanded",
   "temple_of_trials"
 }
@@ -68,7 +68,7 @@ loader.handlers = {
       mod_data.keys.preload = preload_key
       log.info("Library '%s' registered to package.preload['%s']", mod_id, preload_key)
     else
-      log.warn("Library '%s' loaded but did not return an API table!", mod_id)
+      log.warning("Library '%s' loaded but did not return an API table!", mod_id)
     end
 
     return true

@@ -69,7 +69,7 @@ function bootstrap.bootstrap()
 
     -- ✨Validating manifest
     if not manifest then
-      log.warn("Mod '%s' is missing a valid manifest (mod.lua). Using generic fallback.", mod_id)
+      log.warning("Mod '%s' is missing a valid manifest (mod.lua). Using generic fallback.", mod_id)
       manifest = { id = mod_id, name = "Unnamed Mod (" .. mod_id .. ")", type = ck.registries.default_mod_type }
     end
 

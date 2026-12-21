@@ -2,8 +2,6 @@
 local ffi = require('ffi')
 local ck = require('ck')
 
-local wall_utils = require('ck.libs.test_mod_lib')
-
 local utils = require('ck.system.utils')
 
 local events      = require('ck.system.events')

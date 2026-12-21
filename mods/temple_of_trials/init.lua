@@ -12,6 +12,7 @@ local items     = require('ck.fallout2.objects.items')
 
 local outskirts = require('.outskirts')
 local utils     = require('ck.system.utils')
+local walls = require('ck.libs.walls')
 --
 
 map.register_borders(126, {left = 95, right = 113, top = 82, bottom = 110})
@@ -140,16 +141,31 @@ events.on('map_enter', function(map_id)
     G = { assets = {"tiles/GRASS01"}, type = "tile" }
   })
 
-  map.render.roof.tile(0x040005E5, 19487, 1)
+  -- map.render.roof.tile(0x040005E5, 19487, 1)
 
-  map.batch.roof.tiles(outskirts.church_roofs)
-  map.batch.roof.tiles(outskirts.warehouse_roofs)
+  -- map.batch.roof.tiles(outskirts.church_roofs)
+  -- map.batch.roof.tiles(outskirts.warehouse_roofs)
 
   -- walls
-  map.objects.floor.create(50331698, 21670)
-  map.objects.floor.create(50331699, 21671)
-  map.objects.floor.create(50331700, 21672)
-  map.objects.floor.create(50331701, 21673)
+  utils.print_table(walls.vault)
+  map.objects.floor.create(walls.vault.plain.tiles.W.ne, 21670)
+  map.objects.floor.create(walls.vault.plain.tiles.W.ne, 21671)
+  -- map.objects.floor.create(50331653, 21671)
+  -- map.objects.floor.create(50331649, 21672)
+  -- map.objects.floor.create(50331651, 21673)
+  -- map.objects.floor.create(50331667, 21674)
+  -- map.objects.floor.create(50331649, 21672)
+  -- map.objects.floor.create(50331651, 21671)
+  -- map.objects.floor.create(50331650, 21672)
+  -- map.objects.floor.create(50331651, 21673)
+  -- map.objects.floor.create(50331649, 21674)
+  -- map.objects.floor.create(50331651, 21675)
+  -- map.objects.floor.create(50331652, 21676)
+  -- map.objects.floor.create(50331653, 21677)
 
-  map.objects.floor.create(33555377, 19094)
+
+  -- map.objects.floor.create(50331700, 21672)
+  -- map.objects.floor.create(50331701, 21673)
+  --
+  -- map.objects.floor.create(33555377, 19094)
 end)
