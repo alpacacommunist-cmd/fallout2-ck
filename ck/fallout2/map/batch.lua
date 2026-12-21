@@ -1,5 +1,5 @@
 -- ck/fallout2/map/batch.lua
-local ffi = require("ffi")
+local ffi = require('ffi')
 
 local batch = { floor = {}, roof = {} }
 

@@ -1,4 +1,4 @@
-local ffi = require("ffi")
+local ffi = require('ffi')
 local geometry = require('ck.fallout2.map.geometry')
 
 local exit_grid = {}
@@ -32,15 +32,15 @@ function exit_grid.spawn_at_tile(tile, config)
   -- config : { map = 10, tile = 15000, elevation = 0, rotation = 1, style = 0 }
 
   local grid_data = ffi.new("ExitGridParams")
-  grid_data.target_map       = config.map
-  grid_data.target_tile      = config.tile
+  grid_data.target_map = config.map
+  grid_data.target_tile = config.tile
   grid_data.target_elevation = config.elevation or 0
-  grid_data.target_rotation  = config.rotation or 0
+  grid_data.target_rotation = config.rotation or 0
 
   local style_offset = config.style or 0
-  local final_pid    = exit_grid.styles.FIRST + style_offset
+  local pid = exit_grid.styles.FIRST + style_offset
 
-  exit_grid.create_at_tile(tile, final_pid, grid_data)
+  exit_grid.create_at_tile(tile, pid, grid_data)
 end
 
 function exit_grid.spawn_in_line(t1, t2, config, thickness)
@@ -48,13 +48,13 @@ function exit_grid.spawn_in_line(t1, t2, config, thickness)
   thickness = thickness or 1
 
   local grid_data = ffi.new("ExitGridParams")
-  grid_data.target_map       = config.map
-  grid_data.target_tile      = config.tile
+  grid_data.target_map = config.map
+  grid_data.target_tile = config.tile
   grid_data.target_elevation = config.elevation or 0
-  grid_data.target_rotation  = config.rotation or 0
+  grid_data.target_rotation = config.rotation or 0
 
   local style_offset = config.style or 0
-  local final_pid    = exit_grid.styles.FIRST + style_offset
+  local final_pid = exit_grid.styles.FIRST + style_offset
 
   local shift_direction = exit_grid.style_shifts[style_offset] or 0
 

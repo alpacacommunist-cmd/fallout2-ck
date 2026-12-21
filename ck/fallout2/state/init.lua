@@ -58,7 +58,7 @@ function state.sync_save()
   end
   -- utils.print_table(ck.active_mods_list, log.info)
 
-  -- current_map state db
+  -- current_map db
   local current_map = state.db.maps[ck.map_id]
 
   -- check active mods
@@ -105,7 +105,7 @@ function state.sync_save()
       end
 
       if object.tile then object_state.tile = object:tile() end
-      if object.hp then object_state.hp   = object:hp()   end
+      if object.hp then object_state.hp = object:hp() end
       if object.rotation then object_state.rotation = object:rotation() end
       if object.injuries then object_state.injuries = object:injuries() end
 
