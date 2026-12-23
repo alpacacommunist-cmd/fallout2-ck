@@ -10,3 +10,13 @@ proto_instance.cc
 object.cc
   int _obj_move(Object* a1, int a2, int a3, MapElevation elevation, Rect* a5)
 
+loadsave.cc
+  static int lsgLoadGameInSlot(int slot):
+    before_game_load
+    game_loaded
+
+  static int lsgPerformSaveGame():
+    before_game_save
+    game_saved
+
+

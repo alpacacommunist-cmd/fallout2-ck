@@ -19,7 +19,8 @@ namespace fallout {
 	int pcGetStat(PcStat pcStat);
 
 	int critterGetHitPoints(Object* critter);
-	int critterAdjustHitPoints(Object* critter, int hp);
+  int critterAdjustHitPoints(Object* critter, int64_t hp);
+
 	int critterSetBaseStat(Object* critter, Stat stat, int value);
 
 	int critterGetBonusStat(Object* critter, Stat stat);
