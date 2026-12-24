@@ -29,6 +29,7 @@ set(CORE_SOURCES
     utils/geometry.cc
 
     lua/ffi/validator.cc
+    lua/ffi/vendor.cc
     lua/ffi/tests.cc
     lua/ffi/system.cc
     lua/ffi/game.cc
