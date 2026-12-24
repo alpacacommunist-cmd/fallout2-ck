@@ -135,8 +135,8 @@ ffi.cdef[[
   void ck_script_enable_proc_for_script_index(int script_index, int proc);
 
   // --- State ---
-  bool ck_state_load(const char* path);
-  void ck_state_save(const char* path);
+  // bool ck_state_load(const char* path);
+  // void ck_state_save(const char* path);
 
 
   // Registry

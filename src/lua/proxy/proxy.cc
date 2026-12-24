@@ -24,8 +24,8 @@ namespace ck::proxy::detail {
     int get_state_data     = LUA_NOREF;
     int send_proto_list    = LUA_NOREF;
     int receive_proto_list = LUA_NOREF;
-    int state_sync_load    = LUA_NOREF;
-    int state_sync_save    = LUA_NOREF;
+    int state_load_file    = LUA_NOREF;
+    int state_save_file    = LUA_NOREF;
     int knowledge_sync     = LUA_NOREF;
     int set_language       = LUA_NOREF;
 }
@@ -47,8 +47,8 @@ const std::array<LuaHookBinding, 17> hooks = {{
 	{ "ck.fallout2.state",     "get_state_data",        &ck::proxy::detail::get_state_data },
 	{ "ck.fallout2.state",     "send_proto_list",       &ck::proxy::detail::send_proto_list },
 	{ "ck.fallout2.state",     "receive_proto_list",    &ck::proxy::detail::receive_proto_list },
-	{ "ck.fallout2.state",     "sync_load",             &ck::proxy::detail::state_sync_load },
-	{ "ck.fallout2.state",     "sync_save",             &ck::proxy::detail::state_sync_save },
+	{ "ck.fallout2.state",     "load_file",             &ck::proxy::detail::state_load_file },
+	{ "ck.fallout2.state",     "save_file",             &ck::proxy::detail::state_save_file },
 	{ "ck.fallout2.knowledge", "sync",                  &ck::proxy::detail::knowledge_sync }
 }};
 
@@ -107,11 +107,11 @@ namespace ck::proxy {
 	void push_arg(const char* val)       { lua_pushstring(gLuaState, val); }
 	void push_arg(const std::string& val) { lua_pushstring(gLuaState, val.c_str()); }
 	void push_arg(bool val)              { lua_pushboolean(gLuaState, val); }
-    void push_arg(const void* val) {
-        lua_pushlightuserdata(gLuaState, const_cast<void*>(val));
-    }
+  void push_arg(const void* val) {
+    lua_pushlightuserdata(gLuaState, const_cast<void*>(val));
+  }
 
-	bool safe_pcall_with_traceback(int nargs, int nresults) {
+  bool safe_pcall_with_traceback(int nargs, int nresults) {
 		int func_idx = lua_gettop(gLuaState) - nargs;
 		lua_getglobal(gLuaState, "debug");
 		lua_getfield(gLuaState, -1, "traceback");

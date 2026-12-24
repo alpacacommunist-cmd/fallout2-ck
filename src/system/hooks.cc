@@ -19,6 +19,8 @@ static logging::Context logger{"system/hooks/system.cc", logging::Source::Native
 namespace ck::proxy::detail {
     extern int clear_registries;
     extern int map_exit;
+    extern int state_save_file;
+    extern int state_load_file;
 }
 
 namespace {
@@ -244,7 +246,7 @@ namespace ck::hooks::system {
     void game_saved(const char* path) {
         logger.debug("game_saved");
 
-        ck::state::save(path);
+        ck::proxy::execute_proxy_call<bool>(ck::proxy::detail::state_save_file, path);
 
         ck::registry::deleted::hide();
         ck::proto::registry::item::sync_custom_items_on_map(ck::proto::registry::SyncMode::Restore);
@@ -254,7 +256,8 @@ namespace ck::hooks::system {
         logger.debug("before_game_load");
 
         // ck::hooks::clear_runtime_context();
-        ck::state::load(path);
+        // ck::state::load(path);
+        ck::proxy::execute_proxy_call<bool>(ck::proxy::detail::state_load_file, path);
     }
 
     void game_loaded() {

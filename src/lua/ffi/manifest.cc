@@ -1,6 +1,7 @@
 #include "lua/ffi/system.h"
 #include "lua/ffi/tests.h"
 #include "lua/ffi/game.h"
+#include "lua/ffi/vendor.h"
 #include "lua/proto_cache/ffi.h"
 #include "runtime/proto_registry/registry.h"
 
@@ -26,6 +27,10 @@ void init_ffi_manifest() {
 
       // ffi/game.h
       (void*)&game_print_message,
+      // ...
+
+      // ffi/vendor.h
+      (void*)&vendor_sqlite_open,
       // ...
 
       // ck_proto_registry.h

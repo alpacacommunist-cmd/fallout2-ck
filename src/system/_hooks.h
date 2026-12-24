@@ -18,11 +18,6 @@ namespace ck::mods {
     const char* current_mod_id();
 }
 
-namespace ck::state {
-    bool load(const char* path);
-    void save(const char* path);
-}
-
 namespace ck::rendering {
     void refresh();
     void clear();
