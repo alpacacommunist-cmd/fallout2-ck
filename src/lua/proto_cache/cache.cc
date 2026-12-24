@@ -12,7 +12,6 @@
 #include "utils/log.h"
 static constexpr logging::Context logger{"ck_proto_cache.cc"};
 
-
 CkProtoCache gProtoCache;
 
 CkProtoCache::CkProtoCache() : db(nullptr) {}
