@@ -3,8 +3,6 @@
 
 #include <string>
 
-namespace picojson { class value; }
-
 namespace ck::proxy {
 	struct ObjectState {
         int tile = -1;
@@ -16,9 +14,6 @@ namespace ck::proxy {
     };
 
     ObjectState get_object_state(int map_id, const std::string& lua_tag);
-
-	template<typename... Args>
-    ObjectState execute_proxy_call_state(int func_ref, Args... args);
 }
 
 #endif
