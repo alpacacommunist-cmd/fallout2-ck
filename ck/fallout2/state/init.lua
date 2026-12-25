@@ -53,6 +53,8 @@ function state.ensure_mod_map_namespace(mod_id)
   return state.db.maps[ck.map_id][mod_id]
 end
 
+-- Snapshots all currently registered item prototypes (`mod_id -> { id, tag }`)
+-- into `state.db.proto_list` so saved PIDs can be resolved back to tags on load
 function state.collect_proto_list()
   local list = {}
 
@@ -74,6 +76,9 @@ function state.collect_proto_list()
   state.db.proto_list = list
 end
 
+-- Resolves saved item prototypes against currently active mods (applying any
+-- registered tag migrations) and pushes `saved_pid -> current_pid` pairs to C++
+-- before map objects and inventories are restored.
 function state.sync_proto_translations()
   ffi.C.proto_clear_item_translations()
 

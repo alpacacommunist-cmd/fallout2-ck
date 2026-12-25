@@ -40,6 +40,8 @@ function ItemProto:to_ffi()
   return ffi_data
 end
 
+-- Registers the item prototype in the C++ runtime registry, binds its Lua script
+-- handler, and indexes it in `ck.registries` by both runtime PID and mod-scoped
 function ItemProto:register()
   self.pid = ffi.C.ck_item_proto_register(self.source_pid, self:to_ffi())
 
