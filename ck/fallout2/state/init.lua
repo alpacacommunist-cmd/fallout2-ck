@@ -81,7 +81,7 @@ function state.sync_proto_translations()
   if not saved_list then return end
 
   for mod_id, saved_items in pairs(saved_list) do
-    local mod_protos     = ck.registries.prototypes[mod_id]
+    local mod_protos = ck.registries.prototypes[mod_id]
     local mod_migrations = ck.registries.prototype_migrations[mod_id] or {}
 
     local tag_to_current_pid = {}
@@ -130,7 +130,6 @@ function state.sync_save()
   for _, mod_id in ipairs(ck.active_mods_list) do
     log.info:list(mod_id)
   end
-  -- utils.print_table(ck.active_mods_list, log.info)
 
   -- current_map db
   local current_map = state.db.maps[ck.map_id]
@@ -208,78 +207,6 @@ function state.sync_save()
   utils.print_table(state.db, log)
 
   return state.db
-end
-
--- Backend calls this to receive registered prototypes
--- (items only)
-function state.send_proto_list(out_address_ptr, out_size_ptr)
-  local mod_table = state.db.proto_list
-
-  local total_count = 0
-  for mod_id, protos in pairs(mod_table) do
-    total_count = total_count + #protos
-  end
-
-  if total_count == 0 then
-    ffi.cast("int*", out_size_ptr)[0] = 0
-    ffi.cast("void**", out_address_ptr)[0] = nil
-
-    return
-  end
-
-  local protos_array = ffi.new("ItemProtoLuaView[?]", total_count)
-
-  local current_index = 0
-  for mod_id, protos in pairs(mod_table) do
-    local mod_migrations = ck.registries.prototype_migrations[mod_id]
-
-    for index = 1, #protos do
-      local item = protos[index] -- state (lua)
-      local proto = protos_array[current_index] -- in-mem array for c++
-
-      proto.pid = item.id
-      proto.mod_id = mod_id
-
-      -- tag migrations
-      local current_tag = item.tag
-      if mod_migrations[current_tag] then
-        log.info("[%s] Migrating tag in save: %s -> %s", mod_id, current_tag, mod_migrations[current_tag])
-        current_tag = mod_migrations[current_tag]
-      end
-      proto.lua_tag = current_tag
-
-      current_index = current_index + 1
-    end
-  end
-
-  ffi.cast("int*", out_size_ptr)[0] = total_count
-  ffi.cast("const ItemProtoLuaView**", out_address_ptr)[0] = protos_array
-
-  return protos_array
-end
-
--- Backend calls this to push registered prototypes
--- (items only)
-function state.receive_proto_list(data_address, size)
-  local protos = ffi.cast("ItemProtoLuaView*", data_address)
-
-  state.db.proto_list = {}
-
-  for index = 0, size - 1 do
-    local proto = protos[index]
-
-    local pid = proto.pid
-    local lua_tag = ffi.string(proto.lua_tag)
-
-    local mod_id = ffi.string(proto.mod_id)
-    if not state.db.proto_list[mod_id] then
-      state.db.proto_list[mod_id] = {}
-    end
-
-    table.insert(state.db.proto_list[mod_id], { id = pid, tag = lua_tag })
-
-    log.debug("Index: %d, PID: %d, Tag: %s", index, pid, lua_tag)
-  end
 end
 
 function state.get_stored_object_data(mod_id, map_id, tag)
