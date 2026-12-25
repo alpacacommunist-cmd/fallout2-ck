@@ -38,6 +38,12 @@ sqlite.DONE = SQLITE_DONE
 local DB = {}
 DB.__index = DB
 
+-- Thin LuaJIT FFI wrapper and fluent query builder over the vendored SQLite3 amalgamation.
+-- Automatically encodes/decodes marked BLOB columns via LuaJIT `string.buffer` to preserve
+-- exact Lua table types (numeric vs string keys, booleans, nested tables) across saves.
+
+-- Opens an SQLite database and attaches a `ffi.gc` finalizer as a safety net
+-- in case `:close()` is skipped on an early return or error.
 function sqlite.open(path, readonly)
   local raw = ffi.C.vendor_sqlite_open(path, readonly == true)
   if raw == nil then return nil end
@@ -60,6 +66,7 @@ function DB:exec(sql)
   end
 end
 
+-- Executes `fn` inside an `IMMEDIATE` transaction, rolling back automatically on error.
 function DB:transaction(fn)
   self:exec('BEGIN IMMEDIATE TRANSACTION;')
   local ok, err = pcall(fn, self)
@@ -71,6 +78,7 @@ function DB:transaction(fn)
   end
 end
 
+-- Reads a BLOB column directly from the current SQLite row and decodes it into a Lua table.
 function DB:decode_blob(stmt, col)
   local len = ffi.new('int[1]')
   local ptr = ffi.C.vendor_sqlite_column_blob(stmt, col, len)
@@ -249,6 +257,7 @@ function InsertQuery:values(row)
   self:batch(function(put) put(row) end)
 end
 
+-- Executes a batch of inserts using a single reused prepared statement for minim
 function InsertQuery:batch(fn)
   local stmt = nil
   local cols = nil

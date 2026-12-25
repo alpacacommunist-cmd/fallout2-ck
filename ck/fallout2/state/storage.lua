@@ -15,6 +15,8 @@ local SCHEMA_SQL = [[
   );
 ]]
 
+-- Debug helper: decodes and pretty-prints stored BLOB entries for the given save slot,
+-- optionally filtered by `scope` (e.g., `'map:4'`, `'core'`) and/or `mod_id`.
 function storage.inspect(path, filter_scope, filter_mod)
   local db = sqlite.open(path, true)
   if not db then return end
@@ -35,6 +37,12 @@ function storage.inspect(path, filter_scope, filter_mod)
   db:close()
 end
 
+-- SQLite persistence backend for mod runtime state (`ck_state.db` per save slot).
+-- Stores each mod's map and core state as an isolated binary BLOB keyed by `(scope, mod_id)`,
+-- avoiding rigid SQL schema migrations while keeping save slots self-contained.
+
+-- Loads all saved `(scope, mod_id)` BLOBs into a fresh copy of `base_template`.
+-- Returns `nil` when no sidecar DB exists yet (e.g., new game or vanilla save slot).
 function storage.load(path, base_template)
   local db = sqlite.open(path, true)
   if not db then return nil end
@@ -62,6 +70,7 @@ function storage.load(path, base_template)
   return loaded
 end
 
+-- Atomically replaces the slot's `mod_state` table with the current in-memory state snapshot.
 function storage.save(path, snapshot)
   local db = sqlite.open(path, false)
   if not db then return false end
