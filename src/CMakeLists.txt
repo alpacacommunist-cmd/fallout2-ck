@@ -38,8 +38,6 @@ set(CORE_SOURCES
     lua/proxy/proxy.cc
     lua/proxy/state.cc
 
-    lua/state/state.cc
-
     # Runtime
     runtime/mods.cc
 
