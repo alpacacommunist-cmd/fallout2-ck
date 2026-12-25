@@ -49,6 +49,9 @@ namespace ck::proto::registry {
     void for_each_critter(TypesCallback callback, void* user_data);
 
     namespace item {
+      void clear_translations();
+      void register_translation(int saved_pid, int current_pid);
+
         int allocate(int source_pid, const ItemProtoFFI& ffi_data);
         void sync_custom_items_on_map(SyncMode mode);
     }
@@ -82,6 +85,8 @@ CK_API int ck_proto_get_pid_by_tag(const char* lua_tag);
 CK_API int ck_proto_get_sid_by_pid(int pid);
 
 CK_API int ck_item_proto_register(int source_pid, const ItemProtoFFI* ffi_data);
+CK_API void proto_clear_item_translations();
+CK_API void proto_register_item_translation(int saved_pid, int current_pid);
 
 CK_API int ck_critter_allocate_prototype(int source_pid, const CritterProtoFFI* ffi_data);
 CK_API Proto* ck_critter_get_proto_by_pid(int pid);

@@ -54,7 +54,6 @@ function ItemProto:register()
   proto.registry[self.mod_id].items[self.pid] = self
   proto.tags_registry[self.mod_id].items[self.lua_tag] = true
 
-
   return self
 end
 

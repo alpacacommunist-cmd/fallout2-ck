@@ -34,6 +34,7 @@ end
 
 function state.save_file(path)
   local snapshot = state.sync_save()
+
   return storage.save(path, snapshot)
 end
 
@@ -52,6 +53,64 @@ function state.ensure_mod_map_namespace(mod_id)
   return state.db.maps[ck.map_id][mod_id]
 end
 
+function state.collect_proto_list()
+  local list = {}
+
+  for _, mod_id in ipairs(ck.active_mods_list) do
+    local mod_protos = ck.registries.prototypes[mod_id]
+
+    if mod_protos and mod_protos.items and next(mod_protos.items) ~= nil then
+      list[mod_id] = {}
+
+      for current_pid, item_proto in pairs(mod_protos.items) do
+        table.insert(list[mod_id], {
+          id  = current_pid,
+          tag = item_proto.lua_tag
+        })
+      end
+    end
+  end
+
+  state.db.proto_list = list
+end
+
+function state.sync_proto_translations()
+  ffi.C.proto_clear_item_translations()
+
+  local saved_list = state.db.proto_list
+  if not saved_list then return end
+
+  for mod_id, saved_items in pairs(saved_list) do
+    local mod_protos     = ck.registries.prototypes[mod_id]
+    local mod_migrations = ck.registries.prototype_migrations[mod_id] or {}
+
+    local tag_to_current_pid = {}
+    if mod_protos and mod_protos.items then
+      for current_pid, item_proto in pairs(mod_protos.items) do
+        tag_to_current_pid[item_proto.lua_tag] = current_pid
+      end
+    end
+
+    for _, entry in ipairs(saved_items) do
+      local saved_pid   = entry.id
+      local current_tag = entry.tag
+
+      if mod_migrations[current_tag] then
+        log.info("[%s] Migrating tag in save: %s -> %s", mod_id, current_tag, mod_migrations[current_tag])
+        current_tag = mod_migrations[current_tag]
+      end
+
+      local current_pid = tag_to_current_pid[current_tag]
+      if current_pid then
+        ffi.C.proto_register_item_translation(saved_pid, current_pid)
+        log.debug("[%s] Item PID translation: %d -> %d (%s)", mod_id, saved_pid, current_pid, current_tag)
+      else
+        log.warning("[%s] Could not find current PID for saved item tag: %s (saved PID: %d)", mod_id, current_tag, saved_pid)
+      end
+    end
+  end
+end
+
 function state.sync_load(loaded_db)
   state.db = loaded_db or {}
 
@@ -59,6 +118,8 @@ function state.sync_load(loaded_db)
   state.db.player = state.db.player or utils.deep_copy(db_init_state.player)
   state.db.proto_list = state.db.proto_list or utils.deep_copy(db_init_state.proto_list)
   state.db.maps = state.db.maps or utils.deep_copy(db_init_state.maps)
+
+  state.sync_proto_translations()
 end
 
 function state.sync_save()
@@ -140,6 +201,8 @@ function state.sync_save()
 
     ::continue::
   end
+
+  state.collect_proto_list()
 
   log.info:rule('state.db table:')
   utils.print_table(state.db, log)

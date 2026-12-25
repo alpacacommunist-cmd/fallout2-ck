@@ -319,6 +319,9 @@ ffi.cdef[[
   typedef struct { int pid; const char* lua_tag; const char* mod_id; } ItemProtoLuaView;
 
   int ck_item_proto_register(int source_pid, const ItemProtoFFI* ffi_data);
+  void proto_clear_item_translations();
+  void proto_register_item_translation(int saved_pid, int current_pid);
+
   int ck_proto_get_pid_by_tag(const char* lua_tag);
   int ck_proto_get_sid_by_pid(int pid);
   int ck_proto_bind(int pid);

@@ -1,13 +1,11 @@
 #include "utils/utils.h"
 #include "utils/ck_ids.h"
 
-#include "lua/proxy/state.h"
 #include "engine/messages.h"
 #include "engine/scripts.h"
 #include "runtime/proto_registry/registry.h"
 
 #include <unordered_map>
-#include <vector>
 
 #include "fallout2-ce/obj_types.h"
 
@@ -25,13 +23,14 @@ namespace ck::proto::registry::item {
         // item's mod-defined custom pid is temporarily stored in object's `id`
         // field and is recovered back to pid on game load
         std::unordered_map<int, int> id_translation_table;
+    }
 
-        // state.db keeps proto entries in separate mod namespaces, e.g: { mod_id = { id = 10000, tag = ... } }
-        // When restoring items entries are pulled from lua as a flat list, e.g [ { mod_id = ..., tag = ..., id = ... } ]
-        // Temporary composite key is used to guarantee tag uniqueness
-        std::string composite_key(const char* mod_id, const char* lua_tag) {
-            return std::format("{}:{}", mod_id, lua_tag);
-        }
+    void clear_translations() {
+      id_translation_table.clear();
+    }
+
+    void register_translation(int saved_pid, int current_pid) {
+      id_translation_table[saved_pid] = current_pid;
     }
 
     static void prepare_item_for_save(fallout::Object* object) {
@@ -64,50 +63,6 @@ namespace ck::proto::registry::item {
     }
 
     void sync_custom_items_on_map(registry::SyncMode mode) {
-        // Push registered prototypes to LUA (saved in ck_state.json)
-        if (mode == registry::SyncMode::Prepare) { // (on game save)
-            std::vector<ck::proxy::ItemProtoLuaView> state_vector;
-
-            auto callback = [](const Proto &item_proto, void *user_data) {
-                auto* vector = static_cast<std::vector<ck::proxy::ItemProtoLuaView>*>(user_data);
-                vector->push_back({item_proto.pid, item_proto.lua_tag.c_str(), item_proto.mod_id});
-            };
-
-            registry::for_each_item(callback, &state_vector);
-            proxy::receive_proto_list(state_vector.data(), static_cast<int>(state_vector.size()));
-        } else { // SyncMode::Restore (on game load)
-                 // Receive registered prototypes from ck_state.json
-                 // (which proto was saved with which pid)
-            std::vector<proxy::ItemProtoLuaView> state_protos = ck::proxy::send_proto_list();
-
-            // (quick ref map)
-            // key is a composite mod_id:lua_tag string
-            std::unordered_map<std::string, int> composite_tag_to_current_pid;
-            auto callback = [](const Proto& item_proto, void* user_data) {
-                auto* map = static_cast<std::unordered_map<std::string, int>*>(user_data);
-
-                std::string key = composite_key(item_proto.mod_id, item_proto.lua_tag.data());
-                (*map)[key] = item_proto.pid;
-            };
-            registry::for_each_item(callback, &composite_tag_to_current_pid);
-
-            for (const auto& proto_state : state_protos) {
-                if (!proto_state.lua_tag || !proto_state.mod_id) continue;
-
-                std::string key = composite_key(proto_state.mod_id, proto_state.lua_tag);
-                auto it = composite_tag_to_current_pid.find(key);
-
-                if (it != composite_tag_to_current_pid.end()) {
-                    id_translation_table[proto_state.pid] = it->second;
-                    logger.info("{} -> {}", proto_state.pid, it->second);
-                } else {
-                    logger.warning("[{}] Could not find current PID for tag: {}", proto_state.mod_id, proto_state.lua_tag);
-                }
-
-                logger.info("proto_tag: {}, proto_id: {}", proto_state.lua_tag, proto_state.pid);
-            }
-        }
-
         for (int elevation = 0; elevation < 3; elevation++) {
             fallout::Object* object = fallout::objectFindFirstAtElevation(fallout::MapElevation(elevation));
 
@@ -191,3 +146,10 @@ int ck_item_proto_register(int source_pid, const ItemProtoFFI* ffi_data) {
     return ck::proto::registry::item::allocate(source_pid, *ffi_data);
 }
 
+void proto_clear_item_translations() {
+    ck::proto::registry::item::clear_translations();
+}
+
+void proto_register_item_translation(int saved_pid, int current_pid) {
+    ck::proto::registry::item::register_translation(saved_pid, current_pid);
+}

@@ -126,7 +126,7 @@ local KN_SCORPION_HARVEST = knowledge.register({
   end,
   ranks = {
     [1] = { desc = "You can cut off Radscorpion tails, but your cuts are messy and dangerous. Tails are heavy." },
-    [2] = { desc = "Your cuts are clean. Tails now weigh 2 lbs instead of 4, and merchants value them more." },
+    [2] = { desc = "Your cuts are clean. Tails now weigh 2 lbs instead of 7, and merchants value them more." },
     [3] = { desc = "Master Harvester. You extract pure venom glands alongside the tail, perfect for antidote crafting." }
   }
 })
