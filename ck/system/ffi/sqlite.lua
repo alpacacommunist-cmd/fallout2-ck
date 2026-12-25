@@ -79,4 +79,258 @@ function DB:decode_blob(stmt, col)
   return buf:decode()
 end
 
+-- ============================================================================
+-- Minimal Fluent Query DSL
+-- ============================================================================
+
+local function bind_param(stmt, idx, val, is_blob)
+  if val == nil then
+    ffi.C.vendor_sqlite_bind_text(stmt, idx, nil)
+  elseif is_blob then
+    local encoded = buffer.encode(val)
+    ffi.C.vendor_sqlite_bind_blob(stmt, idx, encoded, #encoded)
+  elseif type(val) == 'number' and math.floor(val) == val then
+    ffi.C.vendor_sqlite_bind_int64(stmt, idx, val)
+  else
+    ffi.C.vendor_sqlite_bind_text(stmt, idx, tostring(val))
+  end
+end
+
+local function read_column(db, stmt, col_idx, is_blob)
+  if is_blob then
+    return db:decode_blob(stmt, col_idx)
+  end
+  local col_type = ffi.C.vendor_sqlite_column_type and ffi.C.vendor_sqlite_column_type(stmt, col_idx)
+  if col_type == 1 then -- SQLITE_INTEGER
+    return tonumber(ffi.C.vendor_sqlite_column_int64(stmt, col_idx))
+  elseif col_type == 5 then -- SQLITE_NULL
+    return nil
+  end
+  local ptr = ffi.C.vendor_sqlite_column_text(stmt, col_idx)
+  return ptr ~= nil and ffi.string(ptr) or nil
+end
+
+-- --- SELECT Builder ---
+local SelectQuery = {}
+SelectQuery.__index = SelectQuery
+
+function DB:select(...)
+  return setmetatable({
+    db         = self,
+    cols       = { ... },
+    table_name = nil,
+    wheres     = {},
+    order_col  = nil,
+    limit_num  = nil,
+    blob_cols  = {},
+  }, SelectQuery)
+end
+
+function SelectQuery:from(table_name)
+  self.table_name = table_name
+
+  return self
+end
+
+function SelectQuery:where(col, op_or_val, val)
+  if val == nil then
+    table.insert(self.wheres, { col = col, op = '=', val = op_or_val })
+  else
+    table.insert(self.wheres, { col = col, op = op_or_val, val = val })
+  end
+
+  return self
+end
+
+function SelectQuery:blob(...)
+  for _, col in ipairs({ ... }) do
+    self.blob_cols[col] = true
+  end
+
+  return self
+end
+
+function SelectQuery:order_by(col)
+  self.order_col = col
+  return self
+end
+
+function SelectQuery:limit(n)
+  self.limit_num = n
+  return self
+end
+
+function SelectQuery:all()
+  assert(self.table_name, 'SQLite select: :from(table) is required')
+
+  local cols = (#self.cols > 0) and self.cols or { '*' }
+  local sql = 'SELECT ' .. table.concat(cols, ', ') .. ' FROM ' .. self.table_name
+
+  if #self.wheres > 0 then
+    local parts = {}
+    for _, w in ipairs(self.wheres) do
+      table.insert(parts, string.format('%s %s ?', w.col, w.op))
+    end
+    sql = sql .. ' WHERE ' .. table.concat(parts, ' AND ')
+  end
+
+  if self.order_col then
+    sql = sql .. ' ORDER BY ' .. self.order_col
+  end
+
+  if self.limit_num then
+    sql = sql .. ' LIMIT ' .. tostring(self.limit_num)
+  end
+
+  sql = sql .. ';'
+
+  local stmt = ffi.C.vendor_sqlite_prepare(self.db.raw, sql)
+  if stmt == nil then
+    error('SQLite prepare failed: ' .. ffi.string(ffi.C.vendor_sqlite_errmsg(self.db.raw)))
+  end
+
+  for i, w in ipairs(self.wheres) do
+    bind_param(stmt, i, w.val, false)
+  end
+
+  local results = {}
+  while ffi.C.vendor_sqlite_step(stmt) == sqlite.ROW do
+    local row = {}
+    for i, col_name in ipairs(cols) do
+      row[col_name] = read_column(self.db, stmt, i - 1, self.blob_cols[col_name])
+    end
+    table.insert(results, row)
+  end
+
+  ffi.C.vendor_sqlite_finalize(stmt)
+
+  return results
+end
+
+function SelectQuery:first()
+  self.limit_num = 1
+
+  local rows = self:all()
+  return rows[1]
+end
+
+-- --- INSERT / REPLACE Builder ---
+local InsertQuery = {}
+InsertQuery.__index = InsertQuery
+
+function DB:insert(table_name, or_replace)
+  return setmetatable({
+    db         = self,
+    table_name = table_name,
+    or_replace = or_replace == true,
+    blob_cols  = {},
+  }, InsertQuery)
+end
+
+function DB:upsert(table_name)
+  return self:insert(table_name, true)
+end
+
+function InsertQuery:blob(...)
+  for _, col in ipairs({ ... }) do
+    self.blob_cols[col] = true
+  end
+  return self
+end
+
+function InsertQuery:values(row)
+  self:batch(function(put) put(row) end)
+end
+
+function InsertQuery:batch(fn)
+  local stmt = nil
+  local cols = nil
+
+  local function put(row)
+    if stmt == nil then
+      cols = {}
+      local placeholders = {}
+      for k in pairs(row) do
+        table.insert(cols, k)
+        table.insert(placeholders, '?')
+      end
+      table.sort(cols)
+
+      local verb = self.or_replace and 'INSERT OR REPLACE INTO ' or 'INSERT INTO '
+      local sql = string.format('%s%s (%s) VALUES (%s);',
+        verb, self.table_name, table.concat(cols, ', '), table.concat(placeholders, ', '))
+
+      stmt = ffi.C.vendor_sqlite_prepare(self.db.raw, sql)
+      if stmt == nil then
+        error('SQLite insert prepare failed: ' .. ffi.string(ffi.C.vendor_sqlite_errmsg(self.db.raw)))
+      end
+    end
+
+    for i, col_name in ipairs(cols) do
+      bind_param(stmt, i, row[col_name], self.blob_cols[col_name])
+    end
+
+    local rc = ffi.C.vendor_sqlite_step(stmt)
+    if rc ~= sqlite.DONE then
+      local err = ffi.string(ffi.C.vendor_sqlite_errmsg(self.db.raw))
+      ffi.C.vendor_sqlite_finalize(stmt)
+      error('SQLite insert step failed: ' .. err)
+    end
+    ffi.C.vendor_sqlite_reset(stmt)
+  end
+
+  local ok, err = pcall(fn, put)
+  if stmt ~= nil then
+    ffi.C.vendor_sqlite_finalize(stmt)
+  end
+  if not ok then error(err) end
+end
+
+-- --- DELETE Builder ---
+local DeleteQuery = {}
+DeleteQuery.__index = DeleteQuery
+
+function DB:delete(table_name)
+  return setmetatable({
+    db         = self,
+    table_name = table_name,
+    wheres     = {},
+  }, DeleteQuery)
+end
+
+function DeleteQuery:where(col, op_or_val, val)
+  if val == nil then
+    table.insert(self.wheres, { col = col, op = '=', val = op_or_val })
+  else
+    table.insert(self.wheres, { col = col, op = op_or_val, val = val })
+  end
+  return self
+end
+
+function DeleteQuery:run()
+  local sql = 'DELETE FROM ' .. self.table_name
+
+  if #self.wheres > 0 then
+    local parts = {}
+    for _, w in ipairs(self.wheres) do
+      table.insert(parts, string.format('%s %s ?', w.col, w.op))
+    end
+    sql = sql .. ' WHERE ' .. table.concat(parts, ' AND ')
+  end
+
+  sql = sql .. ';'
+
+  local stmt = ffi.C.vendor_sqlite_prepare(self.db.raw, sql)
+  if stmt == nil then
+    error('SQLite delete prepare failed: ' .. ffi.string(ffi.C.vendor_sqlite_errmsg(self.db.raw)))
+  end
+
+  for i, w in ipairs(self.wheres) do
+    bind_param(stmt, i, w.val, false)
+  end
+
+  ffi.C.vendor_sqlite_step(stmt)
+  ffi.C.vendor_sqlite_finalize(stmt)
+end
+
 return sqlite

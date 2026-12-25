@@ -1,5 +1,4 @@
 local ck     = require('ck')
-local ffi    = require('ffi')
 local utils  = require('ck.system.utils')
 local buffer = require('string.buffer')
 local sqlite = require('ck.system.ffi.sqlite')
@@ -20,23 +19,17 @@ function storage.inspect(path, filter_scope, filter_mod)
   local db = sqlite.open(path, true)
   if not db then return end
 
-  local stmt = ffi.C.vendor_sqlite_prepare(db.raw, 'SELECT scope, mod_id, data FROM mod_state;')
-  if stmt ~= nil then
-    while ffi.C.vendor_sqlite_step(stmt) == sqlite.ROW do
-      local scope_ptr = ffi.C.vendor_sqlite_column_text(stmt, 0)
-      local mod_ptr   = ffi.C.vendor_sqlite_column_text(stmt, 1)
+  local query = db:select('scope', 'mod_id', 'data')
+    :from('mod_state')
+    :blob('data')
+    :order_by('scope, mod_id')
 
-      if scope_ptr ~= nil and mod_ptr ~= nil then
-        local scope  = ffi.string(scope_ptr)
-        local mod_id = ffi.string(mod_ptr)
+  if filter_scope then query:where('scope', filter_scope) end
+  if filter_mod   then query:where('mod_id', filter_mod) end
 
-        if (not filter_scope or scope == filter_scope) and (not filter_mod or mod_id == filter_mod) then
-          log.info:rule(scope .. ' | ' .. mod_id)
-          utils.print_table(db:decode_blob(stmt, 2), log)
-        end
-      end
-    end
-    ffi.C.vendor_sqlite_finalize(stmt)
+  for _, row in ipairs(query:all()) do
+    log.info:rule(row.scope .. ' | ' .. row.mod_id)
+    utils.print_table(row.data, log)
   end
 
   db:close()
@@ -44,39 +37,28 @@ end
 
 function storage.load(path, base_template)
   local db = sqlite.open(path, true)
-  if not db then
-    return nil
-  end
+  if not db then return nil end
 
   local loaded = base_template and utils.deep_copy(base_template) or { maps = {} }
+  local rows = db:select('scope', 'mod_id', 'data'):from('mod_state'):blob('data'):all()
 
-  local stmt = ffi.C.vendor_sqlite_prepare(db.raw, 'SELECT scope, mod_id, data FROM mod_state;')
-  if stmt ~= nil then
-    while ffi.C.vendor_sqlite_step(stmt) == sqlite.ROW do
-      local scope_ptr = ffi.C.vendor_sqlite_column_text(stmt, 0)
-      local mod_ptr   = ffi.C.vendor_sqlite_column_text(stmt, 1)
+  for _, row in ipairs(rows) do
+    if row.data ~= nil then
+      local map_id_str = row.scope:match('^map:(%d+)$')
 
-      if scope_ptr ~= nil and mod_ptr ~= nil then
-        local scope  = ffi.string(scope_ptr)
-        local mod_id = ffi.string(mod_ptr)
-        local data   = db:decode_blob(stmt, 2)
+      if map_id_str then
+        local map_id = tonumber(map_id_str)
 
-        if data ~= nil then
-          local map_id_str = scope:match('^map:(%d+)$')
-          if map_id_str then
-            local map_id = tonumber(map_id_str)
-            loaded.maps[map_id] = loaded.maps[map_id] or {}
-            loaded.maps[map_id][mod_id] = data
-          elseif scope == 'core' then
-            loaded[mod_id] = data
-          end
-        end
+        loaded.maps[map_id] = loaded.maps[map_id] or {}
+        loaded.maps[map_id][row.mod_id] = row.data
+      elseif row.scope == 'core' then
+        loaded[row.mod_id] = row.data
       end
     end
-    ffi.C.vendor_sqlite_finalize(stmt)
   end
 
   db:close()
+
   return loaded
 end
 
@@ -86,41 +68,28 @@ function storage.save(path, snapshot)
 
   db:transaction(function()
     db:exec(SCHEMA_SQL)
-    db:exec('DELETE FROM mod_state;')
+    db:delete('mod_state'):run()
 
-    local stmt = ffi.C.vendor_sqlite_prepare(
-      db.raw,
-      'INSERT INTO mod_state (scope, mod_id, data) VALUES (?, ?, ?);'
-    )
-    if stmt == nil then return end
-
-    local function put(scope, mod_id, data)
-      if data == nil or type(data) ~= 'table' then return end
-
-      local encoded = buffer.encode(data)
-
-      ffi.C.vendor_sqlite_bind_text(stmt, 1, scope)
-      ffi.C.vendor_sqlite_bind_text(stmt, 2, mod_id)
-      ffi.C.vendor_sqlite_bind_blob(stmt, 3, encoded, #encoded)
-      ffi.C.vendor_sqlite_step(stmt)
-      ffi.C.vendor_sqlite_reset(stmt)
-    end
-
-    put('core', 'global', snapshot.global)
-    put('core', 'player', snapshot.player)
-    put('core', 'proto_list', snapshot.proto_list)
-
-    if snapshot.maps then
-      for map_id, mods_table in pairs(snapshot.maps) do
-        local scope = 'map:' .. tostring(map_id)
-
-        for mod_id, mod_data in pairs(mods_table) do
-          put(scope, mod_id, mod_data)
+    db:insert('mod_state'):blob('data'):batch(function(put)
+      local function save_entry(scope, mod_id, data)
+        if type(data) == 'table' then
+          put({ scope = scope, mod_id = mod_id, data = data })
         end
       end
-    end
 
-    ffi.C.vendor_sqlite_finalize(stmt)
+      save_entry('core', 'global', snapshot.global)
+      save_entry('core', 'player', snapshot.player)
+      save_entry('core', 'proto_list', snapshot.proto_list)
+
+      if snapshot.maps then
+        for map_id, mods_table in pairs(snapshot.maps) do
+          local scope = 'map:' .. tostring(map_id)
+          for mod_id, mod_data in pairs(mods_table) do
+            save_entry(scope, mod_id, mod_data)
+          end
+        end
+      end
+    end)
   end)
 
   db:close()

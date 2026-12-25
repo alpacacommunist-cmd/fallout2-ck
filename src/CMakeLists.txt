@@ -75,12 +75,10 @@ if(CK_ENABLE_EDITOR)
     )
 
     set(EDITOR_LIBS 
-        sqlite3
         imgui
     )
 
     set(EDITOR_INCLUDES
-        "${CMAKE_CURRENT_SOURCE_DIR}/vendor/sqlite3"
         "${CMAKE_CURRENT_SOURCE_DIR}/vendor/imgui/"
     )
 else()
@@ -114,6 +112,7 @@ target_include_directories(fallout2-ck PUBLIC
 target_link_libraries(fallout2-ck PUBLIC
     ${EDITOR_LIBS}
     libluajit
+    sqlite3
     pthread
     dl
 )
