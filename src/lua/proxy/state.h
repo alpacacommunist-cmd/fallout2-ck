@@ -39,8 +39,6 @@ namespace ck::proxy {
     std::vector<ItemProtoLuaView> send_proto_list();
     bool receive_proto_list(const ItemProtoLuaView* data, int size);
 
-	bool sync_state_load(const picojson::value& state_data);
-    picojson::value sync_state_save();
 
 	template<typename... Args>
     ObjectState execute_proxy_call_state(int func_ref, Args... args);

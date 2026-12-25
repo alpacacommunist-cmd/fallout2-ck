@@ -147,7 +147,7 @@ events.on('map_enter', function(map_id)
   -- map.batch.roof.tiles(outskirts.warehouse_roofs)
 
   -- walls
-  utils.print_table(walls.vault)
+  utils.print_table(walls.vault, log)
   map.objects.floor.create(walls.vault.plain.tiles.W.ne, 21670)
   map.objects.floor.create(walls.vault.plain.tiles.W.ne, 21671)
   -- map.objects.floor.create(50331653, 21671)

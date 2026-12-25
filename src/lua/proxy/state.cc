@@ -16,8 +16,8 @@ namespace ck::proxy::detail {
     extern int send_proto_list;
     extern int receive_proto_list;
 
-	extern int state_sync_load;
-    extern int state_sync_save;
+    extern int state_load_file;
+    extern int state_save_file;
 }
 
 static bool is_integer_key(const std::string& s) {
@@ -174,34 +174,5 @@ namespace ck::proxy {
 
         const char* mod_id = ck::mods::current_mod_id();
         return execute_proxy_call_custom_table<ObjectState>(detail::get_state_data, parser, mod_id, map_id, lua_tag);
-    }
-
-	bool sync_state_load(const picojson::value& state_data) {
-		LuaStackGuard guard;
-
-        if (!internal_call_start(detail::state_sync_load)) return false;
-        picojson_to_lua(gLuaState, state_data);
-
-        if (!internal_call_execute(1, 0)) return false;
-
-        return true;
-    }
-
-    picojson::value sync_state_save() {
-		LuaStackGuard guard;
-
-        picojson::value result{picojson::object()};
-
-        if (!internal_call_start(detail::state_sync_save)) return result;
-        if (!internal_call_execute(0, 1)) return result;
-
-        if (lua_istable(gLuaState, -1)) {
-            result = lua_to_picojson(gLuaState, -1);
-        } else {
-            logger.error("PicoJSON Save Proxy: Lua hook did not return a valid state table!");
-        }
-
-        lua_pop(gLuaState, 1);
-        return result;
     }
 }
