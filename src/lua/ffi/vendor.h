@@ -24,3 +24,5 @@ CK_API const char* vendor_sqlite_column_text(sqlite3_stmt* stmt, int col);
 CK_API int64_t vendor_sqlite_column_int64(sqlite3_stmt* stmt, int col);
 CK_API const void* vendor_sqlite_column_blob(sqlite3_stmt* stmt, int col, int* out_size);
 
+CK_API int vendor_sqlite_column_type(sqlite3_stmt* stmt, int col);
+CK_API double vendor_sqlite_column_double(sqlite3_stmt* stmt, int col);

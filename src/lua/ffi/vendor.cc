@@ -99,3 +99,11 @@ const void* vendor_sqlite_column_blob(sqlite3_stmt* stmt, int col, int* out_size
 
   return ptr;
 }
+
+int vendor_sqlite_column_type(sqlite3_stmt* stmt, int col) {
+    return stmt ? sqlite3_column_type(stmt, col) : SQLITE_NULL;
+}
+
+double vendor_sqlite_column_double(sqlite3_stmt* stmt, int col) {
+    return stmt ? sqlite3_column_double(stmt, col) : 0.0;
+}

@@ -22,6 +22,9 @@ ffi.cdef[[
   const char* vendor_sqlite_column_text(sqlite3_stmt* stmt, int col);
   int64_t vendor_sqlite_column_int64(sqlite3_stmt* stmt, int col);
   const void* vendor_sqlite_column_blob(sqlite3_stmt* stmt, int col, int* out_size);
+
+  int vendor_sqlite_column_type(sqlite3_stmt* stmt, int col);
+  double vendor_sqlite_column_double(sqlite3_stmt* stmt, int col);
 ]]
 
 local SQLITE_ROW  = 100
@@ -100,12 +103,16 @@ local function read_column(db, stmt, col_idx, is_blob)
   if is_blob then
     return db:decode_blob(stmt, col_idx)
   end
-  local col_type = ffi.C.vendor_sqlite_column_type and ffi.C.vendor_sqlite_column_type(stmt, col_idx)
+
+  local col_type = ffi.C.vendor_sqlite_column_type(stmt, col_idx)
   if col_type == 1 then -- SQLITE_INTEGER
     return tonumber(ffi.C.vendor_sqlite_column_int64(stmt, col_idx))
+  elseif col_type == 2 then -- SQLITE_FLOAT
+    return ffi.C.vendor_sqlite_column_double(stmt, col_idx)
   elseif col_type == 5 then -- SQLITE_NULL
     return nil
   end
+
   local ptr = ffi.C.vendor_sqlite_column_text(stmt, col_idx)
   return ptr ~= nil and ffi.string(ptr) or nil
 end
