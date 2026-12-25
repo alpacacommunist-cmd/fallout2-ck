@@ -10,6 +10,7 @@
 !/gamedir/README
 !/gamedir/start.sh
 !/gamedir/test.sh
+!/gamedir/inspect.lua
 
 mods/*/assets/
 !/mods/arroyo_expanded/assets
