@@ -104,7 +104,6 @@ target_compile_features(fallout2-ck PRIVATE cxx_std_20)
 target_include_directories(fallout2-ck PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../include/"
     "${CMAKE_CURRENT_SOURCE_DIR}/"
-    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/picojson/"
     ${EDITOR_INCLUDES}
     $<TARGET_PROPERTY:SDL2-static,INTERFACE_INCLUDE_DIRECTORIES>
 )
