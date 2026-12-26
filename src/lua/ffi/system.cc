@@ -2,6 +2,7 @@
 #include "runtime/mods.h"
 #include "system/rendering.h"
 #include "system/encoding.h"
+#include "system/common.h"
 
 namespace fallout {
 // loadsave.cc
@@ -55,4 +56,8 @@ void system_log(int level, int source, int style, const char* context, const cha
 
 size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size) {
   return ck::system::encoding::cp1251_to_utf8(in_cp1251, out_utf8, max_size);
+}
+
+const char* system_language() {
+  return ck::system::common::language();
 }

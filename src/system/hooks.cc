@@ -211,8 +211,6 @@ namespace ck::hooks::system {
     void engine_ready() {
         logger.debug("engine_ready");
 
-        ck::init::set_language();
-
         if (ck::init::test_mode_enabled()) {
             fallout::settings.ui.skip_opening_movies = 1;
         }

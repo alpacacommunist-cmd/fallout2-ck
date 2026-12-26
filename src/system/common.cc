@@ -23,8 +23,8 @@ int screen_height() {
   return fallout::screenGetHeight();
 }
 
-std::string language() {
-  return fallout::settings.system.language;
+const char* language() {
+  return fallout::settings.system.language.data();
 }
 
 SDL_Color palette_index_to_sdl(unsigned char index, Uint8 alpha) {

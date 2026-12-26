@@ -45,15 +45,18 @@ local function parse_manifest(path)
   return manifest
 end
 
-----
--- Module code
-----
-function bootstrap.set_language(language)
+local function set_language()
+  local language = ffi.C.system_language()
+
+  language = language ~= nil and ffi.string(language) or 'english'
   ck.language = language
+
   log.info("Language set to [%s]", ck.language)
 end
 
 function bootstrap.bootstrap()
+  set_language()
+
   log.info("Bootstrapping active mods...")
 
   -- parse gamedir/mods.lua (list of mods)

@@ -3,7 +3,7 @@
 
 namespace ck::system::encoding {
 std::string utf8_to_cp1251(std::string_view utf8) {
-  if (ck::system::common::language() == "english") return std::string(utf8);
+  if (std::string(ck::system::common::language()) == "english") return std::string(utf8);
 
   std::string result;
   result.reserve(utf8.size());

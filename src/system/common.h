@@ -7,6 +7,6 @@ bool gpu_enabled();
 int screen_width();
 int screen_height();
 
-std::string language();
+const char* language();
 SDL_Color palette_index_to_sdl(unsigned char index, Uint8 alpha = 220);
 } // namespace ck::system::common

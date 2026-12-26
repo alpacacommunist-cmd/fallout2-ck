@@ -23,8 +23,13 @@ ffi.cdef[[
   typedef struct fallout_Script fallout_Script;
   typedef unsigned int fallout_CombatState;
 
-  // --- Encoding ---
+  // -- Common
   size_t strlen(const char* string);
+
+  // -- Language
+  const char* system_language();
+
+  // --- Encoding ---
   size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size);
 
   // --- System & Bootstrap ---

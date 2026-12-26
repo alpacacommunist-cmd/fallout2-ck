@@ -1,19 +1,15 @@
 #include "system/_init.h"
-#include "system/i18n.h"
 
 #include "engine/config/maps.h"
 #include "engine/config/city.h"
 
 #include "lua/proxy/proxy.h"
 
-#include "fallout2-ce/settings.h"
-
 #include "utils/log.h"
-static logging::Context logger{"ck_init.cc", logging::Source::Native};
+static logging::Context logger{"system/init.cc", logging::Source::Native};
 
 namespace ck::proxy::detail {
     extern int bootstrap;
-    extern int set_language;
 }
 
 namespace ck::init {
@@ -30,12 +26,6 @@ namespace ck::init {
 
     void set_test_suite(const char* name) {
         test_suite_name = std::string(name);
-    }
-
-    void set_language() {
-        logger.warning.banner("System language: {}", fallout::settings.system.language);
-        ck::i18n::load_language(fallout::settings.system.language);
-        ck::proxy::execute_proxy_call<bool>(ck::proxy::detail::set_language, fallout::settings.system.language);
     }
 }
 
