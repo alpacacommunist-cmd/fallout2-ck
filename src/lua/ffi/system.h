@@ -22,3 +22,4 @@ CK_API size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_
 
 // Language
 CK_API const char* system_language();
+CK_API void system_register_translation(const char* key, const char* value);

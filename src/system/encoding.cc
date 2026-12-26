@@ -102,7 +102,7 @@ std::string utf8_to_cp1251(const std::string& utf8) {
 size_t cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size) {
   if (!in_cp1251 || !out_utf8 || max_size == 0) return 0;
 
-  if (ck::system::common::language() == "english") {
+  if (std::string(ck::system::common::language()) == "english") {
     size_t length = strlen(in_cp1251);
     if (length >= max_size) length = max_size - 1;
 

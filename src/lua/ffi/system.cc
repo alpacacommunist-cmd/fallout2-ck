@@ -3,6 +3,7 @@
 #include "system/rendering.h"
 #include "system/encoding.h"
 #include "system/common.h"
+#include "system/i18n.h"
 
 namespace fallout {
 // loadsave.cc
@@ -60,4 +61,8 @@ size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_s
 
 const char* system_language() {
   return ck::system::common::language();
+}
+
+void system_register_translation(const char* key, const char* value) {
+  return ck::i18n::register_string(key, value);
 }

@@ -45,11 +45,37 @@ local function parse_manifest(path)
   return manifest
 end
 
+-- Pushes flattened translations
+-- e.g. { headings = { knowledge = "..." } } -> headings.knowledge, "..."
+local function push_flattened_translations(strings, prefix)
+  for key, value in pairs(strings) do
+    local full_key = prefix and (prefix .. '.' .. tostring(key)) or tostring(key)
+
+    if type(value) == 'table' then
+      push_flattened_translations(value, full_key)
+    end
+
+    if type(value) == 'string' then
+      ffi.C.system_register_translation(full_key, value)
+    end
+  end
+end
+
 local function set_language()
   local language = ffi.C.system_language()
 
   language = language ~= nil and ffi.string(language) or 'english'
   ck.language = language
+
+  -- Loads translations
+  local ok, strings = pcall(require, 'ck.system.languages.' .. language)
+  if not ok or type(strings) ~= 'table' then
+    ok, strings = pcall(require, 'ck.system.languages.english')
+  end
+
+  if ok and type(strings) == 'table' then
+    push_flattened_translations(strings)
+  end
 
   log.info("Language set to [%s]", ck.language)
 end

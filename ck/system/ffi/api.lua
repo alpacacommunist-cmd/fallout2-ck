@@ -28,6 +28,7 @@ ffi.cdef[[
 
   // -- Language
   const char* system_language();
+  void system_register_translation(const char* key, const char* value);
 
   // --- Encoding ---
   size_t system_cp1251_to_utf8(const char* in_cp1251, char* out_utf8, size_t max_size);
