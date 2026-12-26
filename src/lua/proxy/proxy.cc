@@ -25,13 +25,11 @@ namespace ck::proxy::detail {
     int state_load_file    = LUA_NOREF;
     int state_save_file    = LUA_NOREF;
     int knowledge_sync     = LUA_NOREF;
-    int set_language       = LUA_NOREF;
 }
 
 struct LuaHookBinding { std::string_view module_name; std::string_view function_name; int* target_ref; };
-const std::array<LuaHookBinding, 15> hooks = {{
+const std::array<LuaHookBinding, 14> hooks = {{
 	{ "ck.system.bootstrap",   "bootstrap",             &ck::proxy::detail::bootstrap },
-	{ "ck.system.bootstrap",   "set_language",          &ck::proxy::detail::set_language },
     { "ck.system.loader",      "reload_mods",           &ck::proxy::detail::reload_mods },
 	{ "ck.system.events",      "emit",                  &ck::proxy::detail::emit},
     // TODO: remove (dispatch through lua)
