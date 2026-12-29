@@ -8,7 +8,7 @@
 #include "utils/log.h"
 static constexpr logging::Context logger{"lua/proxy/state.cc"};
 
-extern lua_State* gLuaState;
+extern lua_State* lua_state;
 
 namespace ck::proxy::detail {
     extern int get_state_data;
@@ -26,7 +26,7 @@ namespace ck::proxy {
         if (!internal_call_start(func_ref)) return result;
         (push_arg(args), ...);
         if (!internal_call_execute(sizeof...(Args), 1)) return result;
-        if (lua_istable(gLuaState, -1)) result = parser();
+        if (lua_istable(lua_state, -1)) result = parser();
 
         return result;
     }
