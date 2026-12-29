@@ -33,7 +33,6 @@ bool is_egg(fallout::Object* object) {
   return object == fallout::gEgg;
 }
 
-
 bool is_exit_grid(fallout::Object* object) {
   return is_exit_grid(object->pid);
 }

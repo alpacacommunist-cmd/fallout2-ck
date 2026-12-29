@@ -130,26 +130,26 @@ function stats.assign(c_ptr, stats_table)
     end
   end
 
-  recalculate_derived_bonuses(c_ptr, stats_table)
+  -- recalculate_derived_bonuses(c_ptr, stats_table)
 
-  if stats_table.max_hp then
-    local current_max_hp = ffi.C.ck_critter_get_max_hp(c_ptr)
+  -- if stats_table.max_hp then
+  --   local current_max_hp = ffi.C.ck_critter_get_max_hp(c_ptr)
+  --
+  --   if stats_table.max_hp > current_max_hp then
+  --     local extra_bonus = stats_table.max_hp - current_max_hp
+  --
+  --     local current_bonus = ffi.C.ck_critter_get_bonus_stat(c_ptr, max_hp_id)
+  --     ffi.C.ck_critter_set_bonus_stat(c_ptr, max_hp_id, current_bonus + extra_bonus)
+  --
+  --     stats_changed = true
+  --   end
+  -- end
 
-    if stats_table.max_hp > current_max_hp then
-      local extra_bonus = stats_table.max_hp - current_max_hp
-
-      local current_bonus = ffi.C.ck_critter_get_bonus_stat(c_ptr, max_hp_id)
-      ffi.C.ck_critter_set_bonus_stat(c_ptr, max_hp_id, current_bonus + extra_bonus)
-
-      stats_changed = true
-    end
-  end
-
-  if stats_table.hp then
-    ffi.C.ck_critter_set_current_hp(c_ptr, stats_table.hp)
-  elseif stats_changed or stats_table.max_hp then
-    ffi.C.ck_critter_set_full_hp(c_ptr)
-  end
+  -- if stats_table.hp then
+  --   ffi.C.ck_critter_set_current_hp(c_ptr, stats_table.hp)
+  -- elseif stats_changed or stats_table.max_hp then
+  --   ffi.C.ck_critter_set_full_hp(c_ptr)
+  -- end
 
   return stats_changed
 end

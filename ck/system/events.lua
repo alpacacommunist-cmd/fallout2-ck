@@ -95,23 +95,63 @@ function events.critter_killed(victim_cdata, killer_cdata)
   end
 end
 
-function events.on_proc(object_id, proc_id, param, mod_id)
-  -- checks mod-created objects
-  local object = ck.registries.objects[mod_id][object_id]
-  if object then return object:_handle_proc(proc_id, param) end
+local function resolve_object(cdata_obj)
+  if cdata_obj == nil then return nil end
 
-  -- checks existing game objects
-  object = ck.registries.bound_objects[mod_id][object_id]
-  if object then return object:_handle_proc(proc_id, param) end
+  local raw = ffi.cast("struct fallout_Object*", cdata_obj)
+  local id = raw.id
 
-  return false
+  for _, mod_objects in pairs(ck.registries.objects) do
+    if mod_objects[id] then return mod_objects[id] end
+  end
+  for _, mod_bound in pairs(ck.registries.bound_objects) do
+    if mod_bound[id] then return mod_bound[id] end
+  end
+
+  return Object.wrap(raw)
 end
 
-function events.on_proto_proc(proc_id, param, cdata_object)
-  if cdata_object == nil then return false end
+local proc_context_unpackers = {
+  use_skill_on = function(script)
+    return resolve_object(script.source), script.actionBeingUsed
+  end,
+  use_obj_on = function(script)
+    return resolve_object(script.source), resolve_object(script.target)
+  end,
+  damage = function(script)
+    return resolve_object(script.source), script.howMuch
+  end,
+  spatial = function(script)
+    return resolve_object(script.source), script.sp.built_tile, script.sp.radius
+  end,
+}
 
-  local object = Object.wrap(cdata_object)
-  return object:_handle_proc(proc_id, param)
+function events.on_proc(cdata_script, proc_id, mod_id)
+  if cdata_script == nil then return false end
+
+  local script = ffi.cast("struct fallout_Script*", cdata_script)
+  if script.owner == nil then return false end
+
+  local event_name = ck.common.script_proc_names[proc_id]
+  if not event_name then return false end
+
+  -- Fast path if mod_id is known from registry, otherwise full resolve
+  local target
+  if mod_id then
+    local id = script.owner.id
+
+    target = ck.registries.objects[mod_id][id] or ck.registries.bound_objects[mod_id][id]
+  end
+
+  target = target or resolve_object(script.owner)
+  if not target then return false end
+
+  local unpacker = proc_context_unpackers[event_name]
+  if unpacker then
+    return target:_handle_event(event_name, unpacker(script)) or false
+  end
+
+  return target:_handle_event(event_name, script.fixedParam) or false
 end
 
 function events.clear_registries()

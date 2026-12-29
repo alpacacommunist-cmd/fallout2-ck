@@ -8,6 +8,7 @@ void ck_lua_proxy_shutdown();
 
 namespace fallout {
 struct Object;
+struct Script;
 }
 
 namespace ck::proxy {
@@ -70,8 +71,7 @@ void init_lua_state(std::string_view package_path);
 void cache_functions();
 void shutdown();
 
-bool lua_proc(int lua_id, int proc_id, int param, const char* object_mod_id);
-bool lua_proto_proc(int proc_id, int param, fallout::Object* object);
+bool lua_proc(fallout::Script* script, int proc_id, const char* mod_id);
 bool lua_critter_killed(fallout::Object* victim, fallout::Object* killer);
 void lua_map_update(int ticks);
 

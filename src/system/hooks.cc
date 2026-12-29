@@ -72,7 +72,7 @@ namespace {
             }
 
             if (registry_entry) {
-                return ck::proxy::lua_proc(ck::script::owner_id(script), proc, ck::script::param(script), registry_entry->mod_id);
+                return ck::proxy::lua_proc(script, proc, registry_entry->mod_id);
             }
 
             break;
@@ -156,30 +156,26 @@ namespace ck::hooks::gameplay {
         if (handled) return true;
 
         // skip disabled procs
-        if (!ck::script::proc_enabled(script, proc)) return false;
+        // if (!ck::script::proc_enabled(script, proc)) return false;
 
-        int script_index = ck::script::index(script), script_param = ck::script::param(script);
+        int script_index = ck::script::index(script);
         // skip engine-controller scripts
         if (!ck::ids::is_ck_script_index(script_index)) return false;
 
-        if (registry_entry) {
-            handled = proxy::lua_proc(ck::script::owner_id(script), proc, script_param, registry_entry->mod_id);
-        } else {
-            handled = proxy::lua_proto_proc(proc, script_param, ck::script::owner(script));
+        const char* mod_id = registry_entry ? registry_entry->mod_id : nullptr;
+        handled = proxy::lua_proc(script, proc, mod_id);
+
+        if (handled) {
+          ck::script::overrides(script, 1);
+          return true;
         }
 
         if (ck::ids::is_ck_custom_script_index(script_index)) {
-            // Fake script index (> 2000), engine will fail to load it, returning early
-            return true;
+          // Fake script index (> 2000), engine will fail to load it, returning early
+          return true;
         }
 
-        if (handled) {
-            ck::script::overrides(script, 1);
-            return true;
-        } else {
-            logger.warning("unhandled proc: {} (script_index: {})", proc, ck::script::index(script));
-        }
-
+        // logger.warning("unhandled proc: {} (script_index: {})", proc, script_index);
         return false;
     };
 

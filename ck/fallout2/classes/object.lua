@@ -140,39 +140,43 @@ Object.default_handlers = {
   end
 }
 
-function Object:_handle_proc(proc_id, fixed_param)
-  local event_name = ck.common.script_proc_names[proc_id]
-  if not event_name then return false end
-
+function Object:_handle_event(event_name, ...)
   -- Personal instance events
   local instance_handler = self.handlers and self.handlers[event_name]
   if instance_handler then
-    local result = instance_handler(self, fixed_param)
+    local result = instance_handler(self, ...)
     if result ~= nil then return result end
   end
 
   -- Prototype
   local proto_handler = self.proto and self.proto.handlers and self.proto.handlers[event_name]
   if proto_handler then
-    local result = proto_handler(self, fixed_param)
+    local result = proto_handler(self, ...)
     if result ~= nil then return result end
   end
 
   -- Subclass
   local class_handler = self.class_default_handlers and self.class_default_handlers[event_name]
   if class_handler then
-    local result = class_handler(self, fixed_param)
+    local result = class_handler(self, ...)
     if result ~= nil then return result end
   end
 
   -- Object
   local base_handler = Object.default_handlers[event_name]
   if base_handler then
-    local result = base_handler(self, fixed_param)
+    local result = base_handler(self, ...)
     if result ~= nil then return result end
   end
 
   return nil
+end
+
+function Object:_handle_proc(proc_id, fixed_param)
+  local event_name = ck.common.script_proc_names[proc_id]
+  if not event_name then return false end
+
+  return self:_handle_event(event_name, fixed_param)
 end
 
 function Object:restore()

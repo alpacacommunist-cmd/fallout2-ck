@@ -233,18 +233,8 @@ void shutdown() {
   }
 }
 
-// explicit function calls
-bool lua_proc(int lua_id, int proc_id, int param, const char* object_mod_id) {
-  return execute_proxy_call<bool>(detail::on_proc, lua_id, proc_id, param, object_mod_id);
-}
-
-bool lua_proto_proc(int proc_id, int param, fallout::Object* object) {
-  if (object == nullptr) {
-    logger.warning("object is nullptr (proc_id: {}, param: {})", proc_id, param);
-    return false;
-  }
-
-  return execute_proxy_call<bool>(detail::on_proto_proc, proc_id, param, object);
+bool lua_proc(fallout::Script* script, int proc_id, const char* mod_id) {
+  return execute_proxy_call<bool>(detail::on_proc, script, proc_id, mod_id);
 }
 
 bool lua_critter_killed(fallout::Object* victim, fallout::Object* killer) {
