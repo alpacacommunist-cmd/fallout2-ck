@@ -16,16 +16,15 @@ namespace fallout {
 	enum PcStat : int;
 
 	int critterGetStat(Object* critter, Stat stat);
+  int critterGetBaseStat(Object* critter, Stat stat);
+  int critterSetRawStat(Object* critter, Stat stat, int value, bool bonus);
 	int pcGetStat(PcStat pcStat);
 
 	int critterGetHitPoints(Object* critter);
   int critterAdjustHitPoints(Object* critter, int64_t hp);
 
-	int critterSetBaseStat(Object* critter, Stat stat, int value);
-
 	int critterGetBonusStat(Object* critter, Stat stat);
-	int critterSetBonusStat(Object* critter, Stat stat, int value);
-    int pcAddExperience(int xp, int* xpGained = nullptr);
+  int pcAddExperience(int xp, int* xpGained = nullptr);
 }
 
 static const char* g_pc_stat_names[] = {
@@ -51,11 +50,11 @@ static_assert(sizeof(g_stat_names) / sizeof(g_stat_names[0]) == fallout::STAT_CO
 
 namespace ck::stats {
 	int critter_base_stat(fallout::Object* critter, int stat) {
-		return fallout::critterGetStat(critter, static_cast<fallout::Stat>(stat));
+		return fallout::critterGetBaseStat(critter, static_cast<fallout::Stat>(stat));
 	}
 
 	int critter_set_base_stat(fallout::Object* critter, int stat, int value) {
-		return fallout::critterSetBaseStat(critter, static_cast<fallout::Stat>(stat), value);
+		return fallout::critterSetRawStat(critter, static_cast<fallout::Stat>(stat), value, false);
 	}
 
 	int critter_bonus_stat(fallout::Object* critter, int stat) {
@@ -63,7 +62,7 @@ namespace ck::stats {
 	}
 
 	int critter_set_bonus_stat(fallout::Object* critter, int stat, int value) {
-		return fallout::critterSetBonusStat(critter, static_cast<fallout::Stat>(stat), value);
+		return fallout::critterSetRawStat(critter, static_cast<fallout::Stat>(stat), value, true);
 	}
 
 	int critter_pc_stat(int stat) { return fallout::pcGetStat(static_cast<fallout::PcStat>(stat)); }

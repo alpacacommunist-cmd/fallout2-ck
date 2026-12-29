@@ -84,7 +84,7 @@ int sid(fallout::Object* object) {
 }
 
 int id(fallout::Object* object) {
-  return object->pid;
+  return object->id;
 }
 
 int script_index(fallout::Object* object) {
