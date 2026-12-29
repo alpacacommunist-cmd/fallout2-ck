@@ -12,9 +12,19 @@ local state = require('ck.fallout2.state')
 local Object = {}
 Object.__index = Object
 
-function Object.wrap(fallout_Object)
-  local self = setmetatable({}, Object)
+-- Subclass promoters registry (keyed by object type string, e.g. 'critter').
+-- Avoids circular require dependencies between Object and its subclasses.
+local type_wrappers = {}
 
+function Object.register_type(object_type, wrapper_fn)
+  type_wrappers[object_type] = wrapper_fn
+end
+
+-- Creates a base FFI wrapper without subclass promotion (used internally by subclasses)
+function Object._wrap_base(fallout_Object)
+  if fallout_Object == nil then return nil end
+
+  local self = setmetatable({}, Object)
   self.raw = ffi.cast("struct fallout_Object*", fallout_Object)
 
   self.id = self.raw.id
@@ -25,6 +35,19 @@ function Object.wrap(fallout_Object)
   self.proto = ck.registries.prototypes_by_pid[self.pid]
 
   return self
+end
+
+-- Wraps a raw engine Object pointer and promotes it to a specific subclass if registered
+function Object.wrap(fallout_Object)
+  local base = Object._wrap_base(fallout_Object)
+  if not base then return nil end
+
+  local promote = type_wrappers[base:type()]
+  if promote then
+    return promote(base)
+  end
+
+  return base
 end
 
 function Object.new(fallout_Object)

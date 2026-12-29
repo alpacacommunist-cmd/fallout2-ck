@@ -114,7 +114,11 @@ void push_arg(bool val) {
   lua_pushboolean(lua_state, val);
 }
 void push_arg(const void* val) {
-  lua_pushlightuserdata(lua_state, const_cast<void*>(val));
+  if (val == nullptr) {
+    lua_pushnil(lua_state);
+  } else {
+    lua_pushlightuserdata(lua_state, const_cast<void*>(val));
+  }
 }
 
 bool safe_pcall_with_traceback(int nargs, int nresults) {

@@ -18,45 +18,40 @@ Critter.__index = Critter
 
 setmetatable(Critter, { __index = Object })
 
-function Critter.wrap(fallout_Object)
-  local self = Object.wrap(fallout_Object)
-  setmetatable(self, Critter)
+-- Upgrades a base Object wrapper into a Critter instance and attaches stat/skill proxies
+function Critter._promote(object)
+  setmetatable(object, Critter)
 
-  self.stats = stats.create_proxy(function(stat_id)
-    local base  = ffi.C.ck_critter_get_base_stat(self.raw, stat_id)
-    local bonus = ffi.C.ck_critter_get_bonus_stat(self.raw, stat_id)
+  object.stats = stats.create_proxy(function(stat_id)
+    local base  = ffi.C.ck_critter_get_base_stat(object.raw, stat_id)
+    local bonus = ffi.C.ck_critter_get_bonus_stat(object.raw, stat_id)
     return base + bonus
   end)
 
-  self.skills = skills.create_proxy(function(skill_id)
-    return ffi.C.ck_critter_get_skill(self.raw, skill_id)
+  object.skills = skills.create_proxy(function(skill_id)
+    return ffi.C.ck_critter_get_skill(object.raw, skill_id)
   end)
 
-  return self
+  return object
+end
+
+function Critter.wrap(fallout_Object)
+  local base = Object._wrap_base(fallout_Object)
+  if not base then return nil end
+
+  return Critter._promote(base)
 end
 
 function Critter.new(fallout_Object, config)
+  -- Object.new delegates to Object.wrap, which automatically promotes this instance to Critter
   local self = Object.new(fallout_Object)
-  setmetatable(self, Critter)
 
   self.in_combat       = false
   self.active_behavior = nil
 
-  -- behaviors
+  -- AI behavior scheduling state
   self._next_behavior_tick = 0
   self._behavior_interval  = 20
-
-  -- stats/skills (critterGetStat, critterGetSkill proxies)
-  self.stats = stats.create_proxy(function(stat_id)
-    local base  = ffi.C.ck_critter_get_base_stat(self.raw, stat_id)
-    local bonus = ffi.C.ck_critter_get_bonus_stat(self.raw, stat_id)
-
-    return base + bonus
-  end)
-
-  self.skills = skills.create_proxy(function(skill_id)
-    return ffi.C.ck_critter_get_skill(self.raw, skill_id)
-  end)
 
   return self
 end
@@ -265,6 +260,9 @@ function Critter:_handle_map_update(current_ticks)
     self.active_behavior(self, current_ticks)
   end
 end
+
+-- Register Critter promoter with base Object factory
+Object.register_type('critter', Critter._promote)
 
 return Critter
 
