@@ -2,6 +2,7 @@
 #include "fallout2-ce/obj_types.h"
 #include "fallout2-ce/animation_defs.h"
 #include "fallout2-ce/combat_defs.h"
+#include "scripts.h"
 
 void validate_combat_enums() {
     using namespace fallout;
@@ -95,4 +96,20 @@ void validate_animation_enums() {
     static_assert(ANIMATION_REQUEST_NO_STAND == 0x04, "🚨 ANIMATION_REQUEST_NO_STAND mismatch!");
     static_assert(ANIMATION_REQUEST_PING == 0x100, "🚨 ANIMATION_REQUEST_PING mismatch!");
     static_assert(ANIMATION_REQUEST_INSIGNIFICANT == 0x200, "🚨 ANIMATION_REQUEST_INSIGNIFICANT mismatch!");
+}
+
+void validate_script_structure() {
+    using namespace fallout;
+    static_assert(sizeof(Script) == sizeof(fallout::Script), "Sanity check");
+    // Exact byte offsets on 64-bit ABI (pointers = 8 bytes):
+    static_assert(offsetof(Script, flags) == 16, "🚨 Script.flags offset mismatch!");
+    static_assert(offsetof(Script, program) == 24, "🚨 Script.program offset mismatch!");
+    static_assert(offsetof(Script, fixedParam) == 52, "🚨 Script.fixedParam offset mismatch!");
+    static_assert(offsetof(Script, owner) == 56, "🚨 Script.owner offset mismatch!");
+    static_assert(offsetof(Script, source) == 64, "🚨 Script.source offset mismatch!");
+    static_assert(offsetof(Script, target) == 72, "🚨 Script.target offset mismatch!");
+    static_assert(offsetof(Script, actionBeingUsed) == 80, "🚨 Script.actionBeingUsed offset mismatch!");
+    static_assert(offsetof(Script, procs) == 100, "🚨 Script.procs offset mismatch!");
+    static_assert(offsetof(Script, overriddenSelf) == 240, "🚨 Script.overriddenSelf offset mismatch!");
+    static_assert(sizeof(Script) == 248, "🚨 fallout::Script size changed, refresh lua header!");
 }

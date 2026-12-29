@@ -13,8 +13,13 @@ local ffi = require('ffi')
 -- );
 
 -- fallout2-ce types
-local header = io.open("../ck/system/ffi/types/object.h", "r"):read("*a")
-ffi.cdef(header)
+-- local header = io.open("../ck/system/ffi/types/object.h", "r"):read("*a")
+local headers = { 'object.h', 'script.h' }
+for _, header in ipairs(headers) do
+  local _header = io.open("../ck/system/ffi/types/" .. header, "r"):read("*a")
+
+  ffi.cdef(_header)
+end
 
 ffi.cdef[[
   // pseudo types
