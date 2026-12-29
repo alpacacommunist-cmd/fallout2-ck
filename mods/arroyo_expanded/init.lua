@@ -152,6 +152,13 @@ events.on('map_enter', function(map_id)
 
   if map_id ~= 4 then return end
 
+  local gate_obj = map.find_at_tile(15663):first_by_pid(33554519)
+  local gate = gate_obj:bind()
+  -- gate:enable_proc('use_skill_on')
+  gate:on('use_skill_on', function(self, user, skill_id)
+    log.info(skill_id)
+  end)
+
   local test_timer = timers.register(
     "test_timer", timers.timer_types.periodic, 50,
     function() monitor.print("__callback map_id: " .. tostring(map_id)) end,
