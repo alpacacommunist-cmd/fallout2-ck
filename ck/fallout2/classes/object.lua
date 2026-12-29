@@ -140,6 +140,16 @@ Object.default_handlers = {
   end
 }
 
+-- Dispatches an event through the object's inheritance chain:
+--   1. Instance handler (`self.handlers`)
+--   2. Prototype handler (`self.proto.handlers`)
+--   3. Subclass default handler (`self.class_default_handlers`)
+--   4. Base Object default handler (`Object.default_handlers`)
+--
+-- Return value contract:
+--   * `true`  -> event handled; sets `scriptOverrides = 1` to block default engine behavior
+--   * `false` -> event handled; leaves `scriptOverrides = 0` to allow default engine behavior
+--   * `nil`   -> not handled at this level; continues propagation up the chain
 function Object:_handle_event(event_name, ...)
   -- Personal instance events
   local instance_handler = self.handlers and self.handlers[event_name]

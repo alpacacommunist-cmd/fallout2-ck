@@ -111,6 +111,8 @@ local function resolve_object(cdata_obj)
   return Object.wrap(raw)
 end
 
+-- Unpacks event-specific context fields from `fallout_Script` into clean arguments
+-- before invoking user callbacks (so callbacks never hold onto transient Script pointers).
 local proc_context_unpackers = {
   use_skill_on = function(script)
     return resolve_object(script.source), script.actionBeingUsed
@@ -126,6 +128,9 @@ local proc_context_unpackers = {
   end,
 }
 
+-- Main entry point for engine script procedures (`scriptExecProc`).
+-- Resolves the owning object (from mod registries or via lightweight FFI wrap),
+-- unpacks proc-specific context from `cdata_script`, and dispatches through the object's handler chain.
 function events.on_proc(cdata_script, proc_id, mod_id)
   if cdata_script == nil then return false end
 

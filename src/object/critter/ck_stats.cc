@@ -17,6 +17,9 @@ namespace fallout {
 
 	int critterGetStat(Object* critter, Stat stat);
   int critterGetBaseStat(Object* critter, Stat stat);
+  // Use raw stat write (StatWrite::Temporary) to avoid engine's persistentCritterStats
+  // side effects—specifically mutating `critter->id` via scriptsSetUniqueObjectId,
+  // which would desync Lua object/dialog registries.
   int critterSetRawStat(Object* critter, Stat stat, int value, bool bonus);
 	int pcGetStat(PcStat pcStat);
 
