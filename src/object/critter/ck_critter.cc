@@ -218,24 +218,6 @@ bool ck_critter_is_busy(fallout::Object* critter) {
 	return fallout::animationIsBusy(critter) == -1;
 }
 
-bool ck_critter_process_turn(fallout::Object* critter) {
-    CK_ENSURE_VALID_OBJECT(critter);
-
-	if (critter->data.critter.combat.ap <= 0) {
-		fallout::_combat_turn_run();
-		return true;
-	}
-
-	if (fallout::_combatai_want_to_join(critter)) {
-		fallout::_combat_ai(critter, nullptr);
-	} else {
-		critter->data.critter.combat.ap = 0;
-		fallout::_combat_turn_run();
-	}
-
-	return true;
-}
-
 bool ck_critter_kill(fallout::Object* object) {
   if (object == nullptr) return false;
 

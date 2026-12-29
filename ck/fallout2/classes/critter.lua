@@ -186,7 +186,6 @@ end
 Critter.class_default_handlers = {
   combat = function(self, fixed_param)
     log.info(string.format("combat npc: %d, fixed_param: %d", self.id, fixed_param))
-    ffi.C.ck_critter_process_turn(self.raw)
 
     return false
   end,
