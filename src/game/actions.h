@@ -4,7 +4,7 @@ namespace fallout {
 struct Object;
 }
 
-namespace ck::proto_instance {
+namespace ck::actions {
 bool open(fallout::Object* object);
 bool close(fallout::Object* object);
 bool is_open(fallout::Object* object);

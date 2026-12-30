@@ -1,7 +1,7 @@
-#include "engine/proto_instance.h"
+#include "game/actions.h"
 #include "fallout2-ce/proto_instance.h"
 
-namespace ck::proto_instance {
+namespace ck::actions {
 bool open(fallout::Object* object) {
   if (object == nullptr) return false;
   return fallout::objectOpen(object) == 0;
