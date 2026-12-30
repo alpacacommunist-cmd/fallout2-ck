@@ -16,6 +16,7 @@ set(CORE_SOURCES
     engine/protos.cc
     engine/items.cc
     engine/maps.cc
+    engine/proto_instance.cc
 
     game/common.cc
     game/time.cc
