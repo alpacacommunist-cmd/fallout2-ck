@@ -2,6 +2,7 @@
 #include "game/time.h"
 #include "game/dialogs.h"
 #include "game/map_borders.h"
+#include "game/actions.h"
 
 using namespace ck::game;
 
@@ -140,4 +141,36 @@ void game_set_map_borders(int map_id, int top, int left, int right, int bottom) 
 
 void game_clear_map_borders() {
   ck::map::borders::clear();
+}
+
+// Actions
+bool game_actions_open(fallout::Object* object) {
+  return ck::actions::open(object);
+}
+
+bool game_actions_close(fallout::Object* object) {
+  return ck::actions::close(object);
+}
+
+bool game_actions_is_open(fallout::Object* object) {
+  return ck::actions::is_open(object);
+}
+
+bool game_actions_lock(fallout::Object* object) {
+  return ck::actions::lock(object);
+}
+
+bool game_actions_unlock(fallout::Object* object) {
+  return ck::actions::unlock(object);
+}
+
+bool game_actions_is_locked(fallout::Object* object) {
+  return ck::actions::is_locked(object);
+}
+
+bool game_actions_jam_lock(fallout::Object* object) {
+  return ck::actions::jam_lock(object);
+}
+bool game_actions_unjam_lock(fallout::Object* object) {
+  return ck::actions::unjam_lock(object);
 }

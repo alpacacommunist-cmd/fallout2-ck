@@ -120,6 +120,16 @@ ffi.cdef[[
 
   void game_set_map_borders(int map_id, int top, int left, int right, int bottom);
 
+  // Actions
+  bool game_actions_open(fallout_Object* object);
+  bool game_actions_close(fallout_Object* object);
+  bool game_actions_is_open(fallout_Object* object);
+  bool game_actions_lock(fallout_Object* object);
+  bool game_actions_unlock(fallout_Object* object);
+  bool game_actions_is_locked(fallout_Object* object);
+  bool game_actions_jam_lock(fallout_Object* object);
+  bool game_actions_unjam_lock(fallout_Object* object);
+
   bool ck_ids_is_ck_script_index(int script_index);
   int ck_ids_object_type_by_pid(int pid);
 

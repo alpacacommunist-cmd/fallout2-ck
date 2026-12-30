@@ -154,9 +154,16 @@ events.on('map_enter', function(map_id)
 
   local gate_obj = map.find_at_tile(15663):first_by_pid(33554519)
   local gate = gate_obj:bind()
-  -- gate:enable_proc('use_skill_on')
   gate:on('use_skill_on', function(self, user, skill_id)
     log.info(skill_id)
+
+    if (skill_id == 13) then
+      player.add_experience(50)
+      self:open({ force = true })
+      monitor.print("Получено +50 опыта за починку калитки")
+
+      return true
+    end
   end)
 
   local test_timer = timers.register(

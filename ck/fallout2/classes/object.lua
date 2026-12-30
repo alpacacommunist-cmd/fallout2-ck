@@ -271,4 +271,46 @@ function Object:has_inventory()
   return type(inventory) == "table" and next(inventory) ~= nil
 end
 
+-- Actions
+function Object:is_open()
+  return ffi.C.game_actions_is_open(self.raw)
+end
+
+function Object:is_locked()
+  return ffi.C.game_actions_is_locked(self.raw)
+end
+
+function Object:lock()
+  return ffi.C.game_actions_lock(self.raw)
+end
+
+function Object:unlock()
+  return ffi.C.game_actions_unlock(self.raw)
+end
+
+function Object:open(opts)
+  if opts and opts.force and self:is_locked() then
+    self:unlock()
+  end
+
+  return ffi.C.game_actions_open(self.raw)
+end
+
+function Object:close(opts)
+  local ok = ffi.C.game_actions_close(self.raw)
+  if ok and opts and opts.lock then
+    self:lock()
+  end
+
+  return ok
+end
+
+function Object:jam_lock()
+  return ffi.C.game_actions_jam_lock(self.raw)
+end
+
+function Object:unjam_lock()
+  return ffi.C.game_actions_unjam_lock(self.raw)
+end
+
 return Object

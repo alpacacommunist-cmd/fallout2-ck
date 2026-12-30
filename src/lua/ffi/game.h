@@ -50,3 +50,12 @@ CK_API void game_batch_scenery(const ck::map::edit::Scenery* tiles, int count);
 // Map Borders
 CK_API void game_set_map_borders(int map_id, int top, int left, int right, int bottom);
 CK_API void game_clear_map_borders();
+// Actions
+CK_API bool game_actions_open(fallout::Object* object);
+CK_API bool game_actions_close(fallout::Object* object);
+CK_API bool game_actions_is_open(fallout::Object* object);
+CK_API bool game_actions_lock(fallout::Object* object);
+CK_API bool game_actions_unlock(fallout::Object* object);
+CK_API bool game_actions_is_locked(fallout::Object* object);
+CK_API bool game_actions_jam_lock(fallout::Object* object);
+CK_API bool game_actions_unjam_lock(fallout::Object* object);
