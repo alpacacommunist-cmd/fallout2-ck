@@ -32,6 +32,23 @@ void validate_dam_enum() {
     static_assert(DAM_CRIP == 0x7C, "🚨 DAM_CRIP mismatch!");
 }
 
+void validate_object_flags() {
+    using namespace fallout;
+
+    // Boundary & high-bit flags
+    static_assert(OBJECT_HIDDEN == 0x01, "🚨 OBJECT_HIDDEN mismatch!");
+    static_assert(OBJECT_NO_SAVE == 0x04, "🚨 OBJECT_NO_SAVE mismatch!");
+    static_assert(OBJECT_NO_BLOCK == 0x10, "🚨 OBJECT_NO_BLOCK mismatch!");
+    static_assert(OBJECT_SHOOT_THRU == 0x80000000, "🚨 OBJECT_SHOOT_THRU mismatch!");
+
+    // Equipment & composite masks used by Lua inventory/actions
+    static_assert(OBJECT_IN_LEFT_HAND == 0x1000000, "🚨 OBJECT_IN_LEFT_HAND mismatch!");
+    static_assert(OBJECT_IN_RIGHT_HAND == 0x2000000, "🚨 OBJECT_IN_RIGHT_HAND mismatch!");
+    static_assert(OBJECT_WORN == 0x4000000, "🚨 OBJECT_WORN mismatch!");
+    static_assert(OBJECT_EQUIPPED == (OBJECT_IN_LEFT_HAND | OBJECT_IN_RIGHT_HAND | OBJECT_WORN), "🚨 OBJECT_EQUIPPED mismatch!");
+    static_assert(OBJECT_OPEN_DOOR == (OBJECT_SHOOT_THRU | OBJECT_LIGHT_THRU | OBJECT_NO_BLOCK), "🚨 OBJECT_OPEN_DOOR mismatch!");
+}
+
 void validate_object_data_structure() {
     using namespace fallout;
 
