@@ -94,6 +94,43 @@ function Object:on(event_name, callback)
   return self
 end
 
+-- Registers a handler for a specific skill (accepts skill name string like 'repair' or numeric ID).
+-- Multiple skills can be registered on the same object without overwriting each other.
+function Object:on_skill(skill, callback)
+  local skill_id = nil
+
+  if (type(skill) == 'string') then
+    skill_id = ck.common.skill_names[skill]
+  end
+
+  if (not skill_id and type(skill) == "number") then
+    skill_id = ck.common.skills[skill] and skill
+  end
+
+  if not skill_id then
+    log.warning("Unknown skill passed to Object:on_skill: %s", tostring(skill))
+
+    return self
+  end
+
+  self._skill_handlers = self._skill_handlers or {}
+  self._skill_handlers[skill_id] = callback
+
+  -- Attach the low-level 'use_skill_on' dispatcher once per object
+  if not self._has_skill_dispatcher then
+    self._has_skill_dispatcher = true
+
+    self:on('use_skill_on', function(obj, user, used_skill_id)
+      local handler = obj._skill_handlers and obj._skill_handlers[used_skill_id]
+      if handler then
+        return handler(obj, user)
+      end
+    end)
+  end
+
+  return self
+end
+
 function Object:emit(event_name, ...)
   if self.handlers[event_name] then
     local ok, err = xpcall(self.handlers[event_name], debug.traceback, self, ...)

@@ -154,16 +154,15 @@ events.on('map_enter', function(map_id)
 
   local gate_obj = map.find_at_tile(15663):first_by_pid(33554519)
   local gate = gate_obj:bind()
-  gate:on('use_skill_on', function(self, user, skill_id)
-    log.info(skill_id)
-
-    if (skill_id == 13) then
-      player.add_experience(50)
-      self:open({ force = true })
-      monitor.print("Получено +50 опыта за починку калитки")
-
-      return true
-    end
+  gate
+  :on_skill('repair', function(self, user)
+    self:open({ force = true })
+    user:give_xp(50, "за починку калитки")
+    return true
+  end)
+  :on_skill('lockpick', function(self, user)
+    self:float_message("Замок намертво заклинило — нужно чинить.", 1)
+    return true
   end)
 
   local test_timer = timers.register(
