@@ -220,6 +220,26 @@ common.script_proc_id_normalized = function(proc_id)
   return nil
 end
 
+-- skills
+-- name -> id
+common.skill_names = {}
+-- id -> name
+common.skills = {}
+
+local callback = ffi.cast("void (*)(const char*, int)", function(lua_name_ptr, value)
+  if (lua_name_ptr == nil) then return end
+  local name = ffi.string(lua_name_ptr)
+
+  common.skill_names[name] = value
+  common.skills[value] = name
+end)
+
+function ck._init_skills_metadata()
+  ffi.C.ck_get_skills_metadata(callback)
+  callback:free()
+end
+
+-- null object
 local null_object
 local null_object_mt = {
   __index = function(self, key)

@@ -19,6 +19,8 @@ for _, mod_type in ipairs(ck.registries.mod_types) do
   bootstrap.mod_types_hash_table[mod_type] = true
 end
 
+ck._init_skills_metadata()
+
 ----
 -- Local helper functions
 ----

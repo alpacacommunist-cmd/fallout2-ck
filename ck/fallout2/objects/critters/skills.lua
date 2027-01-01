@@ -1,18 +1,8 @@
-local ffi = require('ffi')
-local log = require('ck/system/log').new('stats.lua')
+local ck = require('ck')
+local log = ck.log.new('skills.lua')
 
-local SKILLS_MAP    = {} -- name -> int
-local SKILLS_ID_MAP = {} -- int -> name
-
-local callback = ffi.cast("void (*)(const char*, int)", function(lua_name_ptr, value)
-  local name = ffi.string(lua_name_ptr)
-
-  SKILLS_MAP[name]     = value
-  SKILLS_ID_MAP[value] = name
-end)
-
-ffi.C.ck_get_skills_metadata(callback)
-callback:free()
+local SKILLS_MAP = ck.common.skill_names
+local SKILLS_ID_MAP = ck.common.skills
 
 local skills = { MAP = SKILLS_MAP, ID_MAP = SKILLS_ID_MAP }
 
