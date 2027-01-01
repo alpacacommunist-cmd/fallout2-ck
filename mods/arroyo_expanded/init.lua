@@ -164,6 +164,11 @@ events.on('map_enter', function(map_id)
     self:float_message("Замок намертво заклинило — нужно чинить.", 1)
     return true
   end)
+  :on_item(golden_tail.pid, function(self, user, used_item)
+    self:float_message(string.format("%s приложил золотой хвост к калитке!", user:get_name()), 1)
+    self:open({ force = true })
+    return true
+  end)
 
   local test_timer = timers.register(
     "test_timer", timers.timer_types.periodic, 50,

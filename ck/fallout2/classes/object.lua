@@ -131,6 +131,34 @@ function Object:on_skill(skill, callback)
   return self
 end
 
+-- Registers a handler triggered when a specific item is used on this object (use_obj_on).
+-- Multiple items can be registered on the same target without overwriting each other.
+function Object:on_item(pid, callback)
+  if (type(pid) ~= "number") then
+    log.warning("Unknown item passed to Object:on_item: %s", tostring(item_ref))
+    return self
+  end
+
+  self._item_handlers = self._item_handlers or {}
+  self._item_handlers[pid] = callback
+
+  -- Attach the low-level 'use_obj_on' dispatcher once per object
+  if not self._has_item_dispatcher then
+    self._has_item_dispatcher = true
+
+    self:on('use_obj_on', function(obj, user, used_item)
+      if not used_item then return nil end
+
+      local handler = obj._item_handlers and obj._item_handlers[used_item.pid]
+      if handler then
+        return handler(obj, user, used_item)
+      end
+    end)
+  end
+
+  return self
+end
+
 function Object:emit(event_name, ...)
   if self.handlers[event_name] then
     local ok, err = xpcall(self.handlers[event_name], debug.traceback, self, ...)
