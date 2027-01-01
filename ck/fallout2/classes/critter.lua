@@ -1,15 +1,16 @@
-local ffi   = require('ffi')
-local ck    = require('ck')
+local ffi = require('ffi')
+local ck = require('ck')
 local utils = require('ck.system.utils')
 local bit = require('bit')
 
-local log   = ck.log.new('classes/critter.lua')
+local log = ck.log.new('classes/critter.lua')
 
-local dialogs   = require('ck.fallout2.dialogs')
+local dialogs = require('ck.fallout2.dialogs')
 local behaviors = require('ck.fallout2.objects.critters.behaviors')
-local stats     = require('ck.fallout2.objects.critters.stats')
-local skills    = require('ck.fallout2.objects.critters.skills')
+local stats = require('ck.fallout2.objects.critters.stats')
+local skills = require('ck.fallout2.objects.critters.skills')
 local animations = require('ck.fallout2.animations')
+local player = require('ck.fallout2.player')
 
 local Object = require("ck.fallout2.classes.object")
 
@@ -258,6 +259,17 @@ function Critter:_handle_map_update(current_ticks)
     self._next_behavior_tick = current_ticks + self._behavior_interval
 
     self.active_behavior(self, current_ticks)
+  end
+end
+
+-- Player
+function Critter:is_player()
+  return player.pid() == self.raw.pid
+end
+
+function Critter:give_xp(xp, reason_or_opts)
+  if self:is_player() then
+    return player.add_experience(xp, reason_or_opts)
   end
 end
 

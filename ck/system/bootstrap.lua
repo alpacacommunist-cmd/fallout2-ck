@@ -67,7 +67,6 @@ local function set_language()
   local language = ffi.C.system_language()
 
   language = language ~= nil and ffi.string(language) or 'english'
-  ck.language = language
 
   -- Loads translations
   local ok, strings = pcall(require, 'ck.system.languages.' .. language)
@@ -78,6 +77,9 @@ local function set_language()
   if ok and type(strings) == 'table' then
     push_flattened_translations(strings)
   end
+
+  ck.language = language
+  ck.translations = strings
 
   log.info("Language set to [%s]", ck.language)
 end

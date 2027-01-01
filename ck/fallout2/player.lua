@@ -1,5 +1,6 @@
 local ck = require('ck')
 local ffi = require('ffi')
+local monitor = require('ck.fallout2.monitor')
 
 local stats  = require("ck.fallout2.objects.critters.stats")
 local skills = require('ck.fallout2.objects.critters.skills')
@@ -45,8 +46,36 @@ setmetatable(player, {
   end
 })
 
-function player.add_experience(xp)
-  return ffi.C.player_give_experience(xp);
+--- Adds experience points to the player and prints a formatted message to the monitor.
+---@param xp number
+---@param reason_or_opts? string|{ reason?: string, silent?: boolean }
+function player.add_experience(xp, reason_or_opts)
+  if type(xp) ~= "number" or xp <= 0 then return end
+
+  local reason = nil
+  local silent = false
+
+  if type(reason_or_opts) == "string" then
+    reason = reason_or_opts
+  elseif type(reason_or_opts) == "table" then
+    reason = reason_or_opts.reason
+    silent = reason_or_opts.silent == true
+  end
+
+  if not silent then
+    local base_label = ck.translations.misc.experience_received
+
+    local message
+    if reason and reason ~= "" then
+      message = string.format("%s (%s): %d", base_label, reason, xp)
+    else
+      message = string.format("%s: %d", base_label, xp)
+    end
+
+    monitor.print(message)
+  end
+
+  return ffi.C.player_give_experience(xp)
 end
 
 function player.pid()

@@ -230,8 +230,8 @@ local callback = ffi.cast("void (*)(const char*, int)", function(lua_name_ptr, v
   if (lua_name_ptr == nil) then return end
   local name = ffi.string(lua_name_ptr)
 
-  common.skill_names[name] = value
-  common.skills[value] = name
+  common.skills[name] = value
+  common.skill_names[value] = name
 end)
 
 function ck._init_skills_metadata()

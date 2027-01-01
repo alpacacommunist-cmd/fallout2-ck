@@ -100,11 +100,11 @@ function Object:on_skill(skill, callback)
   local skill_id = nil
 
   if (type(skill) == 'string') then
-    skill_id = ck.common.skill_names[skill]
+    skill_id = ck.common.skills[skill]
   end
 
-  if (not skill_id and type(skill) == "number") then
-    skill_id = ck.common.skills[skill] and skill
+  if (not skill_id and type(skill) == "number" and ck.common.skill_names[skill] ~= nil) then
+    skill_id = skill
   end
 
   if not skill_id then

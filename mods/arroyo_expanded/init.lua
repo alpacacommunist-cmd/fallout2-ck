@@ -154,8 +154,7 @@ events.on('map_enter', function(map_id)
 
   local gate_obj = map.find_at_tile(15663):first_by_pid(33554519)
   local gate = gate_obj:bind()
-  gate
-  :on_skill('repair', function(self, user)
+  gate:on_skill(ck.common.skills.repair, function(self, user)
     self:open({ force = true })
     user:give_xp(50, "за починку калитки")
     return true

@@ -5,5 +5,9 @@ return {
 
   perks = {
     progress = "Progress"
+  },
+
+  misc = {
+    experience_received = "Experience received"
   }
 }

@@ -1,8 +1,8 @@
 local ck = require('ck')
 local log = ck.log.new('skills.lua')
 
-local SKILLS_MAP = ck.common.skill_names
-local SKILLS_ID_MAP = ck.common.skills
+local SKILLS_MAP = ck.common.skills
+local SKILLS_ID_MAP = ck.common.skill_names
 
 local skills = { MAP = SKILLS_MAP, ID_MAP = SKILLS_ID_MAP }
 

@@ -135,7 +135,10 @@ int player_stat(int stat)    { return ck::stats::critter_stat(fallout::gDude, st
 int player_pc_stat(int stat) { return ck::stats::critter_pc_stat(stat); }
 int player_set_base_stat(int stat, int value) { return ck_critter_set_base_stat(fallout::gDude, stat, value); }
 int player_set_bonus_stat(int stat, int value) { return ck_critter_set_bonus_stat(fallout::gDude, stat, value); }
-int player_give_experience(int xp) { return fallout::pcAddExperience(xp); }
+
+int player_give_experience(int xp) {
+  return fallout::pcAddExperience(xp);
+}
 
 int ck_critter_get_hp(fallout::Object* critter) {
     CK_ENSURE_VALID_OBJECT(critter);
