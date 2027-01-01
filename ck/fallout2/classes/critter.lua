@@ -23,6 +23,7 @@ function Critter._promote(object)
   setmetatable(object, Critter)
 
   object.stats = stats.create_proxy(function(stat_id)
+    -- return ffi.C.ck_critter_get_stat(object.raw, stat_id)
     local base  = ffi.C.ck_critter_get_base_stat(object.raw, stat_id)
     local bonus = ffi.C.ck_critter_get_bonus_stat(object.raw, stat_id)
     return base + bonus

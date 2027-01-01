@@ -52,6 +52,10 @@ static_assert(sizeof(g_stat_names) / sizeof(g_stat_names[0]) == fallout::STAT_CO
 
 
 namespace ck::stats {
+  int critter_stat(fallout::Object* critter, int stat) {
+		return fallout::critterGetStat(critter, static_cast<fallout::Stat>(stat));
+  }
+
 	int critter_base_stat(fallout::Object* critter, int stat) {
 		return fallout::critterGetBaseStat(critter, static_cast<fallout::Stat>(stat));
 	}
@@ -95,6 +99,11 @@ void ck_get_pc_stats_metadata(void (*callback)(const char* lua_name, int value))
     for (int i = 0; i < fallout::PC_STAT_COUNT; ++i) callback(g_pc_stat_names[i], i);
 }
 
+int ck_critter_get_stat(fallout::Object* critter, int stat_id) {
+  CK_ENSURE_VALID_OBJECT(critter);
+  return ck::stats::critter_stat(critter, stat_id);
+}
+
 int ck_critter_get_base_stat(fallout::Object* critter, int stat_id) {
     CK_ENSURE_VALID_OBJECT(critter);
     return ck::stats::critter_base_stat(critter, stat_id);
@@ -122,7 +131,7 @@ int ck_critter_get_gender(fallout::Object* critter) {
     return static_cast<int>(gender);
 }
 
-int player_stat(int stat)    { return ck::stats::critter_base_stat(fallout::gDude, stat); }
+int player_stat(int stat)    { return ck::stats::critter_stat(fallout::gDude, stat); }
 int player_pc_stat(int stat) { return ck::stats::critter_pc_stat(stat); }
 int player_set_base_stat(int stat, int value) { return ck_critter_set_base_stat(fallout::gDude, stat, value); }
 int player_set_bonus_stat(int stat, int value) { return ck_critter_set_bonus_stat(fallout::gDude, stat, value); }
