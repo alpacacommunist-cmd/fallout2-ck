@@ -1,4 +1,5 @@
 local ffi = require('ffi')
+local bit = require('bit')
 
 local inventory = {}
 
@@ -10,6 +11,17 @@ local ITEM_TYPE_WEAPON    = 3
 local ITEM_TYPE_AMMO      = 4
 local ITEM_TYPE_MISC      = 5
 local ITEM_TYPE_KEY       = 6
+
+local HAND_LEFT  = 0
+local HAND_RIGHT = 1
+
+local function get_equipped_slot(flags)
+  if bit.band(flags, ffi.C.OBJECT_EQUIPPED) == 0 then return nil end
+  if bit.band(flags, ffi.C.OBJECT_WORN) ~= 0 then return "armor" end
+  if bit.band(flags, ffi.C.OBJECT_IN_RIGHT_HAND) ~= 0 then return "right" end
+  if bit.band(flags, ffi.C.OBJECT_IN_LEFT_HAND) ~= 0 then return "left" end
+  return nil
+end
 
 function inventory.add(owner, pid, qty)
   if owner == nil then return false end
@@ -73,27 +85,33 @@ function inventory.serialize(raw_owner)
   inventory.each(raw_owner, function(item, qty)
     local pid = item.pid
     local item_type = ffi.C.ck_item_get_type(item)
+    local slot = get_equipped_slot(item.flags)
 
+    local ammo_pid, ammo_qty
     if item_type == ITEM_TYPE_WEAPON then
       local wpn = item.data.item.weapon
       if wpn.ammoTypePid > 0 and wpn.ammoQuantity > 0 then
-        -- Store weapon instances with loaded ammo as a list of entries
-        if type(result[pid]) ~= "table" then
-          local existing_qty = result[pid]
-          result[pid] = existing_qty and { { qty = existing_qty } } or {}
-        end
-
-        table.insert(result[pid], {
-          qty = qty,
-          ammo_pid = wpn.ammoTypePid,
-          ammo_qty = wpn.ammoQuantity
-        })
-
-        return
+        ammo_pid = wpn.ammoTypePid
+        ammo_qty = wpn.ammoQuantity
       end
     end
 
-    -- Standard stackable items or unloaded weapons
+    -- If item has loaded ammo OR is currently equipped, store detailed entry
+    if ammo_pid or slot then
+      if type(result[pid]) ~= "table" then
+        local existing_qty = result[pid]
+        result[pid] = existing_qty and { { qty = existing_qty } } or {}
+      end
+      table.insert(result[pid], {
+        qty = qty,
+        ammo_pid = ammo_pid,
+        ammo_qty = ammo_qty,
+        slot = slot
+      })
+      return
+    end
+
+    -- Plain stackable item
     if type(result[pid]) == "table" then
       table.insert(result[pid], { qty = qty })
     else
@@ -109,17 +127,30 @@ function inventory.restore(raw_owner, saved_inventory)
 
   for pid, entry in pairs(saved_inventory) do
     if type(entry) == "number" then
-      -- Legacy/simple stack
       ffi.C.ck_inventory_add(raw_owner, pid, entry)
     elseif type(entry) == "table" then
       for _, stack in ipairs(entry) do
-        if stack.ammo_pid and stack.ammo_qty then
-          -- Create and load each weapon instance individually
-          for _ = 1, (stack.qty or 1) do
-            ffi.C.ck_inventory_add_loaded_weapon(raw_owner, pid, stack.ammo_pid, stack.ammo_qty)
+        local qty = stack.qty or 1
+
+        if stack.ammo_pid or stack.slot then
+          -- Add items one by one so we get the exact Object* pointer for each instance
+          for i = 1, qty do
+            local item_ptr = ffi.C.ck_inventory_add(raw_owner, pid, 1)
+            if item_ptr ~= nil then
+              if stack.ammo_pid and stack.ammo_qty then
+                item_ptr.data.item.weapon.ammoTypePid = stack.ammo_pid
+                item_ptr.data.item.weapon.ammoQuantity = stack.ammo_qty
+              end
+
+              -- Equip only on the first instance of the stack
+              if i == 1 and stack.slot then
+                local hand = (stack.slot == "left") and HAND_LEFT or HAND_RIGHT
+                ffi.C.ck_inventory_equip(raw_owner, item_ptr, hand)
+              end
+            end
           end
         else
-          ffi.C.ck_inventory_add(raw_owner, pid, stack.qty or 1)
+          ffi.C.ck_inventory_add(raw_owner, pid, qty)
         end
       end
     end

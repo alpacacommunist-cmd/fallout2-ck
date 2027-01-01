@@ -262,6 +262,34 @@ function Critter:_handle_map_update(current_ticks)
   end
 end
 
+local HAND_LEFT  = 0
+local HAND_RIGHT = 1
+
+-- Equips an item from inventory (accepts numeric PID, wrapped Object, or raw cdata pointer).
+-- For armor, `hand` is ignored by the engine and the armor slot is used automatically.
+-- For weapons/items, `hand` defaults to right hand ('right' or 1; pass 'left' or 0 for left hand).
+function Critter:equip_item(item_ref, hand)
+  local raw_item = nil
+
+  if type(item_ref) == "number" then
+    local found = self:find_item(item_ref)
+    raw_item = found or nil
+  elseif type(item_ref) == "table" and item_ref then
+    raw_item = item_ref
+  elseif type(item_ref) == "cdata" then
+    raw_item = item_ref
+  end
+
+  if raw_item == nil then
+    log.warning("Critter:equip_item failed: item not found (%s)", tostring(item_ref))
+    return false
+  end
+
+  local hand_id = (hand == "left" or hand == HAND_LEFT) and HAND_LEFT or HAND_RIGHT
+
+  return ffi.C.ck_inventory_equip(self.raw, raw_item, hand_id)
+end
+
 -- Player
 function Critter:is_player()
   return player.pid() == self.raw.pid

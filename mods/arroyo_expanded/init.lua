@@ -214,9 +214,10 @@ events.on('map_enter', function(map_id)
     alice:give_item(405, 1)
     alice:give_item(34, 10)
     alice:give_item(379, 1)
-  end
 
-  alice:take_out_weapon()
+    alice:equip_item(379)
+    alice:equip_item(405)
+  end
 
   alice:on('map_update', function(self) self:float_message('Здарова', 2) end)
   alice:set_behavior(behaviors.patrol, { 16912, 17724, 18706, 20924, 21516 }, 5)
