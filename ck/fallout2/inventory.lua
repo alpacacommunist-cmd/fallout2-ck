@@ -29,6 +29,12 @@ function inventory.add(owner, pid, qty)
   return ffi.C.ck_inventory_add(owner, pid, qty or 1)
 end
 
+function inventory.total_count(owner)
+  if owner == nil then return end
+
+  return owner.data.inventory.length
+end
+
 -- Iterates over all valid slots in raw fallout_Object inventory
 function inventory.each(owner, callback)
   if owner == nil then return end
@@ -122,35 +128,38 @@ function inventory.serialize(raw_owner)
   return result
 end
 
-function inventory.restore(raw_owner, saved_inventory)
-  if raw_owner == nil or type(saved_inventory) ~= "table" then return end
+function inventory.restore(owner, saved_inventory)
+  if owner == nil or type(saved_inventory) ~= "table" then return end
 
   for pid, entry in pairs(saved_inventory) do
     if type(entry) == "number" then
-      ffi.C.ck_inventory_add(raw_owner, pid, entry)
+      ffi.C.ck_inventory_add(owner, pid, entry)
     elseif type(entry) == "table" then
       for _, stack in ipairs(entry) do
         local qty = stack.qty or 1
 
         if stack.ammo_pid or stack.slot then
           -- Add items one by one so we get the exact Object* pointer for each instance
-          for i = 1, qty do
-            local item_ptr = ffi.C.ck_inventory_add(raw_owner, pid, 1)
-            if item_ptr ~= nil then
-              if stack.ammo_pid and stack.ammo_qty then
-                item_ptr.data.item.weapon.ammoTypePid = stack.ammo_pid
-                item_ptr.data.item.weapon.ammoQuantity = stack.ammo_qty
-              end
+          for index = 1, qty do
+            local item_ptr = ffi.C.ck_inventory_add(owner, pid, 1)
 
-              -- Equip only on the first instance of the stack
-              if i == 1 and stack.slot then
-                local hand = (stack.slot == "left") and HAND_LEFT or HAND_RIGHT
-                ffi.C.ck_inventory_equip(raw_owner, item_ptr, hand)
-              end
+            if item_ptr == nil then goto continue end
+
+            if stack.ammo_pid and stack.ammo_qty then
+              item_ptr.data.item.weapon.ammoTypePid = stack.ammo_pid
+              item_ptr.data.item.weapon.ammoQuantity = stack.ammo_qty
             end
+
+            -- Equip only on the first instance of the stack
+            if index == 1 and stack.slot then
+              local hand = (stack.slot == "left") and HAND_LEFT or HAND_RIGHT
+              ffi.C.ck_item_equip(owner, item_ptr, hand)
+            end
+
+            ::continue::
           end
         else
-          ffi.C.ck_inventory_add(raw_owner, pid, qty)
+          ffi.C.ck_inventory_add(owner, pid, qty)
         end
       end
     end
