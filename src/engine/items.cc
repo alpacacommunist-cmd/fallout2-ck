@@ -84,6 +84,30 @@ int ck_total_inventory_count(fallout::Object *object) {
     return object->data.inventory.length;
 }
 
+int ck_item_get_type(fallout::Object* item) {
+    if (item == nullptr) return -1;
+    return static_cast<int>(fallout::itemGetType(item));
+}
+
+bool ck_inventory_add_loaded_weapon(fallout::Object* owner, int weapon_pid, int ammo_pid, int ammo_qty) {
+    if (owner == nullptr) return false;
+
+    fallout::Object* weapon = nullptr;
+    if (fallout::objectCreateWithProtoId(&weapon, fallout::ProtoId(weapon_pid)) == 0) {
+        return false;
+    }
+
+    weapon->data.item.weapon.ammoTypePid = ammo_pid;
+    weapon->data.item.weapon.ammoQuantity = ammo_qty;
+
+    if (fallout::itemAdd(owner, weapon, 1) != 0) {
+        fallout::objectDestroy(weapon, nullptr);
+        return false;
+    }
+
+    return true;
+}
+
 bool ck_get_inventory_item(fallout::Object *object, int index, int *out_pid, int *out_qty) {
     CK_ENSURE_VALID_OBJECT(object);
     fallout::Inventory *inv = &(object->data.inventory);

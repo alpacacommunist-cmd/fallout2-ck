@@ -275,9 +275,10 @@ ffi.cdef[[
   // --- Items ---
   bool ck_inventory_add(void* container_ptr, int item_pid, int count);
   int  ck_inventory_count(void* container_ptr, int item_pid);
+  int ck_item_get_type(fallout_Object* item);
+  bool ck_inventory_add_loaded_weapon(fallout_Object* owner, int weapon_pid, int ammo_pid, int ammo_qty);
   int  ck_total_inventory_count(fallout_Object* object);
   bool ck_get_inventory_item(fallout_Object* object, int index, int* out_pid, int* out_qty);
-
 
   // --- Assets ---
   int ck_assets_register_path(const char* path);

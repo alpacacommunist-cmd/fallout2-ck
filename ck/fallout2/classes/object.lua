@@ -8,6 +8,7 @@ local objects = require('ck.fallout2.objects')
 local items   = require('ck.fallout2.objects.items')
 local monitor = require('ck.fallout2.monitor')
 local state = require('ck.fallout2.state')
+local inventory = require('ck.fallout2.inventory')
 
 local Object = {}
 Object.__index = Object
@@ -60,9 +61,7 @@ function Object.new(fallout_Object)
 
   local object_state = self:state()
   if object_state and object_state.inventory then
-    for pid, qty in pairs(object_state.inventory) do
-      self:give_item(pid, qty)
-    end
+    inventory.restore(self.raw, object_state.inventory)
   end
 
   objects.registry[self.mod_id][self.id] = self
@@ -282,19 +281,6 @@ function Object:type()
   return ck.common.object_type_names[ffi.C.ck_object_get_type(self.raw)]
 end
 
-function Object:give_item(item_pid, count)
-  count = count or 1
-  items.add(self.raw, item_pid, count)
-end
-
-function Object:item_count(item_pid)
-  return items.count(self.raw, item_pid)
-end
-
-function Object:has_item(item_pid)
-  return self:item_count(item_pid) > 0
-end
-
 function Object:state()
   if (not self.tag or not self.mod_id or ck.map_id == -1) then return nil end
 
@@ -308,23 +294,14 @@ function Object:state_readonly()
   return utils.make_readonly(original_state, self.tag)
 end
 
+-- Inventory
+function Object:give_item(item_pid, count)
+  count = count or 1
+  inventory.add(self.raw, item_pid, count)
+end
+
 function Object:inventory_table()
-  local inventory_table = {}
-  local items_count = ffi.C.ck_total_inventory_count(self.raw)
-
-  local pid_ptr = ffi.new("int[1]")
-  local qty_ptr = ffi.new("int[1]")
-
-  for index = 0, items_count - 1 do
-    if ffi.C.ck_get_inventory_item(self.raw, index, pid_ptr, qty_ptr) then
-      local pid = pid_ptr[0]
-      local qty = qty_ptr[0]
-
-      inventory_table[pid] = (inventory_table[pid] or 0) + qty
-    end
-  end
-
-  return inventory_table
+  return inventory.serialize(self.raw)
 end
 
 function Object:has_inventory()
@@ -334,6 +311,18 @@ function Object:has_inventory()
   local inventory = current_state.inventory
 
   return type(inventory) == "table" and next(inventory) ~= nil
+end
+
+function Object:count_item(pid)
+  return inventory.count(self.raw, pid)
+end
+
+function Object:has_item(pid, qty)
+  return inventory.has(self.raw, pid, qty)
+end
+
+function Object:find_item(pid)
+  return inventory.find(self.raw, pid)
 end
 
 -- Actions

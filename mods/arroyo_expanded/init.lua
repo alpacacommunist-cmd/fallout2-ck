@@ -211,8 +211,9 @@ events.on('map_enter', function(map_id)
     alice:give_item(items.PID_KNIFE, 1)
     alice:give_item(items.PID_STIMPAK, 5)
 
-    alice:give_item(10, 1)
+    alice:give_item(405, 1)
     alice:give_item(34, 10)
+    alice:give_item(379, 1)
   end
 
   alice:take_out_weapon()
